@@ -1717,8 +1717,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 })();
 </script>
 <script id="pitch-mode">/* Pitch mode (16 Nov 2026): hides the internal RFP review marks (answer labels, legends, row tooltips, mode switch).
-   Same rules as rfp-work/clean.js for the deck shots, but it keeps running while the app re-renders. */
+   Same rules as rfp-work/clean.js for the deck shots, but it keeps running while the app re-renders.
+   Add ?rfp to the URL to turn pitch mode off and show the RFP requirement mapping (9 Dec 2026). */
 (function () {
+  if (/[?&]rfp(=|&|$)/.test(location.search)) return;
   var L = new Set(['Fully Compliant', 'Partially Compliant', 'Partially Compliant · available today', 'Partially Compliant · in delivery plan', 'Not available · in delivery plan', 'Answers conflict', 'Not in our answers', 'No answer yet', 'Not Compliant', 'On the product roadmap', 'On the product roadmap.', 'Partially Compliant · on the roadmap', 'Not available · on the roadmap', 'On the roadmap', 'Available today']);
   var st = document.createElement('style');
   st.textContent = '[data-cx=labels],.cx-tag,.mx-tag,[data-ext=switch],[data-legend],#req-tip,.rid{display:none!important}';
