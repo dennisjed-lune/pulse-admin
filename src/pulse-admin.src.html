@@ -79,6 +79,18 @@
 .sw[aria-checked="true"] { background: var(--primary); border-color: var(--primary); } .sw[aria-checked="true"] i { left: calc(100% - 1rem - 1px); }
 .mod { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border: 1px solid var(--border); border-radius: var(--radius); padding: .625rem .75rem; background: var(--background); font-size: .875rem; font-weight: 600; }
 .mod.off { opacity: .6; }
+.msel-w { position: relative; }
+.msel-t { width: 100%; display: flex; align-items: center; text-align: left; }
+.msel-v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trigger[aria-invalid="true"] { border-color: var(--destructive); }
+.msel-m { position: absolute; z-index: 30; top: calc(100% + .25rem); left: 0; right: 0; display: grid; gap: .125rem; padding: .25rem; background: var(--popover); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 4px 12px rgb(0 0 0 / .08); }
+.msel-o { display: flex; align-items: flex-start; gap: .625rem; min-height: 2.75rem; padding: .5rem .625rem; border-radius: calc(var(--radius) - 4px); cursor: pointer; font-size: .875rem; }
+.msel-o:hover { background: var(--accent); }
+.msel-o input { width: 1rem; height: 1rem; margin-top: .125rem; accent-color: var(--primary); flex: none; }
+.msel-o small { display: block; color: var(--muted-foreground); font-size: .75rem; font-weight: 500; }
+.msel-o:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: -2px; }
+.msel-o.off { opacity: .6; cursor: not-allowed; }
+.msel-o.off:hover { background: none; }
 .tchk { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .5rem; }
 .tck { display: flex; align-items: flex-start; gap: .625rem; min-height: 2.75rem; border: 1px solid var(--border); border-radius: var(--radius); padding: .5rem .75rem; background: var(--background); cursor: pointer; font-size: .875rem; }
 .tck input { width: 1rem; height: 1rem; margin-top: .125rem; accent-color: var(--primary); flex: none; }
@@ -376,13 +388,13 @@ const tgRow = (k, r, i) => {
   const val = sel(id + '-v', r.subj === 'merchant' ? 'Merchant or brand' : 'Category', r.subj === 'merchant' ? TG_MERCH : TG_CAT, r.val, '', at('val'));
   const days = inp(id + '-d', 'Last N days', r.days, '', 'type="number" inputmode="numeric" min="1" ' + at('days'));
   const del = '<button class="ib" data-tgdel="' + k + ':' + i + '" aria-label="Remove row">' + svg(I.x) + '</button>';
-  if (k === 'sup') return '<div class="rb" data-req="OM-5.3"><div class="rb-h"><span class="k sup rule-k">Skip</span><span class="rb-s">' + esc(tgText(k, r)) + '</span><span class="sp"></span>' + del + '</div><div class="rb-g">' + subj + val + days + '</div></div>';
+  if (k === 'sup') return '<div class="rb" data-req="OM-5.3"><div class="rb-h"><span class="k sup rule-k">Skip</span><span class="sp"></span>' + del + '</div><div class="rb-g">' + subj + val + days + '</div></div>';
   const meas = sel(id + '-m', 'Measure', TG_MEAS, r.meas, '', at('meas'));
   const op = sel(id + '-o', 'Operator', TG_OP, r.op, '', at('op'));
   const lab = r.meas === 'spend' ? 'AED' : 'Purchases';
   const v1 = inp(id + '-1', r.op === 'between' ? 'From (' + lab + ')' : 'Value (' + lab + ')', r.v1, '', 'inputmode="numeric" ' + at('v1'));
   const v2 = r.op === 'between' ? inp(id + '-2', 'To (' + lab + ')', r.v2, '', 'inputmode="numeric" ' + at('v2')) : '<div></div>';
-  return '<div class="rb" data-req="' + (k === 'inc' ? 'CL-4.1 CL-4.4 OM-5.2 LAF-146' : 'OM-5.3 LAF-146') + '"><div class="rb-h"><span class="k ' + k + ' rule-k">' + (k === 'inc' ? 'Include' : 'Exclude') + '</span><span class="rb-s">' + esc(tgText(k, r)) + '</span><span class="sp"></span>' + del + '</div>' +
+  return '<div class="rb" data-req="' + (k === 'inc' ? 'CL-4.1 CL-4.4 OM-5.2 LAF-146' : 'OM-5.3 LAF-146') + '"><div class="rb-h"><span class="k ' + k + ' rule-k">' + (k === 'inc' ? 'Include' : 'Exclude') + '</span><span class="sp"></span>' + del + '</div>' +
     '<div class="rb-g">' + subj + val + meas + '</div><div class="rb-g2">' + op + v1 + v2 + days + '</div></div>';
 };
 const tgRo = (k, r) => '<div class="rule" data-req="' + (k === 'sup' ? 'OM-5.3' : k === 'inc' ? 'CL-4.1 CL-4.4 OM-5.2 LAF-146' : 'OM-5.3 LAF-146') + '"><span class="k ' + k + '">' + ({ inc: 'Include', exc: 'Exclude', sup: 'Skip' }[k]) + '</span><span>' + esc(tgText(k, r)) + '</span><span></span></div>';
@@ -390,14 +402,13 @@ const audiencePanel = (o, ro) => {
   const T = S.rv.tg, sec = (k, title, hint) => '<div class="rb-sec"><p class="sm b">' + title + '</p>' + (T[k].length ? T[k].map((r, i) => tgRow(k, r, i)).join('') : '<p class="sm muted">' + hint + '</p>') + '</div>';
   const cardRow = ro ? '<div class="rule" data-req="CL-3.12 OM-5.1"><span class="k inc">Card product</span><span>' + (T.cards.length ? esc(T.cards.join(', ')) : 'All card products') + '</span><span></span></div>' :
     '<fieldset class="fg" data-req="CL-3.12 OM-5.1"><legend class="flabel">Card product</legend><div class="tchk">' + TG_CARDS.map(c => '<label class="tck"><input type="checkbox" data-tgcard="' + esc(c) + '"' + (T.cards.includes(c) ? ' checked' : '') + '><span><b>' + c + '</b></span></label>').join('') + '</div><p class="fhint">Leave all empty for every card product. The bank confirms its card programmes when it approves.</p></fieldset>';
-  const body = ro ? '<div class="stack">' + ['inc', 'exc', 'sup'].map(k => T[k].map(r => tgRo(k, r)).join('')).join('') + '</div>' :
+  const body = ro ? '<div class="stack">' + ['inc', 'exc'].map(k => T[k].map(r => tgRo(k, r)).join('')).join('') + '</div>' :
     '<div class="stack">' +
     sec('inc', 'Include customers who match all of these rows', 'No include rows. Every customer is eligible. The bank chooses the card programmes and BINs when it reviews the offer.') +
     sec('exc', 'Exclude customers who match any of these rows', 'No exclusions.') +
-    sec('sup', 'Skip customers with recent offer activity', 'No skip rule.') +
-    '<div class="hrow"><button class="btn" data-tgadd="inc">' + svg(I.plus) + 'Add include row</button><button class="btn" data-tgadd="exc">' + svg(I.plus) + 'Add exclusion</button><button class="btn" data-tgadd="sup">' + svg(I.plus) + 'Add skip rule</button><span class="sp"></span><button class="btn" data-test data-req="CL-11.9">Test audience</button></div>' +
+    '<div class="hrow"><button class="btn" data-tgadd="inc">' + svg(I.plus) + 'Add include row</button><button class="btn" data-tgadd="exc">' + svg(I.plus) + 'Add exclusion</button><span class="sp"></span><button class="btn" data-test data-req="CL-11.9">Test audience</button></div>' +
     '<p class="fhint">Rules read the customer\'s enriched transaction history. Customers are identified by tokenised IDs only.</p>' +
-    (S.rv.tested ? '<div class="note" data-req="CL-11.9"><b>Test result:</b> 48,210 eligible customers in ' + esc(S.rv.tenant || 'Nova Bank') + '. 9,844 removed by exclusions and skip rules. Sample IDs: CUS-7F3A21, CUS-2B71F0, CUS-88D2B7.</div>' : '') + '</div>';
+    (S.rv.tested ? '<div class="note" data-req="CL-11.9"><b>Test result:</b> 48,210 eligible customers in ' + esc(S.rv.tenant || 'Nova Bank') + '. 9,844 removed by exclusions. Sample IDs: CUS-7F3A21, CUS-2B71F0, CUS-88D2B7.</div>' : '') + '</div>';
   return card('Targeting', ro ? 'The audience for this offer.' : 'Build the audience from the customer\'s transaction history. Each row sets a merchant or category, a measure, a value and a window.', tagB('CL-4.1 CL-4.4 OM-5.2 LAF-146') + tagB('OM-5.3') + tagB('CL-3.12 OM-5.1') + tagB('CL-11.9'), body, '', 'CL-4.1 CL-4.4 OM-5.2 OM-5.3 LAF-146 CL-3.12 OM-5.1 CL-11.9');
 };
 const prioPanel = o => card('Campaign Priority', 'In a group, only the highest-priority campaign that qualifies pays.', tagB('LAF-94 LAF-95'),
@@ -405,7 +416,7 @@ const prioPanel = o => card('Campaign Priority', 'In a group, only the highest-p
   '<div class="row2" style="align-items:end">' + inp('prioEff', 'Applies from', S.rv.prioEff, 'LAF-95', 'type="date"') + '<div><button class="btn" data-prio-send' + (S.rv.prioSent ? ' disabled' : '') + '>' + (S.rv.prioSent ? 'Sent for approval' : 'Submit for approval') + '</button></div></div>' +
   '<p class="fhint" data-req="LAF-95">A second Lune admin approves the change. It goes into the audit history.</p></div>', '', 'LAF-95 LAF-94 CL-3.17');
 const isPromo = o => o.type === 'promo';
-const phone = (o, f) => '<div class="phone" data-req="OM-1.11"><div class="cover"><span class="logo">' + esc(o.m.slice(0, 4)) + '</span></div><div class="pb"><span class="sm muted">' + o.m + '</span><h4>' + esc(f.name) + '</h4><span class="big">' + f.cb + (isPromo(o) ? '% off with code' : '% cashback') + '</span><span class="sm">' + esc(f.desc) + '</span>' +
+const phone = (o, f) => '<div class="phone" data-req="OM-1.11"><div class="cover"><span class="logo">' + esc(o.m.slice(0, 4)) + '</span></div><div class="pb"><span class="sm muted">' + o.m + '</span><h4>' + esc(f.name) + '</h4><span class="big">' + f.cb + (isPromo(o) ? '% off with code' : '% back') + '</span><span class="sm">' + esc(f.desc) + '</span>' +
   (isPromo(o) ? '<ol><li>Show the code.</li><li>Shop at ' + o.m + ' through the offer link.</li><li>Enter the code at checkout.</li></ol>' : '<ol><li>Activate the offer.</li><li>Pay with your ' + (S.rv.tenant || 'bank') + ' card at ' + o.m + '.</li><li>Cashback goes to your card.</li></ol>') + '<span class="sm muted">Valid ' + dmy(f.from) + ' to ' + dmy(f.to) + '.</span><span class="cta">' + (isPromo(o) ? 'Show code' : 'Activate offer') + '</span></div></div>';
 /* Promo codes (OM-4.10, OM-4.11, MS-17): the merchant provides the codes through our affiliate network partner. Lune reads availability, validity and expiry from the network feed. Code inventory and replenishment stay with the merchant and the partner. */
 const promoPanel = (o, locked) => !o.promo ? '' : card('Promo Codes', 'The merchant provides the codes through our affiliate network partner. Lune reads availability, validity and expiry from the network feed.', tagB('OM-4.10 OM-4.11 MS-17'),
@@ -414,13 +425,20 @@ const promoPanel = (o, locked) => !o.promo ? '' : card('Promo Codes', 'The merch
   (o.promo.reveals ? '<dl class="kv" data-req="OM-6.8 CL-3.1 OM-4.11"><dt>Code reveals</dt><dd>' + n0(o.promo.reveals) + '</dd><dt>Purchases reported by the network</dt><dd>' + n0(o.promo.reported) + '</dd></dl>' : '') +
   '<p class="fhint" data-req="OM-4.1 OM-4.11">The bank app shows the code and a tracked link. The merchant checkout validates the code. When a code expires or runs out, Lune stops showing it.</p>', '', 'OM-4.10 OM-4.11 MS-17');
 const capTx = o => o.capTx || Math.max(5, Math.round((o.cap || 75) * 0.4 / 5) * 5);
-const offerForm = o => ({ name: o.t.split(' · ')[1], desc: o.desc || 'Get ' + (o.cb || 7) + '% cashback on purchases of AED ' + (o.min || 150) + ' or more. Up to AED ' + capTx(o) + ' for each purchase and AED ' + (o.cap || 75) + ' for each customer during the campaign.', cb: o.cb || 7, from: o.from || '2026-12-01', to: o.to || '2027-03-31' });
+const offerForm = o => ({ name: o.t.split(' · ')[1], desc: o.desc || (o.cb || 7) + '% back on purchases of AED ' + (o.min || 150) + ' or more, up to AED ' + (o.cap || 75), cb: o.cb || 7, from: o.from || '2026-12-01', to: o.to || '2027-03-31' });
 
 /* Tenants (banks): one offer can go to several tenants. Each bank then reviews it on its own (OM-2.1, MS-55). */
 const progOf = n => PROGS.find(p => p.bank === n) || {};
-const tenantPick = () => '<fieldset class="fg" data-req="OM-2.1 MS-55 LAF-9 OM-2.8"><legend class="flabel">' + req('Tenants (banks)') + '</legend><div class="tchk">' +
-  BANKS.map(b => { const off = progOf(b.name).st === 'Suspended'; return '<label class="tck"><input type="checkbox" data-ten="' + esc(b.name) + '"' + (S.rv.tenants.includes(b.name) ? ' checked' : '') + (off ? ' disabled' : '') + '><span><b>' + b.name + '</b><small>' + b.tid + (off ? ' · Programme suspended' : '') + '</small></span></label>'; }).join('') +
-  '</div><p class="fhint">The offer goes to each bank for its own review. The bank chooses the programme when it approves.</p>' + (S.rv.tenErr ? '<p class="ferr" role="alert">Select at least one bank.</p>' : '') + '</fieldset>';
+/* Tenants (banks) multi-select dropdown. One offer can go to several tenants (OM-2.1, MS-55). */
+const tenDD = (key, attr, label, chosen, err, sub) => {
+  const id = 'tdd-' + key, open = S.tdd === key;
+  return '<div class="fg msel"><label class="flabel" id="' + id + '-l" for="' + id + '">' + label + '</label><div class="msel-w">' +
+    '<button type="button" class="trigger msel-t" id="' + id + '" data-tdd="' + key + '" aria-labelledby="' + id + '-l ' + id + '" aria-haspopup="true" aria-expanded="' + open + '"' + (err ? ' aria-invalid="true"' : '') + '><span class="msel-v">' + (chosen.length ? esc(chosen.join(', ')) : '<span class="muted">Select banks</span>') + '</span></button>' +
+    (open ? '<div class="msel-m" role="group" aria-labelledby="' + id + '-l">' + BANKS.filter(b => !sub.skip || !sub.skip(b)).map(b => { const off = progOf(b.name).st === 'Suspended'; return '<label class="msel-o' + (off ? ' off' : '') + '"><input type="checkbox" ' + attr + '="' + esc(b.name) + '"' + (chosen.includes(b.name) ? ' checked' : '') + (off ? ' disabled' : '') + '><span><b>' + b.name + '</b><small>' + b.tid + (off ? ' · Programme suspended' : sub.txt ? sub.txt(b) : '') + '</small></span></label>'; }).join('') + '</div>' : '') +
+    '</div><p class="fhint">The offer goes to each bank for its own review. The bank chooses the programme when it approves.</p>' + (err ? '<p class="ferr" role="alert">Select at least one bank.</p>' : '') + '</div>';
+};
+const refocus = (a, n) => { const el = document.querySelector('[' + a + '="' + CSS.escape(n) + '"]'); if (el) el.focus(); };
+const tenantPick = () => '<div class="row2" data-req="OM-2.1 MS-55 LAF-9 OM-2.8">' + tenDD('form', 'data-ten', req('Tenants (banks)'), S.rv.tenants, S.rv.tenErr, {}) + '</div>';
 const banksCard = o => {
   const open = o.st !== 'Offer completed';
   return card('Banks', 'The offer goes to each bank for its own review. Each bank selects card programmes, card products by BIN, or both in LuneHub.', tagB('OM-2.1 MS-55') + tagB('CL-11.3 OM-1.6'),
@@ -441,11 +459,10 @@ function pgRequest(id) {
       (edit ? card('Create Offer', 'Internal review and configure. The offer goes to each bank you select for approval.', tagB('OM-1.6 CL-11.3') + tagB('OM-2.1 MS-55') + tagB('CL-3.4 CL-3.5 CL-3.11') + tagB('OM-8.7 CL-3.3') + tagB('OM-1.10 OM-1.12 OM-1.17'),
         '<div class="row2">' + inp('ofRegion', 'Region', 'UAE', 'OM-4.7', 'readonly', 'From the campaign request.') + inp('ofName', req('Offer Name'), f.name, 'OM-1.6 OM-1.18 OM-1.2') + '</div>' +
         tenantPick() +
-        '<div class="row2">' + sel('ofType', req('Offer Type'), [['card', 'Card-linked'], ['promo', 'Promo code']], isPromo(o) ? 'promo' : 'card', 'OM-1.1 OM-4.1') + inp('ofVal', 'Validation Method', isPromo(o) ? 'Code at merchant checkout. The affiliate network reports the purchase.' : 'Card transaction, automatic', 'OM-4.1', 'readonly', 'Set by the offer type.') + '</div>' +
-        '<div class="fg" data-req="OM-1.6 OM-1.18 OM-1.2"><label for="ofDesc">' + req('Description') + '</label><textarea class="field textarea" id="ofDesc">' + esc(f.desc) + '</textarea></div>' +
-        '<div class="row3">' + inp('ofCb', isPromo(o) ? 'Discount % (with code)' : 'Cashback %', o.cb, isPromo(o) ? 'OM-1.1' : 'CL-3.4', 'inputmode="decimal"') + inp('ofCapTx', 'Cap per transaction (AED)', capTx(o), 'OM-8.7', 'inputmode="decimal"') + inp('ofCap', 'Cap per customer for the campaign (AED)', o.cap, 'CL-3.3', 'inputmode="decimal"') + inp('ofMin', 'Min Transaction Value (AED)', o.min, 'CL-3.5 OM-1.4', 'inputmode="decimal"') +
+        inp('ofDesc', req('Description'), f.desc, 'OM-1.6 OM-1.18 OM-1.2', '', 'Shown under the cashback rate on the offer card in the bank app.') +
+        '<div class="row3">' + inp('ofCb', isPromo(o) ? 'Discount % (with code)' : 'Cashback %', o.cb, isPromo(o) ? 'OM-1.1' : 'CL-3.4', 'inputmode="decimal"') + inp('ofCap', 'Cashback Cap (AED)', o.cap, 'CL-3.3 OM-8.7', 'inputmode="decimal"') + inp('ofMin', 'Min Transaction Value (AED)', o.min, 'CL-3.5 OM-1.4', 'inputmode="decimal"') +
         inp('ofRefund', 'Refund Window (days)', o.refund, 'CL-7.9', 'inputmode="numeric"') + sel('ofMode', req('Budget Mode'), ['Fixed Duration', 'Until Budget Exhausted'], o.mode, 'CL-3.11') + inp('ofBudget', req('Budget (AED)'), n0(o.budget), 'CL-3.11 OM-1.4 OM-1.16', 'inputmode="decimal"') + inp('ofStart', 'Start Date', o.from, 'OM-1.6', 'type="date"') + inp('ofEnd', 'End Date', o.to, 'OM-1.6', 'type="date"') + '</div>' +
-        '<div class="row2">' + sel('ofEx', 'Exclusivity', ['Exclusive', 'Semi-exclusive', 'Publicly available'], S.rv.ex, 'OM-8.6 MS-16') + inp('ofRestr', 'Restrictions', S.rv.restr, 'MS-16', 'placeholder="Channel, issuer, market or competitor"', 'Optional. Part of the offer, not a bank assignment.') + '</div>', '', 'OM-1.6 CL-11.3 CL-3.4 CL-3.5 CL-3.11 OM-2.1') +
+        '', '', 'OM-1.6 CL-11.3 CL-3.4 CL-3.5 CL-3.11 OM-2.1') +
         promoPanel(o, false) + audiencePanel(o, false) + prioPanel(o) +
         '<div class="hrow" data-req="OM-1.6 CL-11.3 OM-2.1 OM-2.8"><button class="btn" data-go="requests">Cancel</button><button class="btn" data-sheet="reject">Reject</button><span class="sp"></span><button class="btn pri" data-create="' + o.id + '">Create offer and send to banks</button></div>'
       : o.st === 'Rejected' ? card('Rejection', '', tagB('CL-11.21'), '<p>Reason: the requested cashback is above the merchant’s agreed rate. Sent to the merchant on 04 Aug 2026 by Omar Haddad.</p>', '', 'CL-11.21') : '') +
@@ -454,12 +471,12 @@ function pgRequest(id) {
   }
   /* Dispatched: In bank review, Offer scheduled, Offer live, Offer completed */
   const live = o.st === 'Offer live';
-  const terms = isPromo(o) ? ['Discount of ' + o.cb + '% with the code on purchases of AED ' + o.min + ' or more.', 'One code for each customer. ' + o.m + ' validates the code at checkout.', 'Maximum discount of AED ' + capTx(o) + ' for each transaction and AED ' + o.cap + ' for each customer during the campaign.', 'Cashback is confirmed when the affiliate network reports the purchase, after the ' + o.refund + '-day refund window.', 'Limited time: ' + dmy(o.from) + ' to ' + dmy(o.to) + ', or until the codes are used.', 'Eligible card products: the card programmes each bank selects.'] : ['Cashback of ' + o.cb + '% on purchases of AED ' + o.min + ' or more.', 'Maximum cashback of AED ' + capTx(o) + ' for each transaction and AED ' + o.cap + ' for each customer during the campaign.', 'Excludes gift cards and purchases refunded within ' + o.refund + ' days.', 'Limited time: ' + dmy(o.from) + ' to ' + dmy(o.to) + ', or until the budget is used.', 'Eligible card products: the card programmes each bank selects.'];
+  const terms = isPromo(o) ? ['Discount of ' + o.cb + '% with the code on purchases of AED ' + o.min + ' or more.', 'One code for each customer. ' + o.m + ' validates the code at checkout.', 'Maximum discount of AED ' + capTx(o) + ' for each transaction and AED ' + o.cap + ' for each customer during the campaign.', 'Cashback is confirmed when the affiliate network reports the purchase, after the ' + o.refund + '-day refund window.', 'Limited time: ' + dmy(o.from) + ' to ' + dmy(o.to) + ', or until the codes are used.', 'Eligible card products: the card programmes each bank selects.'] : ['Cashback of ' + o.cb + '% on purchases of AED ' + o.min + ' or more.', 'Maximum cashback of AED ' + o.cap + '.', 'Excludes gift cards and purchases refunded within ' + o.refund + ' days.', 'Limited time: ' + dmy(o.from) + ' to ' + dmy(o.to) + ', or until the budget is used.', 'Eligible card products: the card programmes each bank selects.'];
   const pc = o.used ? o.used / o.budget * 100 : 0;
   return head(crumb, o.t, 'Submitted ' + o.sub + ' · Sent to ' + o.banks.length + (o.banks.length === 1 ? ' bank' : ' banks') + ', first on ' + o.disp + ' by ' + o.by, '', stBadge(o.st)) +
     '<div class="content">' + legend() + '<div class="split"><div class="stack">' + banksCard(o) +
     card('Offer Details', '', (live ? stBadge('Active') : '') + '<span class="badge out" data-req="' + (o.st === 'In bank review' ? 'OM-1.19' : 'OM-11.6 CL-11.23 CL-3.18 OM-1.19') + '">' + svg(I.lock).replace('<svg ', '<svg style="width:.75rem;height:.75rem" ') + (o.st === 'In bank review' ? 'Locked for editing' : 'Terms locked after bank review') + '</span>' + tagB('CL-3.18 CL-11.13 OM-1.19') + tagB('OM-8.7 CL-3.3'),
-      '<dl class="kv"><dt>Name</dt><dd>' + f.name + '</dd><dt>Merchant</dt><dd>' + o.m + '</dd><dt>Brand</dt><dd>' + o.brand + '</dd><dt>Offer type</dt><dd data-req="OM-1.1 OM-4.1">' + (isPromo(o) ? 'Promo code' : 'Card-linked') + '</dd><dt>Description</dt><dd style="font-weight:500">' + f.desc + '</dd><dt>Budget</dt><dd>' + aed(o.budget) + ' · ' + o.mode + '</dd><dt>' + (isPromo(o) ? 'Discount %' : 'Cashback %') + '</dt><dd>' + o.cb + '%</dd><dt>Cap per transaction</dt><dd data-req="OM-8.7">' + aed(capTx(o)) + '</dd><dt>Cap per customer for the campaign</dt><dd data-req="CL-3.3">' + aed(o.cap) + '</dd><dt>Min Transaction Value</dt><dd>' + aed(o.min) + '</dd><dt>Refund Window</dt><dd>' + o.refund + ' days</dd><dt>Start Date</dt><dd>' + dmy(o.from) + '</dd><dt>End Date</dt><dd>' + dmy(o.to) + '</dd><dt>Exclusivity</dt><dd data-req="OM-8.6 MS-16">' + o.ex + (o.restr ? ' <span class="muted sm" style="font-weight:500">' + esc(o.restr) + '</span>' : '') + '</dd><dt>Tenants (banks)</dt><dd data-req="OM-2.1">' + bnames(o).join(', ') + ' <span class="muted sm" style="font-weight:500">Status in Banks</span></dd><dt>Merchant IDs</dt><dd class="num">' + o.mids.join(', ') + '</dd><dt>Terminal IDs</dt><dd class="num">' + o.tids.join(', ') + '</dd></dl>' +
+      '<dl class="kv"><dt>Name</dt><dd>' + f.name + '</dd><dt>Merchant</dt><dd>' + o.m + '</dd><dt>Brand</dt><dd>' + o.brand + '</dd><dt>Description</dt><dd style="font-weight:500">' + f.desc + '</dd><dt>Budget</dt><dd>' + aed(o.budget) + ' · ' + o.mode + '</dd><dt>' + (isPromo(o) ? 'Discount %' : 'Cashback %') + '</dt><dd>' + o.cb + '%</dd><dt>Cashback Cap</dt><dd data-req="CL-3.3 OM-8.7">' + aed(o.cap) + '</dd><dt>Min Transaction Value</dt><dd>' + aed(o.min) + '</dd><dt>Refund Window</dt><dd>' + o.refund + ' days</dd><dt>Start Date</dt><dd>' + dmy(o.from) + '</dd><dt>End Date</dt><dd>' + dmy(o.to) + '</dd><dt>Tenants (banks)</dt><dd data-req="OM-2.1">' + bnames(o).join(', ') + ' <span class="muted sm" style="font-weight:500">Status in Banks</span></dd><dt>Merchant IDs</dt><dd class="num">' + o.mids.join(', ') + '</dd><dt>Terminal IDs</dt><dd class="num">' + o.tids.join(', ') + '</dd></dl>' +
       '<div class="stack" style="gap:.5rem"><p class="sm b">Terms &amp; Conditions</p><ol style="padding-left:1.25rem;list-style:decimal;font-size:.8125rem;display:flex;flex-direction:column;gap:.25rem">' + terms.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol></div>' +
       '<div class="stack" style="gap:.5rem" data-req="OM-1.18"><p class="sm b">Offer Attachments</p><div class="hrow">' + ['Cover', 'Logo'].map(a => '<span class="badge out" style="height:2rem;padding:0 .75rem">' + a + ' · ' + o.m.toLowerCase().replace(/[^a-z]/g, '') + '-' + a.toLowerCase() + '.png</span>').join('') + '</div></div>', '', 'CL-3.18 CL-11.13') +
     promoPanel(o, true) + audiencePanel(o, true) + '</div><aside class="stack">' +
@@ -1179,7 +1196,7 @@ function sheet() {
     const o = findOffer(s.slice(9)), have = bnames(o), left = BANKS.filter(b => !have.includes(b.name));
     h = have.length ? 'Send to another bank' : 'Send to banks';
     b = '<div class="tags">' + tagB('OM-2.1 MS-55') + tagB('OM-2.8') + '</div><dl class="kv"><dt>Offer</dt><dd>' + esc(o.t) + '</dd><dt>Banks now</dt><dd>' + (have.length ? have.join(', ') : 'None yet') + '</dd></dl>' +
-      (left.length ? '<fieldset class="fg" data-req="OM-2.1 MS-55"><legend class="flabel">Tenants (banks)</legend><div class="tchk" style="grid-template-columns:minmax(0,1fr)">' + left.map(x => { const off = progOf(x.name).st === 'Suspended'; return '<label class="tck"><input type="checkbox" data-pick="' + esc(x.name) + '"' + (S.pick.includes(x.name) ? ' checked' : '') + (off ? ' disabled' : '') + '><span><b>' + x.name + '</b><small>' + x.tid + (off ? ' · Programme suspended' : ' · ' + x.prog) + '</small></span></label>'; }).join('') + '</div><p class="fhint">The offer goes to each bank for its own review. The bank chooses the programme when it approves.</p></fieldset>' +
+      (left.length ? '<div data-req="OM-2.1 MS-55">' + tenDD('pick', 'data-pick', 'Tenants (banks)', S.pick, false, { skip: b => have.includes(b.name), txt: b => ' · ' + b.prog }) + '</div>' +
         '<div class="note" data-req="OM-2.8 CL-11.3 CL-3.13">Each bank reviews the offer in LuneHub and selects card programmes or BINs. The offer keeps the same offer ID at every bank.</div>'
         : '<p class="sm muted">This offer is already at every bank.</p>');
     f = left.length ? '<button class="btn pri" data-sendbanks="' + o.id + '"' + (S.pick.length ? '' : ' disabled') + '>' + (S.pick.length > 1 ? 'Send to ' + S.pick.length + ' banks' : 'Send to bank') + '</button>' : '';
@@ -1206,6 +1223,9 @@ function toast(m) { const h = $('#toast-host'); h.innerHTML = '<div class="toast
 
 /* ---------- Events ---------- */
 document.addEventListener('click', e => {
+  if (S.tdd && !e.target.closest('.msel')) { S.tdd = ''; const m = document.querySelector('.msel-m'); if (m) { m.previousElementSibling.setAttribute('aria-expanded', 'false'); m.remove(); } }
+  const dd = e.target.closest('[data-tdd]');
+  if (dd) { const k = dd.dataset.tdd; S.tdd = S.tdd === k ? '' : k; render(); const b = document.getElementById('tdd-' + k); if (b) b.focus(); return; }
   const row = e.target.closest('[data-row]');
   const t = e.target.closest('button, a, [data-close]');
   const afr = e.target.closest('[data-afrow]');
@@ -1217,7 +1237,7 @@ document.addEventListener('click', e => {
   if (d.go) { S.sheet = null; return go(d.go); }
   if ('close' in d) { S.sheet = null; render(); if (d.toast) toast(d.toast); return; }
   if (d.toast) return toast(d.toast);
-  if (d.sheet) { S.sheet = d.sheet; S.pick = []; if (d.sheet.startsWith('aff:')) S.afPick = AFF.find(x => x.id === d.sheet.slice(4)).as.map(x => x[0] + '|' + x[1]); return render(); }
+  if (d.sheet) { S.sheet = d.sheet; S.pick = []; S.tdd = ''; if (d.sheet.startsWith('aff:')) S.afPick = AFF.find(x => x.id === d.sheet.slice(4)).as.map(x => x[0] + '|' + x[1]); return render(); }
   if ('afreset' in d) { S.af = { q: '', net: '', bank: '' }; return render(); }
   if ('apreset' in d) { S.ap = { q: '', net: '', bank: '', st: '', page: 1 }; return render(); }
   if (d.appage) { S.ap.page = +d.appage; return render(); }
@@ -1281,8 +1301,8 @@ document.addEventListener('change', e => {
   if (t.id === 'fregion') { S.fregion = t.value; return render(); }
   if (t.id === 'fmerch') { S.fmerch = t.value; return render(); }
   if (t.id === 'ftid') { S.ftid = t.value; return render(); }
-  if (d.ten) { const n = d.ten; S.rv.tenants = t.checked ? BANKS.map(b => b.name).filter(x => x === n || S.rv.tenants.includes(x)) : S.rv.tenants.filter(x => x !== n); S.rv.tenant = S.rv.tenants[0] || ''; S.rv.tenErr = false; return render(); }
-  if (d.pick) { const n = d.pick; S.pick = t.checked ? S.pick.concat(n) : S.pick.filter(x => x !== n); return render(); }
+  if (d.ten) { const n = d.ten; S.rv.tenants = t.checked ? BANKS.map(b => b.name).filter(x => x === n || S.rv.tenants.includes(x)) : S.rv.tenants.filter(x => x !== n); S.rv.tenant = S.rv.tenants[0] || ''; S.rv.tenErr = false; render(); return refocus('data-ten', n); }
+  if (d.pick) { const n = d.pick; S.pick = t.checked ? S.pick.concat(n) : S.pick.filter(x => x !== n); render(); return refocus('data-pick', n); }
   if (t.id === 'ofEx') S.rv.ex = t.value;
   if (t.id === 'ofRestr') S.rv.restr = t.value;
   if (t.id === 'ofsrc') { S.of.src = t.value; return render(); }
@@ -1330,7 +1350,7 @@ document.addEventListener('input', e => {
   else return;
   render(); const el = $('#' + id); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) { S.sheet = null; render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.tdd) { const k = S.tdd; S.tdd = ''; render(); const b = document.getElementById('tdd-' + k); if (b) b.focus(); return; } if (e.key === 'Escape' && S.sheet) { S.sheet = null; render(); } });
 window.addEventListener('hashchange', render);
 window.PA = { role: () => { /* Mastercard role removed from the prototype */ }, S, render, go };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
