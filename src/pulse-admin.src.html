@@ -33,6 +33,19 @@
 .rule .k { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
 .rb { border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem; background: var(--background); display: flex; flex-direction: column; gap: 1rem; }
 .rb-h { display: flex; align-items: center; gap: .5rem; }
+@keyframes rbNew { 0%, 45% { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 7%, var(--background)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); } 100% { border-color: var(--border); background: var(--background); box-shadow: 0 0 0 0 transparent; } }
+.rb-new { animation: rbNew 2.4s ease-out 1; }
+@media (prefers-reduced-motion: reduce) { .rb-new { animation: none; border-color: var(--primary); } }
+.cbx-w { position: relative; }
+.cbx-i { padding-right: 2.25rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23656565' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .75rem center; }
+.cbx-i:focus { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent); }
+.cbx-l { position: absolute; z-index: 30; top: calc(100% + .25rem); left: 0; right: 0; max-height: 16rem; overflow-y: auto; margin: 0; padding: .25rem; list-style: none; background: var(--popover); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 4px 12px rgb(0 0 0 / .08); }
+.cbx-l li { display: flex; align-items: center; justify-content: space-between; min-height: 2.25rem; padding: .5rem .625rem; border-radius: calc(var(--radius) - 4px); font-size: .875rem; cursor: pointer; }
+.cbx-l li.act { background: var(--accent); }
+.cbx-l li[aria-selected="true"] { font-weight: 600; }
+.cbx-l li[aria-selected="true"]::after { content: "✓"; color: var(--primary); }
+.cbx-l li.cbx-empty { color: var(--muted-foreground); cursor: default; }
+.cbx-l[hidden], .cbx-l li[hidden] { display: none; }
 .rb-g { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem .75rem; }
 .rb-g2 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1rem .75rem; align-items: end; }
 .rb-h .ib { flex: none; min-width: 2.25rem; }
@@ -374,18 +387,21 @@ const reqDetails = o => card('Campaign Request Details', '', tagB('CL-11.21 OM-1
 const brandIds = (o, locked) => card('Brand &amp; Identifiers', locked ? '' : 'Lune operations checks the MIDs and terminals before the bank sees the campaign.', tagB('CL-13.3 CL-13.11') + (locked ? tagB('CL-13.2') : ''),
   '<dl class="kv"><dt>Brand</dt><dd>' + o.brand + '</dd><dt>MIDs</dt><dd class="num">' + o.mids.join(', ') + '</dd><dt>TIDs</dt><dd class="num">' + o.tids.join(', ') + '</dd><dt>Channel</dt><dd>' + o.chan + '</dd></dl>' + (locked ? '<p class="sm muted" data-req="CL-13.2">These MIDs are locked while a live campaign uses them.</p>' : '<p class="sm muted" data-req="CL-13.3">No duplicates. Pulse rejects duplicate MIDs and terminal IDs.</p>'), '', 'CL-13.3 CL-13.11 CL-13.2');
 /* Targeting (CL-4.1, CL-4.4, OM-5.2, OM-5.3, LAF-146, CL-11.9): the audience is a query over the customer's enriched transaction history. Each row: subject (merchant or category), measure (number of purchases or total spend), operator, value, window in days. */
-const TG_MERCH = ['Carrefour', 'Lulu', 'Spinneys', 'Starbucks', "McDonald's", 'Subway', 'Noon', 'Namshi', 'Expedia', '%Arabica'];
+const TG_MERCH = ['Carrefour', 'Lulu', 'Spinneys', 'Starbucks', "McDonald's", 'Subway', 'Noon', 'Namshi', 'Expedia', '%Arabica', 'Waitrose', 'Union Coop', 'Choithrams', 'Kibsons', 'Tim Hortons', 'Costa Coffee', 'Caribou Coffee', 'Common Grounds', 'Shake Shack', 'Five Guys', 'Salt', 'Operation: Falafel', 'Zaatar w Zeit', 'Allo Beirut', 'Zara', 'Centrepoint', 'Max Fashion', 'Mango', 'Splash', 'Sephora', 'Faces', 'Virgin Megastore', 'Jumbo Electronics', 'Emax', 'Emirates', 'flydubai', 'Rotana Hotels', 'VOX Cinemas', 'Reel Cinemas', 'Talabat', 'Careem', 'Deliveroo'].sort((a, b) => a.localeCompare(b));
 const TG_CAT = ['Groceries', 'Dining', 'Coffee shops', 'Fashion', 'Electronics', 'Travel', 'Fuel'];
 const TG_CARDS = ['Nova Platinum Credit', 'Nova Signature Credit', 'Nova World Elite', 'Nova Everyday Debit', 'Nova Titanium Credit', 'Nova Infinite'];
 const TG_MEAS = [['count', 'Number of purchases'], ['spend', 'Total spend in AED']];
-const TG_OP = [['least', 'At least'], ['most', 'At most'], ['between', 'Between']];
+const TG_OP = [['least', 'More than'], ['most', 'Less than'], ['between', 'Between']];
 const tgVal = (r, v) => r.meas === 'spend' ? 'AED ' + n0(v || 0) : n0(v || 0);
 const tgText = (k, r) => k === 'sup' ? 'Activated an offer ' + (r.subj === 'merchant' ? 'at ' : 'in ') + r.val + ', last ' + r.days + ' days' :
-  (r.meas === 'spend' ? 'Total spend' : 'Number of purchases') + (r.subj === 'merchant' ? ' at ' : ' in ') + r.val + ', ' + (r.op === 'between' ? 'between ' + tgVal(r, r.v1) + ' and ' + tgVal(r, r.v2) : (r.op === 'most' ? 'at most ' : 'at least ') + tgVal(r, r.v1)) + ', last ' + r.days + ' days';
+  (r.meas === 'spend' ? 'Total spend' : 'Number of purchases') + (r.subj === 'merchant' ? ' at ' : ' in ') + r.val + ', ' + (r.op === 'between' ? 'between ' + tgVal(r, r.v1) + ' and ' + tgVal(r, r.v2) : (r.op === 'most' ? 'less than ' : 'more than ') + tgVal(r, r.v1)) + ', last ' + r.days + ' days';
+/* Merchant or brand: a search field with a list (combobox). Typing filters in place. A choice updates the rule. */
+const tgBrand = (id, ref, v) => '<div class="fg"><label for="' + id + '">Merchant or brand</label><div class="cbx-w"><input class="field cbx-i" id="' + id + '" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '-l" autocomplete="off" spellcheck="false" placeholder="Search brands" value="' + esc(v) + '" data-cur="' + esc(v) + '" data-cbxin="' + ref + '">' +
+  '<ul class="cbx-l" id="' + id + '-l" role="listbox" aria-label="Merchants and brands" hidden>' + TG_MERCH.map((m, j) => '<li role="option" id="' + id + '-o' + j + '" data-cbxopt="' + esc(m) + '" aria-selected="' + (m === v) + '">' + esc(m) + '</li>').join('') + '<li class="cbx-empty" hidden>No brand matches.</li></ul></div></div>';
 const tgRow = (k, r, i) => {
   const id = 'tg-' + k + '-' + i, at = f => 'data-tg="' + k + ':' + i + ':' + f + '"';
   const subj = sel(id + '-s', 'Subject', [['merchant', 'Merchant or brand'], ['category', 'Category']], r.subj, '', at('subj'));
-  const val = sel(id + '-v', r.subj === 'merchant' ? 'Merchant or brand' : 'Category', r.subj === 'merchant' ? TG_MERCH : TG_CAT, r.val, '', at('val'));
+  const val = r.subj === 'merchant' ? tgBrand(id + '-v', k + ':' + i, r.val) : sel(id + '-v', 'Category', TG_CAT, r.val, '', at('val'));
   const days = inp(id + '-d', 'Last N days', r.days, '', 'type="number" inputmode="numeric" min="1" ' + at('days'));
   const del = '<button class="ib" data-tgdel="' + k + ':' + i + '" aria-label="Remove row">' + svg(I.x) + '</button>';
   if (k === 'sup') return '<div class="rb" data-req="OM-5.3"><div class="rb-h"><span class="k sup rule-k">Skip</span><span class="sp"></span>' + del + '</div><div class="rb-g">' + subj + val + days + '</div></div>';
@@ -394,7 +410,7 @@ const tgRow = (k, r, i) => {
   const lab = r.meas === 'spend' ? 'AED' : 'Purchases';
   const v1 = inp(id + '-1', r.op === 'between' ? 'From (' + lab + ')' : 'Value (' + lab + ')', r.v1, '', 'inputmode="numeric" ' + at('v1'));
   const v2 = r.op === 'between' ? inp(id + '-2', 'To (' + lab + ')', r.v2, '', 'inputmode="numeric" ' + at('v2')) : '<div></div>';
-  return '<div class="rb" data-req="' + (k === 'inc' ? 'CL-4.1 CL-4.4 OM-5.2 LAF-146' : 'OM-5.3 LAF-146') + '"><div class="rb-h"><span class="k ' + k + ' rule-k">' + (k === 'inc' ? 'Include' : 'Exclude') + '</span><span class="sp"></span>' + del + '</div>' +
+  return '<div class="rb' + (S.rv.tgNew && S.rv.tgNew.k === k && S.rv.tgNew.i === i ? ' rb-new' : '') + '" data-req="' + (k === 'inc' ? 'CL-4.1 CL-4.4 OM-5.2 LAF-146' : 'OM-5.3 LAF-146') + '"><div class="rb-h"><span class="k ' + k + ' rule-k">' + (k === 'inc' ? 'Include' : 'Exclude') + '</span><span class="sp"></span>' + del + '</div>' +
     '<div class="rb-g">' + subj + val + meas + '</div><div class="rb-g2">' + op + v1 + v2 + days + '</div></div>';
 };
 const tgRo = (k, r) => '<div class="rule" data-req="' + (k === 'sup' ? 'OM-5.3' : k === 'inc' ? 'CL-4.1 CL-4.4 OM-5.2 LAF-146' : 'OM-5.3 LAF-146') + '"><span class="k ' + k + '">' + ({ inc: 'Include', exc: 'Exclude', sup: 'Skip' }[k]) + '</span><span>' + esc(tgText(k, r)) + '</span><span></span></div>';
@@ -1270,7 +1286,9 @@ document.addEventListener('click', e => {
   if (d.sendbanks) { const o = findOffer(d.sendbanks), n = S.pick.slice(); n.forEach(x => o.banks.push(BK(x, 'In bank review', '10 Nov 2026'))); S.sheet = null; S.pick = []; render(); return toast('Sent to ' + n.join(', ') + ' for review.'); }
   if ('ofst' in d) { S.of.st = d.ofst; return render(); }
   if ('ofreset' in d) { S.of = { q: '', src: '', type: '', bank: '', st: '', sort: 'new' }; return render(); }
-  if (d.tgadd) { S.rv.tg[d.tgadd].push(d.tgadd === 'sup' ? { subj: 'merchant', val: 'Lulu', days: '30' } : { subj: 'category', val: 'Dining', meas: 'count', op: 'least', v1: '2', v2: '', days: '60' }); S.rv.tested = false; return render(); }
+  if (d.tgadd) { S.rv.tg[d.tgadd].push(d.tgadd === 'sup' ? { subj: 'merchant', val: 'Lulu', days: '30' } : { subj: 'category', val: 'Dining', meas: 'count', op: 'least', v1: '2', v2: '', days: '60' }); S.rv.tested = false; S.rv.tgNew = { k: d.tgadd, i: S.rv.tg[d.tgadd].length - 1 }; render(); S.rv.tgNew = null;
+    const nb = document.querySelector('.rb-new'); if (nb) { nb.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); const fc = nb.querySelector('select, input'); if (fc) fc.focus({ preventScroll: true }); }
+    return; }
   if (d.tgdel) { const [k, i] = d.tgdel.split(':'); S.rv.tg[k].splice(+i, 1); S.rv.tested = false; return render(); }
   if ('test' in d) { S.rv.tested = true; return render(); }
   if (d.prio) { const [i, k] = d.prio.split(':').map(Number), a = S.rv.prio; [a[i], a[i + k]] = [a[i + k], a[i]]; S.rv.prioSent = false; return render(); }
@@ -1338,6 +1356,31 @@ document.addEventListener('change', e => {
   if (d.ex) { SOURCED[+d.ex].ex = t.value; return toast('Exclusivity marked: ' + t.value + '.'); }
   if (d.urole) { ADMINS[+d.urole][1] = t.value; return toast('Role changed to ' + t.value + '.'); }
 });
+/* Brand search field events */
+let cbxQuiet = false;
+const cbxList = inp => document.getElementById(inp.getAttribute('aria-controls'));
+const cbxAct = (inp, o) => { const l = cbxList(inp); l.querySelectorAll('.act').forEach(x => x.classList.remove('act')); if (o) { o.classList.add('act'); inp.setAttribute('aria-activedescendant', o.id); o.scrollIntoView({ block: 'nearest' }); } else inp.removeAttribute('aria-activedescendant'); };
+const cbxOpen = (inp, q) => {
+  const l = cbxList(inp), s = (q || '').trim().toLowerCase(); let n = 0;
+  l.querySelectorAll('[role=option]').forEach(o => { o.hidden = !!s && !o.dataset.cbxopt.toLowerCase().includes(s); if (!o.hidden) n++; });
+  l.querySelector('.cbx-empty').hidden = n > 0; l.hidden = false; inp.setAttribute('aria-expanded', 'true');
+  const vis = [...l.querySelectorAll('[role=option]')].filter(o => !o.hidden);
+  cbxAct(inp, (!s && vis.find(o => o.getAttribute('aria-selected') === 'true')) || vis[0]);
+};
+const cbxClose = inp => { const l = cbxList(inp); if (l) l.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
+const cbxPick = (inp, v) => { const [k, i] = inp.dataset.cbxin.split(':'); S.rv.tg[k][+i].val = v; S.rv.tested = false; const id = inp.id; render(); const n = document.getElementById(id); if (n) { cbxQuiet = true; n.focus(); n.select(); cbxQuiet = false; } };
+document.addEventListener('focusin', e => { const t = e.target; if (!t.dataset || !t.dataset.cbxin || cbxQuiet) return; t.select(); cbxOpen(t, ''); });
+document.addEventListener('input', e => { const t = e.target; if (t.dataset && t.dataset.cbxin) cbxOpen(t, t.value); });
+document.addEventListener('mouseup', e => { const t = e.target; if (t.dataset && t.dataset.cbxin && t.getAttribute('aria-expanded') !== 'true') { e.preventDefault(); t.select(); cbxOpen(t, ''); } });
+document.addEventListener('keydown', e => {
+  const t = e.target; if (!t.dataset || !t.dataset.cbxin) return;
+  const l = cbxList(t), vis = [...l.querySelectorAll('[role=option]')].filter(o => !o.hidden), cur = l.querySelector('.act'), ix = vis.indexOf(cur);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (l.hidden) return cbxOpen(t, ''); cbxAct(t, vis[Math.min(vis.length - 1, Math.max(0, ix + (e.key === 'ArrowDown' ? 1 : -1)))]); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (!l.hidden && cur) cbxPick(t, cur.dataset.cbxopt); }
+  else if (e.key === 'Escape' && !l.hidden) { t.value = t.dataset.cur; cbxClose(t); t.select(); }
+});
+document.addEventListener('mousedown', e => { const o = e.target.closest('[data-cbxopt]'); if (!o) return; e.preventDefault(); cbxPick(o.closest('.cbx-w').querySelector('[data-cbxin]'), o.dataset.cbxopt); });
+document.addEventListener('focusout', e => { const t = e.target; if (t.dataset && t.dataset.cbxin) { t.value = t.dataset.cur; cbxClose(t); } });
 document.addEventListener('input', e => {
   const id = e.target.id;
   if (id === 'ofq') S.of.q = e.target.value;
