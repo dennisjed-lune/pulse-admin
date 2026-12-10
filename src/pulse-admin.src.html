@@ -74,6 +74,24 @@
 .topbar { display: flex; align-items: center; gap: .75rem; justify-content: flex-end; flex-wrap: wrap; padding: .625rem 1.5rem; background: var(--background); border-bottom: 1px solid var(--border); }
 .ro { display: flex; align-items: center; gap: .5rem; padding: .625rem .875rem; border-radius: var(--radius); background: var(--secondary); color: var(--secondary-foreground); font-size: .8125rem; font-weight: 500; }
 .phone { width: 17rem; margin: 0 auto; border: 8px solid var(--color-gray-1000, #1c1c1c); border-radius: 2.25rem; overflow: hidden; background: var(--background); box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+.att { display: flex; flex-wrap: wrap; gap: .75rem; }
+.att-i { display: flex; flex-direction: column; gap: .5rem; padding: .5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); text-align: left; cursor: zoom-in; font: inherit; color: inherit; transition: border-color .15s; }
+.att-i:hover { border-color: var(--primary); }
+.att-i:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent); }
+.att-img { display: grid; place-items: center; height: 7.5rem; border-radius: calc(var(--radius) - 4px); overflow: hidden; background: var(--muted); }
+.att-i.cover .att-img { width: 13.5rem; }
+.att-i.logo .att-img { width: 7.5rem; background: #fff; border: 1px solid var(--border); }
+.att-i.cover img { width: 100%; height: 100%; object-fit: cover; }
+.att-i.logo img { max-width: 70%; max-height: 70%; object-fit: contain; }
+.att-c { display: flex; flex-direction: column; font-size: .875rem; }
+.att-c b { font-weight: 600; }
+.att-c small { color: var(--muted-foreground); font-size: .75rem; font-weight: 500; }
+.att-big { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--muted); display: grid; place-items: center; }
+.att-big.cover img { width: 100%; height: auto; }
+.att-big.logo { background: #fff; padding: 2rem; }
+.att-big.logo img { width: 10rem; height: 10rem; object-fit: contain; }
+.phone .logo { overflow: hidden; }
+.phone .logo img { width: 100%; height: 100%; object-fit: contain; }
 .phone .cover { height: 8rem; background: linear-gradient(135deg, #0a634d, #10a37f); position: relative; }
 .phone .logo { position: absolute; left: 1rem; bottom: -1.25rem; width: 2.75rem; height: 2.75rem; border-radius: 9999px; background: #fff; border: 1px solid var(--border); display: grid; place-items: center; font-weight: 800; color: #0a634d; font-size: .8125rem; }
 .phone .pb { padding: 1.75rem 1rem 1rem; display: flex; flex-direction: column; gap: .625rem; }
@@ -316,7 +334,7 @@ const EVL = (() => {
   for (let i = rows.length - 1; i >= 0; i--) if (rows[i][5] === 'Posted' || rows[i][5] === 'Reversed') rows[i][7] = lot++;
   return rows;
 })();
-const ADMINS = [['sara.k@lunedata.io', 'Super admin', '12 Jan 2026'], ['omar.h@lunedata.io', 'Admin writer', '03 Mar 2026'], ['lina.m@lunedata.io', 'Admin writer', '21 Apr 2026'], ['yusuf.r@lunedata.io', 'Admin reader', '07 Oct 2026']];
+const ADMINS = [['dennis@lunedata.io', 'Super admin', '12 Jan 2026'], ['sara.k@lunedata.io', 'Super admin', '12 Jan 2026'], ['omar.h@lunedata.io', 'Admin writer', '03 Mar 2026'], ['lina.m@lunedata.io', 'Admin writer', '21 Apr 2026'], ['yusuf.r@lunedata.io', 'Admin reader', '07 Oct 2026']];
 
 /* ---------- State ---------- */
 const S = {
@@ -360,7 +378,7 @@ function side(r) {
     nav.map((n, i) => (n[0] === 'users' ? '<p class="tag" style="padding:.75rem .75rem .25rem">Portfolio and operations</p>' : '') + '<button class="sb-item" data-go="' + n[0] + '"' + (r.page === n[0] || (r.page === 'request' && n[0] === 'requests') || (r.page === 'merchant' && n[0] === 'merchants') || (r.page === 'programme' && n[0] === 'programmes') ? ' aria-current="page" style="background:var(--muted);color:var(--primary)"' : '') + '>' + svg(I[n[2]]) + n[1] + '</button>').join('') + '</div>';
 }
 function top() {
-  const who = ['SK', 'sara.k@lunedata.io'];
+  const who = ['D', 'dennis@lunedata.io'];
   return '<b style="font-size:1rem">Pulse Admin</b><span class="badge sec">UAE</span><span class="sp"></span>' +
     '<span class="av" aria-hidden="true">' + who[0] + '</span><span class="sm">' + who[1] + '</span><button class="btn ghost" data-toast="Signed out (prototype).">Sign out</button>';
 }
@@ -383,7 +401,7 @@ function pgRequests() {
 
 /* ---------- 2. Campaign Request detail ---------- */
 const reqDetails = o => card('Campaign Request Details', '', tagB('CL-11.21 OM-11.1'),
-  '<dl class="kv"><dt>Merchant</dt><dd>' + o.m + '</dd><dt>Region</dt><dd>UAE</dd><dt>Tenant IDs</dt><dd data-req="LAF-9 OM-2.1">' + (o.banks.length ? o.banks.map(b => TID(b.n)).join(', ') : '<span class="muted" style="font-weight:500">Not yet assigned</span>') + '</dd><dt>Goals</dt><dd>' + o.goal + '</dd><dt>Monthly marketing budget</dt><dd>' + aed(o.mbud) + '</dd><dt>Avg transaction value</dt><dd>' + aed(o.atv) + '</dd><dt>Avg monthly orders</dt><dd>' + n0(o.orders) + '</dd><dt>Submitted</dt><dd>' + o.sub + '</dd></dl>', '', 'CL-11.21 OM-11.1');
+  '<dl class="kv"><dt>Merchant</dt><dd>' + o.m + '</dd><dt>Region</dt><dd>UAE</dd><dt>Tenant IDs</dt><dd data-req="LAF-9 OM-2.1">' + (o.banks.length ? o.banks.map(b => TID(b.n)).join(', ') : '<span class="muted" style="font-weight:500">Not yet assigned</span>') + '</dd><dt>Goals</dt><dd>' + o.goal + '</dd><dt>Monthly marketing budget</dt><dd>' + aed(o.mbud) + '</dd><dt>Avg transaction value</dt><dd>' + aed(o.atv) + '</dd><dt>Avg monthly orders</dt><dd>' + n0(o.orders) + '</dd><dt>Submitted</dt><dd>' + o.sub + '</dd></dl>' + attBlock(o), '', 'CL-11.21 OM-11.1 OM-1.18');
 const brandIds = (o, locked) => card('Brand &amp; Identifiers', locked ? '' : 'Lune operations checks the MIDs and terminals before the bank sees the campaign.', tagB('CL-13.3 CL-13.11') + (locked ? tagB('CL-13.2') : ''),
   '<dl class="kv"><dt>Brand</dt><dd>' + o.brand + '</dd><dt>MIDs</dt><dd class="num">' + o.mids.join(', ') + '</dd><dt>TIDs</dt><dd class="num">' + o.tids.join(', ') + '</dd><dt>Channel</dt><dd>' + o.chan + '</dd></dl>' + (locked ? '<p class="sm muted" data-req="CL-13.2">These MIDs are locked while a live campaign uses them.</p>' : '<p class="sm muted" data-req="CL-13.3">No duplicates. Pulse rejects duplicate MIDs and terminal IDs.</p>'), '', 'CL-13.3 CL-13.11 CL-13.2');
 /* Targeting (CL-4.1, CL-4.4, OM-5.2, OM-5.3, LAF-146, CL-11.9): the audience is a query over the customer's enriched transaction history. Each row: subject (merchant or category), measure (number of purchases or total spend), operator, value, window in days. */
@@ -432,8 +450,11 @@ const prioPanel = o => card('Campaign Priority', 'In a group, only the highest-p
   '<div class="row2" style="align-items:end">' + inp('prioEff', 'Applies from', S.rv.prioEff, 'LAF-95', 'type="date"') + '<div><button class="btn" data-prio-send' + (S.rv.prioSent ? ' disabled' : '') + '>' + (S.rv.prioSent ? 'Sent for approval' : 'Submit for approval') + '</button></div></div>' +
   '<p class="fhint" data-req="LAF-95">A second Lune admin approves the change. It goes into the audit history.</p></div>', '', 'LAF-95 LAF-94 CL-3.17');
 const isPromo = o => o.type === 'promo';
-const phone = (o, f) => '<div class="phone" data-req="OM-1.11"><div class="cover"><span class="logo">' + esc(o.m.slice(0, 4)) + '</span></div><div class="pb"><span class="sm muted">' + o.m + '</span><h4>' + esc(f.name) + '</h4><span class="big">' + f.cb + (isPromo(o) ? '% off with code' : '% back') + '</span><span class="sm">' + esc(f.desc) + '</span>' +
-  (isPromo(o) ? '<ol><li>Show the code.</li><li>Shop at ' + o.m + ' through the offer link.</li><li>Enter the code at checkout.</li></ol>' : '<ol><li>Activate the offer.</li><li>Pay with your ' + (S.rv.tenant || 'bank') + ' card at ' + o.m + '.</li><li>Cashback goes to your card.</li></ol>') + '<span class="sm muted">Valid ' + dmy(f.from) + ' to ' + dmy(f.to) + '.</span><span class="cta">' + (isPromo(o) ? 'Show code' : 'Activate offer') + '</span></div></div>';
+/* Offer attachments: the cover and logo the merchant uploaded (OM-1.18). The same images as the LuneHub demo. Click opens a larger view. */
+const OFFER_ART = /*OFFER-ART*/{};
+const attBlock = o => { const a = OFFER_ART[o.m]; return '<div class="stack" style="gap:.5rem" data-req="OM-1.18"><p class="sm b">Offer Attachments</p>' + (a ? '<div class="att">' + [['cover', 'Cover'], ['logo', 'Logo']].map(([k, l]) => '<button type="button" class="att-i ' + k + '" data-sheet="att:' + esc(o.m) + ':' + k + '" aria-label="Open ' + l.toLowerCase() + ', ' + esc(a[k].file) + '"><span class="att-img"><img src="' + a[k].src + '" alt=""></span><span class="att-c"><b>' + l + '</b><small>' + esc(a[k].file) + ' · ' + a[k].w + ' × ' + a[k].h + '</small></span></button>').join('') + '</div>' : '<p class="sm muted">No attachments.</p>') + '</div>'; };
+const phone = (o, f) => { const art = OFFER_ART[o.m]; return '<div class="phone" data-req="OM-1.11"><div class="cover"' + (art ? ' style="background:url(' + art.cover.src + ') center/cover"' : '') + '><span class="logo">' + (art ? '<img src="' + art.logo.src + '" alt="">' : esc(o.m.slice(0, 4))) + '</span></div><div class="pb"><span class="sm muted">' + o.m + '</span><h4>' + esc(f.name) + '</h4><span class="big">' + f.cb + (isPromo(o) ? '% off with code' : '% back') + '</span><span class="sm">' + esc(f.desc) + '</span>' +
+  (isPromo(o) ? '<ol><li>Show the code.</li><li>Shop at ' + o.m + ' through the offer link.</li><li>Enter the code at checkout.</li></ol>' : '<ol><li>Activate the offer.</li><li>Pay with your ' + (S.rv.tenant || 'bank') + ' card at ' + o.m + '.</li><li>Cashback goes to your card.</li></ol>') + '<span class="sm muted">Valid ' + dmy(f.from) + ' to ' + dmy(f.to) + '.</span><span class="cta">' + (isPromo(o) ? 'Show code' : 'Activate offer') + '</span></div></div>'; };
 /* Promo codes (OM-4.10, OM-4.11, MS-17): the merchant provides the codes through our affiliate network partner. Lune reads availability, validity and expiry from the network feed. Code inventory and replenishment stay with the merchant and the partner. */
 const promoPanel = (o, locked) => !o.promo ? '' : card('Promo Codes', 'The merchant provides the codes through our affiliate network partner. Lune reads availability, validity and expiry from the network feed.', tagB('OM-4.10 OM-4.11 MS-17'),
   '<div class="row3">' + inp('pcSrc', 'Source', o.promo.source, 'OM-4.10 MS-17', 'readonly') + sel('pcType', 'Code type', [['Static', 'Static: one code for the offer'], ['Single-use', 'Single-use codes']], o.promo.codeType, 'OM-4.10', locked ? 'disabled' : '') + inp('pcQty', 'Quantity received', n0(o.promo.qty), 'OM-4.10 MS-17', 'readonly') +
@@ -483,7 +504,7 @@ function pgRequest(id) {
         '<div class="hrow" data-req="OM-1.6 CL-11.3 OM-2.1 OM-2.8"><button class="btn" data-go="requests">Cancel</button><button class="btn" data-sheet="reject">Reject</button><span class="sp"></span><button class="btn pri" data-create="' + o.id + '">Create offer and send to banks</button></div>'
       : o.st === 'Rejected' ? card('Rejection', '', tagB('CL-11.21'), '<p>Reason: the requested cashback is above the merchant’s agreed rate. Sent to the merchant on 04 Aug 2026 by Omar Haddad.</p>', '', 'CL-11.21') : '') +
       '</div><aside class="stack">' + (edit ? card('Customer Preview', 'As customers will see it. Bank reviewers see the same preview.', tagB('OM-1.11'), phone(o, f), '', 'OM-1.11') : '') +
-      card('Change History', 'Who changed the request and when.', tagB('CL-11.21'), tl([['n', edit ? 'Review started' : 'Request submitted', edit ? 'Sara Khalil' : o.m + ' merchant admin', edit ? 'Today 09:02' : o.sub], ['n', 'Request submitted', o.m + ' merchant admin', o.sub]].slice(0, edit ? 2 : 1)), '', 'CL-11.21') + '</aside></div></div>';
+      card('Change History', 'Who changed the request and when.', tagB('CL-11.21'), tl([['n', edit ? 'Review started' : 'Request submitted', edit ? 'Dennis' : o.m + ' merchant admin', edit ? 'Today 09:02' : o.sub], ['n', 'Request submitted', o.m + ' merchant admin', o.sub]].slice(0, edit ? 2 : 1)), '', 'CL-11.21') + '</aside></div></div>';
   }
   /* Dispatched: In bank review, Offer scheduled, Offer live, Offer completed */
   const live = o.st === 'Offer live';
@@ -494,7 +515,7 @@ function pgRequest(id) {
     card('Offer Details', '', (live ? stBadge('Active') : '') + '<span class="badge out" data-req="' + (o.st === 'In bank review' ? 'OM-1.19' : 'OM-11.6 CL-11.23 CL-3.18 OM-1.19') + '">' + svg(I.lock).replace('<svg ', '<svg style="width:.75rem;height:.75rem" ') + (o.st === 'In bank review' ? 'Locked for editing' : 'Terms locked after bank review') + '</span>' + tagB('CL-3.18 CL-11.13 OM-1.19') + tagB('OM-8.7 CL-3.3'),
       '<dl class="kv"><dt>Name</dt><dd>' + f.name + '</dd><dt>Merchant</dt><dd>' + o.m + '</dd><dt>Brand</dt><dd>' + o.brand + '</dd><dt>Description</dt><dd style="font-weight:500">' + f.desc + '</dd><dt>Budget</dt><dd>' + aed(o.budget) + ' · ' + o.mode + '</dd><dt>' + (isPromo(o) ? 'Discount %' : 'Cashback %') + '</dt><dd>' + o.cb + '%</dd><dt>Cashback Cap</dt><dd data-req="CL-3.3 OM-8.7">' + aed(o.cap) + '</dd><dt>Min Transaction Value</dt><dd>' + aed(o.min) + '</dd><dt>Refund Window</dt><dd>' + o.refund + ' days</dd><dt>Start Date</dt><dd>' + dmy(o.from) + '</dd><dt>End Date</dt><dd>' + dmy(o.to) + '</dd><dt>Tenants (banks)</dt><dd data-req="OM-2.1">' + bnames(o).join(', ') + ' <span class="muted sm" style="font-weight:500">Status in Banks</span></dd><dt>Merchant IDs</dt><dd class="num">' + o.mids.join(', ') + '</dd><dt>Terminal IDs</dt><dd class="num">' + o.tids.join(', ') + '</dd></dl>' +
       '<div class="stack" style="gap:.5rem"><p class="sm b">Terms &amp; Conditions</p><ol style="padding-left:1.25rem;list-style:decimal;font-size:.8125rem;display:flex;flex-direction:column;gap:.25rem">' + terms.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol></div>' +
-      '<div class="stack" style="gap:.5rem" data-req="OM-1.18"><p class="sm b">Offer Attachments</p><div class="hrow">' + ['Cover', 'Logo'].map(a => '<span class="badge out" style="height:2rem;padding:0 .75rem">' + a + ' · ' + o.m.toLowerCase().replace(/[^a-z]/g, '') + '-' + a.toLowerCase() + '.png</span>').join('') + '</div></div>', '', 'CL-3.18 CL-11.13') +
+      attBlock(o), '', 'CL-3.18 CL-11.13') +
     promoPanel(o, true) + audiencePanel(o, true) + '</div><aside class="stack">' +
     (o.used ? card('Budget Usage', 'Updated in real time.', tagB('OM-4.13'), '<div class="stack"><div class="hrow"><div class="meter" style="flex:1"><i class="' + (pc > 80 ? 'w' : '') + '" style="width:' + pc.toFixed(0) + '%"></i></div><b class="num">' + pc.toFixed(0) + '%</b></div><dl class="kv" style="grid-template-columns:8rem minmax(0,1fr)"><dt>Used</dt><dd>' + aed(o.used) + ' of ' + aed(o.budget) + '</dd><dt>Activations</dt><dd>' + n0(o.act) + '</dd><dt>Redemptions</dt><dd>' + n0(o.red) + '</dd></dl></div>', '', 'OM-4.13') : '') +
     card('Approvals', 'Three approvals before go-live. Each bank gives its own approval.', tagB('CL-11.3'), '<div class="flow" style="flex-direction:column;align-items:stretch"><span class="done">' + o.m + ' submitted · ' + o.sub + '</span><span class="done">Lune operations · ' + o.by + ' · ' + o.disp + '</span>' + o.banks.map(b => '<span class="' + (b.st === 'In bank review' ? 'on' : b.st === 'Rejected' ? '' : 'done') + '">' + b.n + ' · ' + ({ 'In bank review': 'reviewing', Rejected: 'rejected' }[b.st] || 'approved') + '</span>').join('') + '</div>', '', 'CL-11.3') +
@@ -1207,6 +1228,7 @@ function sheet() {
     f = '<button class="btn pri" data-rcbulk="' + pid + ':' + act + '"' + (L.length ? '' : ' disabled') + '>' + (on ? 'Include ' : 'Exclude ') + n0(L.length) + ' item' + (L.length === 1 ? '' : 's') + '</button>';
   }
   if (s === 'adduser') { h = 'Invite Admin User'; b = '<div class="tags">' + tagB('CL-9.14 CL-15.8') + '</div>' + inp('auEmail', 'Work email', 'new.user@lunedata.io', 'CL-15.8', 'type="email" inputmode="email"') + sel('auRole', 'Role', ['Admin reader', 'Admin writer', 'Super admin'], 'Admin reader', 'CL-9.14') + '<p class="sm muted">The user signs in through company single sign-on.</p>'; f = '<button class="btn pri" data-toast="Invitation sent." data-close>Invite</button>'; }
+  if (s.startsWith('att:')) { const j = s.lastIndexOf(':'), m = s.slice(4, j), k = s.slice(j + 1), a = (OFFER_ART[m] || {})[k]; h = (k === 'cover' ? 'Cover' : 'Logo') + ' · ' + m; b = a ? '<div class="att-big ' + k + '"><img src="' + a.src + '" alt="' + esc((k === 'cover' ? 'Cover image for ' : 'Logo of ') + m) + '"></div><dl class="kv"><dt>File</dt><dd>' + esc(a.file) + '</dd><dt>Size</dt><dd>' + a.w + ' × ' + a.h + ' px</dd><dt>Uploaded by</dt><dd>' + esc(m) + ' merchant admin</dd></dl>' : '<p class="sm muted">No attachment.</p>'; }
   if (s === 'reject') { h = 'Reject with Reason'; b = '<div class="tags">' + tagB('CL-11.21') + '</div><div class="fg"><label for="rjWhy">Reason</label><textarea class="field textarea" id="rjWhy">Cover image does not meet brand guidelines.</textarea></div><p class="sm muted">The reason goes to the merchant.</p>'; f = '<button class="btn pri" data-toast="Rejected. The reason goes to the merchant." data-close>Reject</button>'; }
   if (s.startsWith('sendbank:')) {
     const o = findOffer(s.slice(9)), have = bnames(o), left = BANKS.filter(b => !have.includes(b.name));
@@ -1282,7 +1304,7 @@ document.addEventListener('click', e => {
   if ('fst' in d) { S.fst = d.fst; return render(); }
   if ('reset' in d) { S.fregion = S.fmerch = S.ftid = S.fst = ''; return render(); }
   if (d.start) { REQS.find(x => x.id === d.start).st = 'Under review'; render(); return toast('Review started. Status: Under review.'); }
-  if (d.create) { if (!S.rv.tenants.length) { S.rv.tenErr = true; return render(); } const o = REQS.find(x => x.id === d.create); o.st = 'In bank review'; o.banks = S.rv.tenants.map(n => BK(n, 'In bank review', '10 Nov 2026')); o.bank = S.rv.tenants[0]; o.ex = S.rv.ex; o.restr = S.rv.restr; o.disp = '10 Nov 2026'; o.by = 'Sara Khalil'; render(); return toast('Offer created and sent to ' + o.banks.length + (o.banks.length === 1 ? ' bank' : ' banks') + ' for review: ' + S.rv.tenants.join(', ') + '.'); }
+  if (d.create) { if (!S.rv.tenants.length) { S.rv.tenErr = true; return render(); } const o = REQS.find(x => x.id === d.create); o.st = 'In bank review'; o.banks = S.rv.tenants.map(n => BK(n, 'In bank review', '10 Nov 2026')); o.bank = S.rv.tenants[0]; o.ex = S.rv.ex; o.restr = S.rv.restr; o.disp = '10 Nov 2026'; o.by = 'Dennis'; render(); return toast('Offer created and sent to ' + o.banks.length + (o.banks.length === 1 ? ' bank' : ' banks') + ' for review: ' + S.rv.tenants.join(', ') + '.'); }
   if (d.sendbanks) { const o = findOffer(d.sendbanks), n = S.pick.slice(); n.forEach(x => o.banks.push(BK(x, 'In bank review', '10 Nov 2026'))); S.sheet = null; S.pick = []; render(); return toast('Sent to ' + n.join(', ') + ' for review.'); }
   if ('ofst' in d) { S.of.st = d.ofst; return render(); }
   if ('ofreset' in d) { S.of = { q: '', src: '', type: '', bank: '', st: '', sort: 'new' }; return render(); }
@@ -1299,20 +1321,20 @@ document.addEventListener('click', e => {
   if ('reproc' in d) { S.reproc.done = true; return render(); }
   if (d.exc) { REFUNDS[+d.exc].st = 'Resolved'; render(); return toast(REFUNDS[+d.exc].id + ': resolved.'); }
   if (d.rp) { const [off, date] = d.rp.split(':'); S.reproc.off = off; S.reproc.date = date; S.reproc.done = false; return go('operations/reprocess'); }
-  if (d.bst) { const [n, st] = d.bst.split(':'); PROGS.filter(x => x.bank === n).forEach(p => { p.hist.unshift(['12 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Sara Khalil', 'Programme', 'Status', p.st, st, 'LAF-17 LIT-89']); p.st = st; p.upd = '12 Nov 2026'; }); render(); return toast(n + ': all activity ' + (st === 'Live' ? 'reactivated' : 'suspended') + '. All history stays.'); }
-  if (d.pst) { const [id, st] = d.pst.split(':'), p = PROGS.find(x => x.id === id); p.hist.unshift(['10 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Sara Khalil', 'Programme', 'Status', p.st, st, 'LAF-17 LIT-89']); p.st = st; p.upd = '10 Nov 2026'; render(); return toast(p.name + ': ' + st.toLowerCase() + '. All history stays.'); }
+  if (d.bst) { const [n, st] = d.bst.split(':'); PROGS.filter(x => x.bank === n).forEach(p => { p.hist.unshift(['12 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Dennis', 'Programme', 'Status', p.st, st, 'LAF-17 LIT-89']); p.st = st; p.upd = '12 Nov 2026'; }); render(); return toast(n + ': all activity ' + (st === 'Live' ? 'reactivated' : 'suspended') + '. All history stays.'); }
+  if (d.pst) { const [id, st] = d.pst.split(':'), p = PROGS.find(x => x.id === id); p.hist.unshift(['10 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Dennis', 'Programme', 'Status', p.st, st, 'LAF-17 LIT-89']); p.st = st; p.upd = '10 Nov 2026'; render(); return toast(p.name + ': ' + st.toLowerCase() + '. All history stays.'); }
   if (d.gtest) { const [id, i] = d.gtest.split(':'), g = GAME[id][+i]; g.st = 'Tested'; S.gtest = g.name; return render(); }
-  if (d.goffer) { const [id, i] = d.goffer.split(':'), g = GAME[id][+i], p = PROGS.find(x => x.id === id); g.st = 'Offered to bank'; S.gtest = ''; p.hist.unshift(['13 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Sara Khalil', 'Rule ' + g.name, 'Status', 'Tested', 'Offered to bank', 'LAF-208 LIT-89']); render(); return toast(g.name + ' offered to ' + p.bank + '. It goes live when the bank selects it.'); }
+  if (d.goffer) { const [id, i] = d.goffer.split(':'), g = GAME[id][+i], p = PROGS.find(x => x.id === id); g.st = 'Offered to bank'; S.gtest = ''; p.hist.unshift(['13 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Dennis', 'Rule ' + g.name, 'Status', 'Tested', 'Offered to bank', 'LAF-208 LIT-89']); render(); return toast(g.name + ' offered to ' + p.bank + '. It goes live when the bank selects it.'); }
   if ('gtry' in d) { S.grTried = true; return render(); }
   if (d.gsave) { const id = d.gsave, g = S.gr, sum = grSummary(g), num = k => +String(g[k] || '').replace(/,/g, '');
     S.grErr = !g.name.trim() ? 'Enter a name for the bank app.' : !(num(g.type === 'Streak' ? 'runs' : 'target') > 0) ? 'Enter a target above zero.' : g.rtype !== 'Badge' && !(num('pts') > 0) ? 'Enter the points for the reward.' : !(num('budget') >= num('pts')) ? 'The budget must cover at least one reward.' : g.to <= g.from ? 'The end date must be after the start date.' : '';
     if (S.grErr) return render(); GAME[id].push({ type: g.type, name: g.name, trig: g.trig, crit: sum.replace(/^.*? who /, '').replace(/ get .*$/, '').replace(/^./, c => c.toUpperCase()), reward: g.rtype === 'Badge' ? 'Badge' : g.rtype === 'Badge and points' ? 'Badge and ' + g.pts + ' points' : g.pts + ' points', budget: n0(+g.budget), used: 0, from: dmy(g.from), to: dmy(g.to), st: S.grTried ? 'Tested' : 'Draft', rows: g.type === 'Streak' ? 'LAF-206' : g.type === 'Badge' ? 'LAF-207' : 'LAF-205' }); S.sheet = null; S.grTried = false; render(); return toast('Rule saved. ' + (GAME[id].slice(-1)[0].st === 'Tested' ? 'Offer it to the bank when ready.' : 'Test it, then offer it to the bank.')); }
   if (d.cur) { const [id, k] = d.cur.split(':'), p = PROGS.find(x => x.id === id); if (p.cur === k) return;
-    p.hist.unshift(['10 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Sara Khalil', 'Feature flags', 'Reward currency', CUR[p.cur][0], CUR[k][0], 'LAF-11 LIT-89']); p.cur = k; p.upd = '10 Nov 2026';
+    p.hist.unshift(['10 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Dennis', 'Feature flags', 'Reward currency', CUR[p.cur][0], CUR[k][0], 'LAF-11 LIT-89']); p.cur = k; p.upd = '10 Nov 2026';
     if (k === 'points' && !p.pts) p.pts = { name: p.bank.split(' ')[0] + ' Points', earn: '100 points = AED 1', red: '100 points = AED 1', months: 12, order: 'earliest' };
     render(); return toast('Reward currency set to ' + CUR[k][0] + '. No code change is needed.'); }
   if (d.mod) { const [id, k] = d.mod.split(':'), p = PROGS.find(x => x.id === id), on = !p.mods[k];
-    p.hist.unshift(['10 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Sara Khalil', 'Feature flag ' + MODS.find(m => m[0] === k)[1], 'State', on ? 'Off' : 'On', on ? 'On' : 'Off', 'LAF-11 LIT-89']); p.mods[k] = on ? 1 : 0; p.upd = '10 Nov 2026'; render(); return toast(MODS.find(m => m[0] === k)[1] + ' turned ' + (on ? 'on' : 'off') + '. No code change is needed.'); }
+    p.hist.unshift(['10 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Dennis', 'Feature flag ' + MODS.find(m => m[0] === k)[1], 'State', on ? 'Off' : 'On', on ? 'On' : 'Off', 'LAF-11 LIT-89']); p.mods[k] = on ? 1 : 0; p.upd = '10 Nov 2026'; render(); return toast(MODS.find(m => m[0] === k)[1] + ' turned ' + (on ? 'on' : 'off') + '. No code change is needed.'); }
 });
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;

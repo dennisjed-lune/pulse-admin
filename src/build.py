@@ -53,5 +53,8 @@ for src in glob.glob(os.path.join(root, 'src', '*.src.html')):
         s = rebrand.apply(s, 'admin')
     # Real partner data goes in after the rebrand, so the real brand names are never swapped.
     s = s.replace('/*PARTNER-MODEL*/', partner_model).replace('/*PARTNER-DATA*/{}', partner_js)
+    # Offer cover and logo images (src/_shared/offer-art.json, the same images as the LuneHub demo). After the rebrand: keys are final brand names.
+    if '/*OFFER-ART*/{}' in s:
+        s = s.replace('/*OFFER-ART*/{}', open(os.path.join(root, 'src', '_shared', 'offer-art.json')).read())
     open(out, 'w').write(s)
     print('built', os.path.basename(out), os.path.getsize(out))
