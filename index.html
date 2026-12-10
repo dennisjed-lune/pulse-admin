@@ -1691,7 +1691,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     '#req-tip .rq{padding:.375rem 0;border-top:1px solid rgba(255,255,255,.2)}#req-tip .rq:first-child{border-top:0;padding-top:0}#req-tip .rq:last-child{padding-bottom:0}' +
     '#req-tip b{font-weight:700}#req-tip .st{display:inline-block;margin-left:.375rem;padding:0 .375rem;border-radius:9999px;background:rgba(255,255,255,.18);font-size:.6875rem}' +
     '#req-tip .tx{margin-top:.125rem}#req-tip .an{margin-top:.25rem;opacity:.85}#req-tip .more{margin-top:.375rem;opacity:.85}' +
-    '[data-req],.rid,.badge{cursor:help}[data-req]:focus-visible,.rid:focus-visible,.badge:focus-visible{outline:2px solid var(--ring,#10a37f);outline-offset:2px}';
+    '[data-req]:focus-visible,.rid:focus-visible,.badge:focus-visible{outline:2px solid var(--ring,#10a37f);outline-offset:2px}';
   document.head.appendChild(css);
   function cut(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
