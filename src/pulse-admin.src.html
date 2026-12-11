@@ -368,7 +368,7 @@ const legend = () => '<p class="sm muted" data-legend>Labels show what our RFP a
 const tl = items => '<div class="tl">' + items.map(a => '<div class="tl-i"><i class="' + a[0] + '"></i><div><b>' + a[1] + '</b><span>' + a[2] + '</span></div><time>' + a[3] + '</time></div>').join('') + '</div>';
 
 /* ---------- Navigation: the real Pulse Admin items first, then RFP-committed additions ---------- */
-const NAV_OPS = [['requests', 'CLO Campaign Requests', 'tag'], ['offers', 'Offers', 'pct'], ['merchants', 'Merchants', 'store'], ['affiliate', 'Affiliate Ledger', 'link'], ['redemption', 'Redemption Catalogue', 'gift'], ['users', 'Admin Users', 'users'], ['portfolio', 'Portfolio', 'grid'], ['programmes', 'Programmes', 'layers'], ['operations', 'Operations', 'pulse']];
+const NAV_OPS = [['requests', 'CLO Campaign Requests', 'tag'], ['merchants', 'Merchants', 'store'], ['affiliate', 'Affiliate Ledger', 'link'], ['redemption', 'Redemption Catalogue', 'gift'], ['users', 'Admin Users', 'users'], ['portfolio', 'Portfolio', 'grid'], ['programmes', 'Programmes', 'layers'], ['operations', 'Operations', 'pulse']];
 const route = () => { const h = (location.hash || '').replace(/^#\/?/, ''); const p = h.split('/'); return { page: p[0] || 'requests', a: p[1] || '', b: p[2] || '' }; };
 const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
 
@@ -1246,7 +1246,7 @@ function sheet() {
 function render() {
   const r = route();
   if (r.page.startsWith('mc-')) { history.replaceState(null, '', '#requests'); r.page = 'requests'; }
-  if (r.page === 'sourced' || (r.page === 'merchants' && r.a === 'sourced')) { S.of.st = 'To validate'; history.replaceState(null, '', '#offers'); r.page = 'offers'; r.a = ''; }
+  if (r.page === 'offers' || r.page === 'sourced' || (r.page === 'merchants' && r.a === 'sourced')) { history.replaceState(null, '', '#requests'); r.page = 'requests'; r.a = ''; }
   if (r.page === 'operations' && r.a) S.otab = r.a;
   if (r.page === 'affiliate' && r.a) S.atab = r.a;
   if (r.page === 'redemption' && r.a) S.rtab = r.a;
