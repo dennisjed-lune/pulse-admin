@@ -661,7 +661,7 @@ const tgRow = (k, r, i) => {
     '<div class="rb-g">' + subj + val + meas + '</div><div class="rb-g2">' + op + v1 + v2 + days + '</div></div>';
 };
 const tgRo = (k, r) => '<div class="rule" data-req="' + (k === 'sup' ? 'OM-5.3' : k === 'inc' ? 'CL-4.1 CL-4.4 OM-5.2 LAF-146' : 'OM-5.3 LAF-146') + '"><span class="k ' + k + '">' + ({ inc: 'Include', exc: 'Exclude', sup: 'Skip' }[k]) + '</span><span>' + esc(tgText(k, r)) + '</span><span></span></div>';
-const audiencePanel = (o, ro) => {
+const audiencePanel = (o, ro) => { window.__PS_TGLOAD && window.__PS_TGLOAD(o, ro);
   const T = S.rv.tg, sec = (k, title, hint) => '<div class="rb-sec"><p class="sm b">' + title + '</p>' + (T[k].length ? T[k].map((r, i) => tgRow(k, r, i)).join('') : '<p class="sm muted">' + hint + '</p>') + '</div>';
   const cardRow = ro ? '<div class="rule" data-req="CL-3.12 OM-5.1"><span class="k inc">Card product</span><span>' + (T.cards.length ? esc(T.cards.join(', ')) : 'All card products') + '</span><span></span></div>' :
     '<fieldset class="fg" data-req="CL-3.12 OM-5.1"><legend class="flabel">Card product</legend><div class="tchk">' + TG_CARDS.map(c => '<label class="tck"><input type="checkbox" data-tgcard="' + esc(c) + '"' + (T.cards.includes(c) ? ' checked' : '') + '><span><b>' + c + '</b></span></label>').join('') + '</div><p class="fhint">Leave all empty for every card product. The bank confirms its card programmes when it approves.</p></fieldset>';
@@ -671,7 +671,7 @@ const audiencePanel = (o, ro) => {
     sec('exc', 'Exclude customers who match any of these rows', 'No exclusions.') +
     '<div class="hrow"><button class="btn" data-tgadd="inc">' + svg(I.plus) + 'Add include row</button><button class="btn" data-tgadd="exc">' + svg(I.plus) + 'Add exclusion</button><span class="sp"></span><button class="btn" data-test data-req="CL-11.9">Test audience</button></div>' +
     '<p class="fhint">Rules read the customer\'s enriched transaction history. Customers are identified by tokenised IDs only.</p>' +
-    (S.rv.tested ? '<div class="note" data-req="CL-11.9"><b>Test result:</b> 48,210 eligible customers in ' + esc(S.rv.tenant || 'Nova Bank') + '. 9,844 removed by exclusions. Sample IDs: CUS-7F3A21, CUS-2B71F0, CUS-88D2B7.</div>' : '') + '</div>';
+    (S.rv.tested ? ((window.__PS_TGNOTE && window.__PS_TGNOTE(S.rv)) || '<div class="note" data-req="CL-11.9"><b>Test result:</b> 48,210 eligible customers in ' + esc(S.rv.tenant || 'Nova Bank') + '. 9,844 removed by exclusions. Sample IDs: CUS-7F3A21, CUS-2B71F0, CUS-88D2B7.</div>') : '') + '</div>';
   return card('Targeting', ro ? 'The audience for this offer.' : 'Build the audience from the customer\'s transaction history. Each row sets a merchant or category, a measure, a value and a window.', tagB('CL-4.1 CL-4.4 OM-5.2 LAF-146') + tagB('OM-5.3') + tagB('CL-3.12 OM-5.1') + tagB('CL-11.9'), body, '', 'CL-4.1 CL-4.4 OM-5.2 OM-5.3 LAF-146 CL-3.12 OM-5.1 CL-11.9');
 };
 const prioPanel = o => card('Campaign Priority', 'In a group, only the highest-priority campaign that qualifies pays.', tagB('LAF-94 LAF-95'),
@@ -1646,7 +1646,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.tdd) { const k = S.tdd; S.tdd = ''; render(); const b = document.getElementById('tdd-' + k); if (b) b.focus(); return; } if (e.key === 'Escape' && S.sheet) { S.sheet = null; render(); } });
 window.addEventListener('hashchange', render);
-window.PA = { role: () => { /* Mastercard role removed from the prototype */ }, S, render, go }; window.PA.data = { REQS, SOURCED, OFFERS, MERCHANTS, toast, BK, bnames, AFF, NETS, SUPL, CITEMS, CATSEL, MKTS, CATS, PEX, PRANK, RORD, RWHY, RWD, PROGS, rcMatch };
+window.PA = { role: () => { /* Mastercard role removed from the prototype */ }, S, render, go }; window.PA.data = { REQS, SOURCED, OFFERS, MERCHANTS, toast, BK, bnames, AFF, NETS, SUPL, CITEMS, CATSEL, MKTS, CATS, PEX, PRANK, RORD, RWHY, RWD, PROGS, rcMatch, TG_MERCH, TG_CAT, TG_CARDS };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 })();
 </script>
@@ -1772,7 +1772,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   var CFG = { url: 'https://ycdtuebjuczbgizlergv.supabase.co', key: 'sb_publishable_KQA7qbKUN36lmrsEUK0LDA_aRauCKsX' };
   var CACHE = 'pulse-store-cache-v1', POLL = 3000;
   var off = /[?&]offline(=|&|$)/.test(location.search);
-  var subs = [], state = null, version = 0, busy = false;
+  var subs = [], state = null, version = 0, busy = false, hubP = null;
 
   function rpc(name, body) {
     return fetch(CFG.url + '/rest/v1/rpc/' + name, {
@@ -1833,6 +1833,23 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     toggle: function (what, id, on) { return after(rpc('pulse_toggle', { p_what: what, p_id: id, p_on: !!on })); },
     newRequest: function (p) { return after(rpc('pulse_new_request', { p: p })); },
     reset: function () { return rpc('pulse_reset').then(function (s) { set(s, 'live'); return state; }); },
+    /* Audience: the Nova Bank customers that a targeting (cards, include rows, exclude rows) selects, from the shared
+       customers and transactions. Returns { groups: [[card mask, customers]], removed: [...], samples: [ids] }. */
+    audience: function (tg, mask) { return rpc('pulse_audience', { p_tg: tg || {}, p_mask: mask || 0 }); },
+    setTargeting: function (offerId, tg) { return after(rpc('pulse_set_targeting', { p_offer: offerId, p_tg: tg })); },
+    hub: function () { return hubP || (hubP = rpc('pulse_hub_meta').catch(function (e) { hubP = null; throw e; })); },
+    /* Card counts from audience groups: bit (1 << (card id - 1)) for each card product */
+    reach: function (groups, sel) {
+      var r = { customers: 0, cards: 0, byCard: {} };
+      (groups || []).forEach(function (g) {
+        var m = g[0], n = g[1], hit = m & sel; if (!hit) return;
+        r.customers += n;
+        for (var id = 1; id <= 16; id++) if (hit & (1 << (id - 1))) { r.cards += n; r.byCard[id] = (r.byCard[id] || 0) + n; }
+      });
+      return r;
+    },
+    maskOf: function (ids) { return (ids || []).reduce(function (m, id) { return m | (1 << (id - 1)); }, 0); },
+    tgKey: function (tg) { tg = tg || {}; return JSON.stringify([tg.inc || [], tg.exc || []]); },
     /* helpers */
     logo: function (domain, size) { return 'https://img.logo.dev/' + domain + '?token=pk_PCfI5A2ISc2tZmQNIql7Ww&size=' + (size || 128) + '&format=png&retina=true'; },
     bankRow: function (offer, bank) { return ((state && state.banksByOffer[offer.id || offer]) || []).filter(function (b) { return b.bank === (bank || 'Nova Bank'); })[0] || null; },
@@ -2007,10 +2024,60 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     render();
   }
 
+  /* ---------- Targeting. Each CLO offer keeps its card products and rule rows in the store. Test audience counts the
+     shared Nova Bank customers and transactions in Supabase: the same data as LuneHub, so the bank sees the same numbers. */
+  var TGE = function () { return { cards: [], inc: [], exc: [], sup: [] }; };
+  var CARD_IDS = { 'Nova Platinum Credit': 1, 'Nova Signature Credit': 2, 'Nova World Elite': 3, 'Nova Everyday Debit': 4, 'Nova Titanium Credit': 5, 'Nova Infinite': 6 };
+  var ACTIVE = [1, 2, 3, 4, 5, 6];
+  var FIN = /^(Financial Services|Transfer|Loans|Savings & Investments|Insurance|Government Services)$/;
+  var tgFor = null, tgRes = {}, tgBusy = {};
+  var nf = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  var escH = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var editable = function (id) { var o = PS.state && PS.state.offerById[id]; return !!o && ['Sourced', 'Validated', 'Pending review', 'Under review'].indexOf(o.status) >= 0; };
+  var tgMask = function () { return PS.maskOf(ACTIVE); };   // the bank chooses the card products in LuneHub: count every active card
+  var tgOf = function (tg) { return { inc: tg.inc || [], exc: tg.exc || [] }; };
+  var testKey = function (tg) { return PS.tgKey(tg) + '|' + tgMask(tg); };
+  /* Opening an offer loads its stored targeting into the editor (and the read-only view after it goes to the banks). */
+  window.__PS_TGLOAD = function (o) {
+    if (!o || !PS.state || tgFor === o.id) return;
+    var so = PS.state.offerById[o.id]; if (!so) return;
+    tgFor = o.id;
+    S.rv.tg = Object.assign(TGE(), JSON.parse(JSON.stringify((so.meta && so.meta.targeting) || {})));
+    S.rv.tested = false;
+  };
+  function runTest(tg) {
+    var k = testKey(tg); tgBusy[k] = 1;
+    PS.audience(tgOf(tg), tgMask(tg))
+      .then(function (r) { tgRes[k] = r; }, function (e) { tgRes[k] = { error: e.message }; })
+      .then(function () { delete tgBusy[k]; render(); });
+  }
+  window.__PS_TGNOTE = function (rv) {
+    var tg = rv.tg || TGE(), k = testKey(tg), r = tgRes[k], bank = escH(rv.tenant || 'Nova Bank');
+    var box = function (t) { return '<div class="note" data-req="CL-11.9" role="status"><b>Test result:<\/b> ' + t + '<\/div>'; };
+    if (!r) { if (!tgBusy[k]) runTest(tg); return box('Counting the customers in ' + bank + '…'); }
+    if (r.error) return box('The test did not run. ' + escH(r.error));
+    var m = tgMask(tg), e = PS.reach(r.groups, m), x = PS.reach(r.removed, m);
+    return box(nf(e.customers) + ' eligible customers in ' + bank + '. They hold ' + nf(e.cards) + ' active Nova cards. ' +
+      nf(x.customers) + ' removed by exclusions. Sample IDs: ' + (r.samples && r.samples.length ? r.samples.map(escH).join(', ') : 'none') + '.');
+  };
+  var saveTg = function (id) { return tgFor === id && editable(id) ? PS.setTargeting(id, S.rv.tg) : Promise.resolve(); };
+  /* The lists in the rule rows come from the shared data: its brands, its Lune categories and the card products. */
+  PS.hub().then(function (m) {
+    if (!m || !m.brands || !m.brands.length) return;
+    var used = {}; m.brands.forEach(function (b) { used[b.k] = 1; });
+    if (D.TG_MERCH) refill(D.TG_MERCH, m.brands.map(function (b) { return b.name; }).sort(function (a, b) { return a.localeCompare(b); }));
+    if (D.TG_CAT) refill(D.TG_CAT, m.cats.filter(function (c) { return used[c.k] && !FIN.test(c.name); }).map(function (c) { return c.name; }));
+    if (D.TG_CARDS) refill(D.TG_CARDS, m.cards.filter(function (c) { return !c.archived; }).map(function (c) { return c.name; }));
+    CARD_IDS = {}; m.cards.forEach(function (c) { CARD_IDS[c.name] = c.id; });
+    ACTIVE = m.cards.filter(function (c) { return !c.archived; }).map(function (c) { return c.id; });
+    var a = document.activeElement, tag = a && a.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') render();
+  }).catch(function (e) { console.warn('[PulseStore] targeting lists:', e.message); });
+
   function fail(e) { if (typeof toast === 'function') toast('Not saved to the shared data: ' + e.message); }
   /* Runs before the page's own click handler, which then updates the screen at once. */
   window.addEventListener('click', function (ev) {
-    var t = ev.target.closest && ev.target.closest('[data-start],[data-create],[data-sendbanks],[data-validate],[data-psreset],[data-pinc],[data-csel],[data-rcbulk]');
+    var t = ev.target.closest && ev.target.closest('[data-start],[data-create],[data-sendbanks],[data-validate],[data-psreset],[data-pinc],[data-csel],[data-rcbulk],[data-test]');
     if (!t || !PS.state) return;
     var d = t.dataset;
     if (d.pinc) {   // include or exclude one item for Nova Rewards = the item's switch in LuneHub
@@ -2033,8 +2100,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     }
     if (d.psreset != null) { ev.stopPropagation(); ev.preventDefault(); PS.reset().then(function () { toast('Shared demo data reset.'); }).catch(fail); return; }
     if (d.start) PS.move(d.start, 'start_review').catch(fail);
-    if (d.create && S.rv && S.rv.tenants && S.rv.tenants.length) PS.move(d.create, 'dispatch', { banks: S.rv.tenants.slice() }).catch(fail);
-    if (d.sendbanks && S.pick && S.pick.length) PS.move(d.sendbanks, 'dispatch', { banks: S.pick.slice() }).catch(fail);
+    if ('test' in d) { if (tgFor) saveTg(tgFor).catch(fail); return; }   // the page shows the result; the rules are saved with the offer
+    if (d.create && S.rv && S.rv.tenants && S.rv.tenants.length) { var tb = S.rv.tenants.slice(), ci = d.create; saveTg(ci).then(function () { return PS.move(ci, 'dispatch', { banks: tb }); }).catch(fail); }
+    if (d.sendbanks && S.pick && S.pick.length) { var pb = S.pick.slice(), si = d.sendbanks; saveTg(si).then(function () { return PS.move(si, 'dispatch', { banks: pb }); }).catch(fail); }
     if (d.validate != null && SOURCED[+d.validate]) PS.move(SOURCED[+d.validate].id, 'validate').catch(fail);
   }, true);
 
