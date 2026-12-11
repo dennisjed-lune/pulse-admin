@@ -1145,7 +1145,7 @@ function pgRedemption() {
 function rcSuppliers() {
   return '<div class="mrow">' + mc('Suppliers live', SUPL.filter(x => x.st === 'Live').length, 'Each runs its own catalogue', 'RC-17 RC-18') +
     mc('Catalogue items', n0(CITEMS.length), 'Across every market', 'RC-17 RC-71') +
-    mc('Markets covered', MKTS.length + ' of ' + MKTS.length, 'UAE and KSA', 'RC-19 RC-24') +
+    mc('Markets covered', MKTS.length + ' of ' + MKTS.length, MKTS.join(' and '), 'RC-19 RC-24') +
     mc('Items available', n0(CITEMS.filter(x => x.av === 'Available').length), 'Checked against the supplier', 'RC-22 RC-71') + '</div>' +
     card('Suppliers', '', tagB('RC-17 RC-18') + tagB('RC-19 RC-22'),
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Supplier</th><th>Connection</th><th data-req="RC-17">Fulfils</th><th data-req="RC-19 RC-24">Markets</th><th class="r">Items</th><th data-req="RC-22">Availability check</th><th data-req="RC-18">Onboarding</th><th>Last sync</th><th>Status</th><th></th></tr></thead><tbody>' +
@@ -1646,7 +1646,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.tdd) { const k = S.tdd; S.tdd = ''; render(); const b = document.getElementById('tdd-' + k); if (b) b.focus(); return; } if (e.key === 'Escape' && S.sheet) { S.sheet = null; render(); } });
 window.addEventListener('hashchange', render);
-window.PA = { role: () => { /* Mastercard role removed from the prototype */ }, S, render, go }; window.PA.data = { REQS, SOURCED, OFFERS, MERCHANTS, toast, BK, bnames };
+window.PA = { role: () => { /* Mastercard role removed from the prototype */ }, S, render, go }; window.PA.data = { REQS, SOURCED, OFFERS, MERCHANTS, toast, BK, bnames, AFF, NETS, SUPL, CITEMS, CATSEL, MKTS, CATS, PEX, PRANK, RORD, RWHY, RWD, PROGS, rcMatch };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 })();
 </script>
@@ -1789,7 +1789,25 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     s.partners.forEach(function (p) { s.partnerById[p.id] = p; });
     s.offers.forEach(function (o) { s.offerById[o.id] = o; o.brand = s.brandById[o.brand_id] || { name: o.brand_id }; o.partner = s.partnerById[o.partner_id] || null; });
     s.offer_banks.forEach(function (b) { (s.banksByOffer[b.offer_id] = s.banksByOffer[b.offer_id] || []).push(b); });
+    byDate(s);
     return s;
+  }
+  /* A CLO offer goes live on its start date once a bank has accepted it, and ends after its end date.
+     The database keeps the accepted state. Every app reads the same dates, so all three show the same status. */
+  function byDate(s) {
+    var today = s.today || new Date().toISOString().slice(0, 10);
+    s.offers.forEach(function (o) {
+      if (o.kind !== 'clo') return;
+      var rows = s.banksByOffer[o.id] || [], ended = !!o.end_date && o.end_date < today, started = !!o.start_date && o.start_date <= today;
+      rows.forEach(function (b) {
+        if ((b.status === 'accepted' || b.status === 'live') && ended) b.status = 'ended';
+        else if (b.status === 'accepted' && started) b.status = 'live';
+      });
+      var run = rows.some(function (b) { return b.status === 'live'; }), wait = rows.some(function (b) { return b.status === 'accepted'; });
+      if ((o.status === 'Offer scheduled' || o.status === 'Offer live') && rows.length) {
+        o.status = run ? 'Offer live' : wait ? 'Offer scheduled' : rows.some(function (b) { return b.status === 'ended'; }) ? 'Offer completed' : o.status;
+      }
+    });
   }
   function set(s, from) {
     state = index(s); version = s.version;
@@ -1829,6 +1847,15 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         return o.enabled;
       });
     },
+    /* One catalogue item for each redemption offer. Pulse Admin and LuneHub show the same items. */
+    catalogueItem: function (o) {
+      var ygg = o.partner_id === 'ygg', vals = (o.meta && o.meta.values) || [100], p = o.partner || {};
+      return { id: o.id, supId: o.partner_id, supName: p.name || (ygg ? 'YouGotaGift' : 'Cosmo Points'),
+        sku: (ygg ? 'YGG-' : 'CP-') + o.brand_id.toUpperCase().slice(0, 4) + '-AE',
+        name: ygg ? o.brand.name + ' gift card' : o.brand.name + ' miles and stays',
+        cat: ygg ? 'Gift cards' : (o.meta && o.meta.category === 'Hotels' ? 'Hotels' : 'Airlines'),
+        mkt: 'UAE', cur: 'AED', val: vals[0], pts: vals[0] * 100, av: 'Available', from: (state && state.today) || o.start_date, to: '2027-12-31' };
+    },
     daysFrom: function (iso) { var t = new Date(state && state.today || Date.now()); t.setHours(0, 0, 0, 0); return Math.round((new Date(iso + 'T00:00:00') - t) / 864e5); }
   };
 
@@ -1839,8 +1866,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
 })();
 
-/* Pulse Admin <- Pulse demo store. Replaces the built-in requests, sourced offers, offer pool and merchants
-   with the shared store, and sends the request moves (start review, create and send to banks, validate) to it. */
+/* Pulse Admin <- Pulse demo store. Replaces the built-in requests, sourced offers, offer pool, merchants,
+   Affiliate Ledger campaigns and Redemption Catalogue with the shared store. Sends the request moves
+   (start review, create and send to banks, validate) and the catalogue switches for Nova Rewards to it. */
 (function () {
   var PS = window.PulseStore, PA = window.PA;
   if (!PS || !PA || !PA.data) return;
@@ -1875,6 +1903,84 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   };
   var refill = function (arr, items) { arr.length = 0; items.forEach(function (x) { arr.push(x); }); };
 
+  /* ---------- Affiliate Ledger: one campaign for each affiliate and promo-code offer in the store.
+     The Nova Bank row shows the bank's own switch in LuneHub (the offer and its network both on). */
+  var hash = function (t) { var v = 0; for (var i = 0; i < t.length; i++) v = (v * 31 + t.charCodeAt(i)) % 100000; return v; };
+  var netOn = function (s, id) { var p = s.partnerById[id]; return !p || p.enabled !== false; };
+  var AFF0 = null;
+  function applyAff(s) {
+    var AFF = D.AFF; if (!AFF) return;
+    if (!AFF0) { AFF0 = {}; AFF.forEach(function (a) { AFF0[a.id] = JSON.parse(JSON.stringify(a)); }); }
+    var prev = {}; AFF.forEach(function (a) { prev[a.id] = a; });
+    var list = s.offers.filter(function (o) { return o.kind === 'affiliate' || o.kind === 'promo'; }).map(function (o) {
+      var a0 = AFF0[o.id], was = prev[o.id] || a0, code = o.kind === 'promo', k = hash(o.id), pct = +o.reward_pct || 0;
+      var nova = ['Nova Bank', (o.meta && o.meta.prog) || 'Nova Rewards', o.enabled && netOn(s, o.partner_id) ? 'On' : 'Off'];
+      var a = { id: o.id, net: o.partner ? o.partner.name : o.partner_id, m: o.brand.name, c: o.title, type: code ? 'Code' : 'Link',
+        code: code ? (a0 && a0.code) || 'Static code' : '', rw: pct + (code ? '% off with code' : '% cashback'),
+        com: a0 ? a0.com : (pct + 2) + '% of sale', from: o.start_date, to: o.end_date,
+        as: [nova].concat(((was && was.as) || []).filter(function (x) { return x[0] !== 'Nova Bank'; })),
+        clicks: a0 ? a0.clicks : 600 + k % 9000, hold: a0 ? a0.hold : [30, 45, 60, 90][k % 4] };
+      a.sales = a0 ? a0.sales : a.clicks * (18 + k % 30);
+      if (code) { a.qty = (a0 && a0.qty) || 2000 + (k % 8) * 500; a.rem = a0 && a0.rem != null ? a0.rem : Math.round(a.qty * (0.15 + (k % 70) / 100)); }
+      return a;
+    });
+    refill(AFF, list);
+  }
+
+  /* ---------- Redemption Catalogue: one item for each redemption offer in the store (the same items as LuneHub).
+     For Nova Rewards, a supplier catalogue is active when the supplier is on, and an item is included when it is on. */
+  var RNG = function (seed) { var x = seed; return function () { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; };
+  var ordSig = '';
+  function orders(items) {   // sample orders from a fixed seed, as Pulse Admin builds them, against the store items
+    var rnd = RNG(51120264), RWHY = D.RWHY || {}, RWD = D.RWD || function (n) { return 'RWD-2026-' + n; };
+    var hex = function (n) { var o = ''; for (var i = 0; i < n; i++) o += '0123456789ABCDEF'[Math.floor(rnd() * 16)]; return o; };
+    var CUS = ['CUS-7F3A21', 'CUS-88D2B7', 'CUS-2B71F0', 'CUS-5C0D33', 'CUS-41E9A6']; for (var c = 0; c < 300; c++) CUS.push('CUS-' + hex(6));
+    var pick = function () { return rnd() < 0.14 ? CUS[Math.floor(rnd() * 5)] : CUS[Math.floor(rnd() * CUS.length)]; };
+    var END = Date.UTC(2026, 10, 12), rows = [];
+    for (var d = 0; d < 120; d++) {
+      var iso = new Date(END - d * 864e5).toISOString().slice(0, 10), k = 1 + Math.floor(rnd() * 2.4);
+      for (var j = 0; j < k; j++) {
+        var it = items[Math.floor(rnd() * items.length)], r = rnd();
+        var st = d <= 5 ? (r < 0.18 ? 'Placed' : r < 0.42 ? 'Reserved' : r < 0.66 ? 'Confirmed' : r < 0.9 ? 'Fulfilled' : 'Failed')
+          : (r < 0.78 ? 'Fulfilled' : r < 0.85 ? 'Failed' : r < 0.9 ? 'Cancelled' : r < 0.95 ? 'Reversed' : 'Refunded');
+        rows.push({ d: iso, ref: '', bank: 'Nova Bank', prog: 'Nova Rewards', sup: it.sup, item: it.id, pts: it.pts, cur: it.cur, val: it.val, cus: pick(), st: st, why: RWHY[st] || '', rwd: '' });
+      }
+    }
+    rows.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    var n = 118001, w = 520001;
+    for (var i = rows.length - 1; i >= 0; i--) { rows[i].ref = 'RDM-' + n++; rows[i].rwd = RWD(w++); }
+    return rows;
+  }
+  function applyRc(s) {
+    if (!D.CITEMS || !D.CATSEL) return;
+    var red = s.offers.filter(function (o) { return o.kind === 'redemption'; });
+    (D.SUPL || []).forEach(function (x) {
+      if (x.id === 'cosmo') x.fulfils = 'Airline miles and hotel points';
+      if (x.id === 'ygg') x.fulfils = 'Gift cards';
+      x.mkts = 'UAE';
+    });
+    if (D.MKTS) refill(D.MKTS, ['UAE']);
+    if (D.CATS) refill(D.CATS, ['Gift cards', 'Airlines', 'Hotels']);
+    var items = red.map(function (o) { var it = PS.catalogueItem(o); it.sup = it.supId; return it; });
+    refill(D.CITEMS, items);
+    var on = function (id) { return netOn(s, id); };
+    var keep = D.CATSEL.filter(function (c) { return c.prog !== 'nova'; });
+    refill(D.CATSEL, [
+      { prog: 'nova', sup: 'ygg', cat: 'Gift cards', on: on('ygg') ? 1 : 0, by: 'Nova Bank cards lead', date: '12 Sep 2026' },
+      { prog: 'nova', sup: 'cosmo', cat: 'Airlines', on: on('cosmo') ? 1 : 0, by: 'Nova Bank cards lead', date: '12 Sep 2026' },
+      { prog: 'nova', sup: 'cosmo', cat: 'Hotels', on: on('cosmo') ? 1 : 0, by: 'Nova Bank cards lead', date: '12 Sep 2026' }].concat(keep));
+    if (D.PEX && D.PRANK) {
+      var ex = D.PEX.nova = D.PEX.nova || {}, rk = D.PRANK.nova = D.PRANK.nova || [];
+      Object.keys(ex).forEach(function (k) { delete ex[k]; });
+      red.forEach(function (o) { if (!o.enabled) ex[o.id] = 1; });
+      var inc = red.filter(function (o) { return o.enabled; }).map(function (o) { return o.id; });
+      var kept = rk.filter(function (id) { return inc.indexOf(id) >= 0; });   // keep the order set in this session
+      refill(rk, kept.concat(inc.filter(function (id) { return kept.indexOf(id) < 0; })));
+    }
+    var sig = items.map(function (x) { return x.id; }).join(',');
+    if (D.RORD && items.length && sig !== ordSig) { ordSig = sig; refill(D.RORD, orders(items)); }
+  }
+
   function apply(s) {
     var clo = s.offers.filter(function (o) { return o.kind === 'clo'; });
     var sourced = clo.filter(function (o) { return /^SO-/.test(o.id); });
@@ -1894,6 +2000,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       });
       refill(MERCHANTS, list);
     }
+    applyAff(s);
+    applyRc(s);
     var a = document.activeElement, tag = a && a.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;   // never redraw under someone typing
     render();
@@ -1902,9 +2010,27 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   function fail(e) { if (typeof toast === 'function') toast('Not saved to the shared data: ' + e.message); }
   /* Runs before the page's own click handler, which then updates the screen at once. */
   window.addEventListener('click', function (ev) {
-    var t = ev.target.closest && ev.target.closest('[data-start],[data-create],[data-sendbanks],[data-validate],[data-psreset]');
-    if (!t) return;
+    var t = ev.target.closest && ev.target.closest('[data-start],[data-create],[data-sendbanks],[data-validate],[data-psreset],[data-pinc],[data-csel],[data-rcbulk]');
+    if (!t || !PS.state) return;
     var d = t.dataset;
+    if (d.pinc) {   // include or exclude one item for Nova Rewards = the item's switch in LuneHub
+      var pi = d.pinc.split('|');
+      if (pi[0] === 'nova') PS.toggle('offer', pi[1], !!(D.PEX.nova || {})[pi[1]]).catch(fail);
+      return;
+    }
+    if (d.csel) {   // a supplier catalogue for Nova Rewards = the supplier switch in LuneHub
+      var c = D.CATSEL[+d.csel];
+      if (c && c.prog === 'nova') PS.toggle('partner', c.sup, !c.on).catch(fail);
+      return;
+    }
+    if (d.rcbulk) {
+      var rb = d.rcbulk.split(':'), prog = (D.PROGS || []).filter(function (x) { return x.id === rb[0]; })[0];
+      if (rb[0] !== 'nova' || !prog || !D.rcMatch) return;
+      var want = rb[1] === 'include', ex = D.PEX.nova || {};
+      D.rcMatch(prog).filter(function (it) { return !ex[it.id] !== want; })
+        .reduce(function (p, it) { return p.then(function () { return PS.toggle('offer', it.id, want); }); }, Promise.resolve()).catch(fail);
+      return;
+    }
     if (d.psreset != null) { ev.stopPropagation(); ev.preventDefault(); PS.reset().then(function () { toast('Shared demo data reset.'); }).catch(fail); return; }
     if (d.start) PS.move(d.start, 'start_review').catch(fail);
     if (d.create && S.rv && S.rv.tenants && S.rv.tenants.length) PS.move(d.create, 'dispatch', { banks: S.rv.tenants.slice() }).catch(fail);
