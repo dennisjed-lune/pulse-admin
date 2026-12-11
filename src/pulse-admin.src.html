@@ -255,7 +255,7 @@ const REFUNDS = [
 const PROGS = [
   { id: 'nova', bank: 'Nova Bank', name: 'Nova Rewards', st: 'Live', upd: '02 Nov 2026', cur: 'points', mods: { tiers: 1, bonus: 1, game: 1 }, pts: { name: 'Nova Points', earn: '100 points = AED 1', red: '100 points = AED 1', months: 12, order: 'earliest' },
     rates: [['01 Jan 2027', 'AED', 'Nova Bank (issuer)', '0.0100', '0.0105', 'Scheduled'], ['01 Jan 2026', 'AED', 'Nova Bank (issuer)', '0.0100', '0.0100', 'Live'], ['01 Jan 2026', 'AED', 'Merchant', '0.0100', '0.0100', 'Live']],
-    tiers: [['Base', '1x', 'Every customer', '', '', '', ''], ['Silver', '1.25x', '6,000 pts', '5,000 pts', 'Below 4,500 pts', '6,000 pts', ''], ['Gold', '1.5x', '15,000 pts', '12,500 pts', 'Below 11,000 pts', '15,000 pts', 'Nova Platinum Credit, Nova World Elite'], ['Platinum', '2x', '40,000 pts', '35,000 pts', 'Below 30,000 pts', '40,000 pts', '']],
+    tiers: [{ name: 'Base', mult: 1, up: null, renew: null, down: null, requal: null, cards: [] }, { name: 'Silver', mult: 1.25, up: 6000, renew: 5000, down: 4500, requal: 6000, cards: [] }, { name: 'Gold', mult: 1.5, up: 15000, renew: 12500, down: 11000, requal: 15000, cards: ['Nova Platinum Credit', 'Nova World Elite'] }, { name: 'Platinum', mult: 2, up: 40000, renew: 35000, down: 30000, requal: 40000, cards: [] }],
     hist: [['02 Nov 2026 10:14', 'Sara Khalil', 'Tier Gold', 'Qualifying card products', 'Nova Platinum Credit', 'Nova Platinum Credit, Nova World Elite', 'LIT-89'], ['15 Sep 2026 09:30', 'Omar Haddad', 'Tier Gold', 'Upgrade threshold', '14,000 pts', '15,000 pts', 'LAF-140 LIT-89'], ['01 Jul 2026 14:02', 'Sara Khalil', 'Valuation rates', 'Liability rate, Nova Bank (issuer), from 01 Jan 2027', 'None', 'AED 0.0105', 'LIT-89'], ['12 Jan 2026 09:00', 'Lina Matar', 'Programme', 'Status', 'Not active', 'Live', 'LIT-89']] },
   { id: 'novaeveryday', bank: 'Nova Bank', name: 'Nova Everyday Cashback', st: 'Live', upd: '05 Nov 2026', cur: 'cash', mods: { tiers: 0, bonus: 0, game: 0 }, hist: [['05 Nov 2026 12:10', 'Sara Khalil', 'Programme', 'Status', 'Not active', 'Live', 'LIT-89'], ['28 Oct 2026 09:45', 'Omar Haddad', 'Programme', 'Card programmes', '–', 'Nova Debit', 'LIT-89']] },
   { id: 'gulf', bank: 'Gulf Demo Bank', name: 'Gulf Cashback', st: 'Live', upd: '21 Oct 2026', cur: 'cash', mods: { tiers: 0, bonus: 0, game: 0 }, hist: [['21 Oct 2026 11:40', 'Omar Haddad', 'Programme', 'Logo', 'gulf-logo-v1.png', 'gulf-logo-v2.png', 'LIT-89'], ['03 Mar 2026 09:00', 'Sara Khalil', 'Programme', 'Status', 'Not active', 'Live', 'LIT-89']] },
@@ -343,7 +343,7 @@ const S = {
   of: { q: '', src: '', type: '', bank: '', st: '', sort: 'new' }, pick: [],
   rv: { tenant: 'Nova Bank', tenants: ['Nova Bank'], tenErr: false, ex: 'Publicly available', restr: '', tg: { cards: ['Nova Platinum Credit', 'Nova Signature Credit'], inc: [{ subj: 'merchant', val: 'Carrefour', meas: 'count', op: 'least', v1: '3', v2: '', days: '90' }, { subj: 'category', val: 'Groceries', meas: 'spend', op: 'least', v1: '1500', v2: '', days: '90' }], exc: [{ subj: 'merchant', val: 'Lulu', meas: 'count', op: 'least', v1: '1', v2: '', days: '30' }], sup: [{ subj: 'category', val: 'Groceries', days: '14' }] },
     tested: false, prio: ['Carrefour · Weekly Shop', 'Lulu · Hypermarket Saver', 'Carrefour · Summer Basket'], prioEff: '2026-12-01', prioSent: false },
-  af: { q: '', net: '', bank: '' }, afPick: [], ev: { q: '', prog: '', ev: '', st: '', from: '', to: '', page: 1 }, evPer: 25,
+  af: { q: '', net: '', bank: '' }, afPick: [], cbPick: [], ev: { q: '', prog: '', ev: '', st: '', from: '', to: '', page: 1 }, evPer: 25,
   atab: 'campaigns', ap: { q: '', net: '', bank: '', st: '', page: 1 },
   rtab: 'suppliers', ri: { q: '', sup: '', mkt: '', cat: '', page: 1 }, ro: { q: '', sup: '', st: '', page: 1 },
   rprog: '', rc: { q: '', sup: '', mkt: '', cat: '', inc: '', page: 1 },
@@ -994,8 +994,8 @@ function rcProgItems(p) {
       '<div class="hrow" data-req="RC-25"><button class="btn" data-sheet="rcbulk:' + p.id + ':include"' + (L.length ? '' : ' disabled') + '>Include all ' + n0(L.length) + ' matching</button>' +
       '<button class="btn" data-sheet="rcbulk:' + p.id + ':exclude"' + (L.length ? '' : ' disabled') + '>Exclude all ' + n0(L.length) + ' matching</button>' +
       '<span class="sm muted">The bulk action applies to the items that match the search and filters. Pulse asks you to confirm first.</span></div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Supplier</th><th data-req="RC-24">Market</th><th>Category</th><th class="r">Points price</th><th class="r" data-req="RC-24">Money value</th><th data-req="RC-22">Availability</th><th data-req="RC-20">Rank in this programme</th><th data-req="RC-20">In the bank catalogue</th></tr></thead><tbody>' +
-      (V.length ? V.map(x => { const on = !pex(p.id, x.id); return '<tr data-req="RC-20 RC-21"><td style="min-width:12rem"><b>' + esc(x.name) + '</b><small>' + x.id + ' · SKU ' + x.sku + '</small></td><td>' + supOf(x.sup).name + '</td><td data-req="RC-24">' + x.mkt + '</td><td>' + x.cat + '</td><td class="r num">' + n0(x.pts) + '</td><td class="r num" data-req="RC-24">' + cmoney(x) + '</td><td data-req="RC-22">' + stBadge(x.av) + '</td>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Supplier</th><th data-req="RC-24">Market</th><th>Category</th>' + (p.cur === 'points' ? '<th class="r">Points price</th>' : '') + '<th class="r" data-req="RC-24">' + (p.cur === 'points' ? 'Money value' : 'Price from the cashback balance') + '</th><th data-req="RC-22">Availability</th><th data-req="RC-20">Rank in this programme</th><th data-req="RC-20">In the bank catalogue</th></tr></thead><tbody>' +
+      (V.length ? V.map(x => { const on = !pex(p.id, x.id); return '<tr data-req="RC-20 RC-21"><td style="min-width:12rem"><b>' + esc(x.name) + '</b><small>' + x.id + ' · SKU ' + x.sku + '</small></td><td>' + supOf(x.sup).name + '</td><td data-req="RC-24">' + x.mkt + '</td><td>' + x.cat + '</td>' + (p.cur === 'points' ? '<td class="r num">' + n0(x.pts) + '</td>' : '') + '<td class="r num" data-req="RC-24">' + cmoney(x) + '</td><td data-req="RC-22">' + stBadge(x.av) + '</td>' +
         '<td data-req="RC-20" style="min-width:12rem">' + rankCell(x) + '</td>' +
         '<td data-req="RC-20"><span class="hrow">' + stBadge(on ? 'Included' : 'Excluded') + '<button class="sw" role="switch" aria-checked="' + on + '" aria-label="' + esc(x.name) + ' ' + x.id + ' for ' + esc(p.name) + '" data-pinc="' + p.id + '|' + x.id + '"><i></i></button></span></td></tr>'; }).join('')
         : '<tr><td colspan="9" class="muted">No items match these filters.</td></tr>') + '</tbody></table></div>' +
@@ -1004,11 +1004,33 @@ function rcProgItems(p) {
       '<button class="btn ghost" data-rcpage="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>Next</button></div>' +
       '<p class="sm muted" data-req="RC-20">This programme holds ' + n0(pool.length) + ' items from the suppliers and categories that are active for it. An excluded item does not appear to ' + esc(p.bank) + ' customers and takes no orders. The rank applies to this programme only. The supplier catalogue keeps its own order.</p>', '', 'RC-20 RC-21 RC-22 RC-24 RC-25 RC-28');
 }
+/* Catalogues by bank (RC-20): one row for each supplier catalogue, with the banks that have it on. */
+const RCATS = () => [...new Set(CITEMS.map(x => x.sup + '|' + x.cat))].map(k => { const [sup, cat] = k.split('|'); return { sup, cat }; });
+const catProgs = (sup, cat) => CATSEL.filter(c => c.sup === sup && c.cat === cat && c.on).map(c => PROGS.find(p => p.id === c.prog)).filter(Boolean);
+const catMkts = (sup, cat) => [...new Set(CITEMS.filter(x => x.sup === sup && x.cat === cat).map(x => x.mkt))].join(', ');
+const catAvail = (sup, cat) => CITEMS.filter(x => x.sup === sup && x.cat === cat && x.av === 'Available').length;
+function rcBankCard() {
+  return card('Catalogues and Banks', 'Choose the banks that get each supplier catalogue. Customers of a points programme pay with points. Customers of a cashback programme pay with their cashback balance.', tagB('RC-20') + tagB('RC-17'),
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Supplier</th><th>Category</th><th data-req="RC-24">Markets</th><th class="r">Items available</th><th data-req="RC-20">Banks</th><th></th></tr></thead><tbody>' +
+    RCATS().map(({ sup, cat }) => { const ps = catProgs(sup, cat);
+      return '<tr data-req="RC-20"><td><b>' + supOf(sup).name + '</b></td><td>' + esc(cat) + '</td><td data-req="RC-24">' + catMkts(sup, cat) + '</td><td class="r num">' + n0(catAvail(sup, cat)) + '</td>' +
+        '<td class="wrap" style="min-width:12rem">' + (ps.length ? ps.map(p => '<b>' + esc(p.bank) + '</b><small>' + esc(p.name) + '</small>').join('') : '<span class="muted">No bank</span>') + '</td>' +
+        '<td><button class="btn" data-sheet="rcbank:' + esc(sup + '|' + cat) + '" aria-label="Choose banks for ' + esc(supOf(sup).name + ' ' + cat) + '">Choose banks</button></td></tr>'; }).join('') + '</tbody></table></div>', '', 'RC-20 RC-17');
+}
+function rcBankSheet(sup, cat) {
+  return '<div class="tags">' + tagB('RC-20') + '</div><dl class="kv"><dt>Supplier</dt><dd>' + supOf(sup).name + '</dd><dt>Category</dt><dd>' + esc(cat) + '</dd><dt>Markets</dt><dd>' + catMkts(sup, cat) + '</dd><dt>Items available</dt><dd>' + n0(catAvail(sup, cat)) + '</dd></dl>' +
+    '<fieldset class="fg" data-req="RC-20"><legend class="flabel">Banks</legend><div class="tchk" style="grid-template-columns:minmax(0,1fr)">' +
+    BANKS.map(b => { const ps = PROGS.filter(p => p.bank === b.name);
+      if (!ps.length) return '<label class="tck"><input type="checkbox" disabled><span><b>' + b.name + '</b><small>No programme yet.</small></span></label>';
+      return ps.map(p => { const off = p.st === 'Suspended', c = CATSEL.find(x => x.prog === p.id && x.sup === sup && x.cat === cat);
+        return '<label class="tck"><input type="checkbox" data-cbpick="' + p.id + '"' + (S.cbPick.includes(p.id) ? ' checked' : '') + (off ? ' disabled' : '') + '><span><b>' + b.name + ' · ' + esc(p.name) + '</b><small>' + b.tid + ' · ' + (p.cur === 'points' ? 'Pays with points' : 'Pays with the cashback balance') + (off ? ' · Programme suspended' : c && c.on ? ' · Active' + (c.by ? ', approved by ' + esc(c.by) : '') : ' · Not active') + '</small></span></label>'; }).join(''); }).join('') +
+    '</div><p class="fhint">Lune turns a catalogue on with the issuer\'s approval. The bank customers see its items when it is on.</p></fieldset>';
+}
 function rcCatalogues() {
-  const PP = PROGS.filter(p => p.cur === 'points');
+  const PP = PROGS.filter(p => p.cur === 'points' || CATSEL.some(c => c.prog === p.id));
   const open = PP.find(p => p.id === S.rprog);
   if (open) return rcProgItems(open);
-  return PP.map(p => card('Catalogues for ' + p.bank + ' · ' + p.name, 'Lune sets which supplier catalogues are active for this programme. The issuer approves each one.', tagB('RC-20') + tagB('RC-17'),
+  return rcBankCard() + PP.map(p => card('Catalogues for ' + p.bank + ' · ' + p.name, 'Lune sets which supplier catalogues are active for this programme. The issuer approves each one.', tagB('RC-20') + tagB('RC-17'),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Supplier</th><th>Category</th><th data-req="RC-24">Markets</th><th class="r">Items available</th><th class="r" data-req="RC-20">Excluded for this programme</th><th data-req="RC-20">Issuer approval</th><th>Status</th><th>Active for this programme</th></tr></thead><tbody>' +
     CATSEL.filter(c => c.prog === p.id).map((c, i) => '<tr data-req="RC-20"><td><b>' + supOf(c.sup).name + '</b></td><td>' + c.cat + '</td><td data-req="RC-24">' + [...new Set(CITEMS.filter(x => x.sup === c.sup && x.cat === c.cat).map(x => x.mkt))].join(', ') + '</td><td class="r num">' + n0(CITEMS.filter(x => x.sup === c.sup && x.cat === c.cat && x.av === 'Available').length) + '</td>' +
       '<td class="r num" data-req="RC-20">' + (c.on ? n0(CITEMS.filter(x => x.sup === c.sup && x.cat === c.cat && pex(p.id, x.id)).length) : '<span class="muted">None</span>') + '</td>' +
@@ -1016,7 +1038,7 @@ function rcCatalogues() {
       '<td><span class="hrow"><span class="sm muted">' + (c.on ? 'On' : 'Off') + '</span><button class="sw" role="switch" aria-checked="' + !!c.on + '" aria-label="' + esc(supOf(c.sup).name + ' ' + c.cat) + ' for ' + esc(p.name) + '" data-csel="' + CATSEL.indexOf(c) + '"><i></i></button></span></td></tr>').join('') + '</tbody></table></div>' +
     '<div class="hrow"><button class="btn" data-go="redemption/catalogues/' + p.id + '">' + svg(I.gift) + 'Manage items for this programme</button><span class="sm muted" data-req="RC-20">' + n0(progItems(p.id).length) + ' items sit inside the active suppliers and categories. Include or exclude single items and rank the ones this bank wants first.</span></div>' +
     '<p class="sm muted" data-req="RC-20">Lune turns a catalogue on with the issuer\'s approval. The bank has no switch of its own. A catalogue that is off shows no items to that bank\'s customers and takes no orders.</p>', '', 'RC-20 RC-17')).join('') +
-    '<p class="sm muted">Only a programme that pays points has a redemption catalogue. These programmes pay cashback: ' + PROGS.filter(p => p.cur !== 'points').map(p => p.name).join(', ') + '.</p>';
+    (PROGS.some(p => !PP.includes(p)) ? '<p class="sm muted">No catalogue yet: ' + PROGS.filter(p => !PP.includes(p)).map(p => p.bank + ' · ' + p.name).join(', ') + '. Use Choose banks above to add one.</p>' : '');
 }
 function rcOrders() {
   const f = S.ro, q = f.q.trim().toLowerCase();
@@ -1054,7 +1076,7 @@ function pgProgrammes() {
     '</div>';
 }
 function pgProgramme(id) {
-  S.pf = null;
+  S.pf = null; S.tm = null;
   const p = PROGS.find(x => x.id === id) || PROGS[0];
   const live = p.st === 'Live';
   const entity = card('Entity', 'Lune sets up each entity with its name, market, currency, logo and status.', tagB('LAF-10') + tagB('LAF-17') + tagB('LAF-13'),
@@ -1071,12 +1093,13 @@ function pgProgramme(id) {
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Effective from</th><th>Currency</th><th>Funding source</th><th class="r">Point cost</th><th class="r">Liability valuation</th><th>Status</th></tr></thead><tbody>' +
     p.rates.map(r => '<tr data-req="LAF-130"><td class="num">' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td class="r num">AED ' + r[3] + ' per point</td><td class="r num">AED ' + r[4] + ' per point</td><td>' + stBadge(r[5]) + '</td></tr>').join('') + '</tbody></table></div>' +
     '<div class="note" data-req="LAF-130">Lune sets these values in the backend. The bank asks for a change in writing.</div>', '', 'LAF-130') : '';
+  if (p.mods.tiers && !p.tiers) p.tiers = [baseTier()];
   const tiers = p.tiers && p.mods.tiers ? card('Tiers', 'An ordered set of tiers. Each tier raises the base rate by its multiplier. Separate thresholds for upgrade, renewal, downgrade and requalification.', tagB('LAF-131 LAF-132 LAF-133 LAF-137') + tagB('LAF-142 LAF-134 LAF-138') + tagB('LAF-139 LAF-140'),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tier</th><th>Multiplier</th><th>Upgrade at</th><th>Renewal at</th><th>Downgrade</th><th>Requalification at</th><th>Or qualifies with card products</th></tr></thead><tbody>' +
-    p.tiers.map((t, i) => '<tr data-req="' + (i ? 'LAF-131 LAF-133 LAF-142 LAF-137' : 'LAF-132 LAF-133') + '"><td><b>' + t[0] + '</b>' + (i ? '' : '<small>Base tier</small>') + '</td><td class="num">' + t[1] + '</td><td class="num">' + t[2] + '</td><td class="num">' + t[3] + '</td><td class="num">' + t[4] + '</td><td class="num">' + t[5] + '</td><td>' + t[6] + '</td></tr>').join('') + '</tbody></table></div>' +
-    '<dl class="kv"><dt>Assessment period</dt><dd data-req="LAF-134 LAF-138">Rolling 12 months, assessed every month and on demand</dd><dt>Qualifying measure</dt><dd data-req="LAF-136">Points earned in the period, or the number of purchases.' + (p.tiers.some(t => t[0] === 'Platinum') ? ' Platinum also qualifies at 120 purchases in 12 months.' : '') + '</dd><dt>Effective date</dt><dd data-req="LAF-139">Upgrades, downgrades and renewals apply from an effective date. Each move is kept in the tier history and sends an event to the bank.</dd><dt>Base tier</dt><dd data-req="LAF-132">A customer is in Base when no higher tier condition is met.</dd></dl>' +
-    '<div class="note" data-req="LAF-140">Lune sets these values in the backend. Tier changes are made on the bank\'s written request, so two parties approve each change.</div>' +
-    '<div class="hrow"><button class="btn ghost" data-toast="Tier evaluation started on demand.">Evaluate tiers now</button><span class="sm muted" data-req="LAF-138">Evaluation uses the thresholds above. It does not change them.</span></div>', '', 'LAF-131 LAF-132 LAF-133 LAF-137 LAF-142 LAF-134 LAF-138 LAF-139 LAF-140') : '';
+    p.tiers.map((t, i) => '<tr data-req="' + (i ? 'LAF-131 LAF-133 LAF-142 LAF-137' : 'LAF-132 LAF-133') + '"><td><b>' + esc(t.name) + '</b>' + (i ? '' : '<small>Base tier</small>') + '</td><td class="num">' + multS(t.mult) + '</td><td class="num">' + (i ? tU(p, t.up) : 'Every customer') + '</td><td class="num">' + (i ? tU(p, t.renew) : '') + '</td><td class="num">' + (i ? 'Below ' + tU(p, t.down) : '') + '</td><td class="num">' + (i ? tU(p, t.requal) : '') + '</td><td>' + esc((t.cards || []).join(', ')) + '</td></tr>').join('') + '</tbody></table></div>' +
+    '<dl class="kv"><dt>Assessment period</dt><dd data-req="LAF-134 LAF-138">Rolling 12 months, assessed every month and on demand</dd><dt>Qualifying measure</dt><dd data-req="LAF-136">Points earned in the period, or the number of purchases.' + (p.tiers.some(t => t.name === 'Platinum') ? ' Platinum also qualifies at 120 purchases in 12 months.' : '') + '</dd><dt>Effective date</dt><dd data-req="LAF-139">Upgrades, downgrades and renewals apply from an effective date. Each move is kept in the tier history and sends an event to the bank.</dd><dt>Base tier</dt><dd data-req="LAF-132">A customer is in Base when no higher tier condition is met.</dd></dl>' +
+    '<div class="note" data-req="LAF-140">Lune operations changes tiers on the bank\'s written request, so two parties approve each change.</div>' +
+    '<div class="hrow"><button class="btn" data-go="programme/' + p.id + '/tiers">Manage tiers</button><button class="btn ghost" data-toast="Tier evaluation started on demand.">Evaluate tiers now</button><span class="sm muted" data-req="LAF-138">Evaluation uses the thresholds above. It does not change them.</span></div>', '', 'LAF-131 LAF-132 LAF-133 LAF-137 LAF-142 LAF-134 LAF-138 LAF-139 LAF-140') : '';
   const gr = GAME[p.id] || [];
   const game = p.mods.game ? card('Missions, Streaks and Badges', 'Lune configures each rule for the programme, with no code change. The bank selects which rules run in LuneHub, then customers see their progress in the bank app.', tagB('LAF-205 LAF-206') + tagB('LAF-207 LAF-208'),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Rule</th><th>Trigger</th><th>Completion criteria</th><th>Reward</th><th>Valid</th><th data-req="LAF-55 LAF-159">Budget used</th><th>Status</th><th></th></tr></thead><tbody>' +
@@ -1097,6 +1120,8 @@ function pgProgramme(id) {
 }
 
 /* ---------- 4c. Create and edit a programme (Lune operations). Each change goes into the programme change history (LIT-89). ---------- */
+/* Clear one field's error in place, so focus moves on as the user expects (no re-render). */
+const clearErr = el => { el.removeAttribute('aria-invalid'); const fg = el.closest('.fg'), e = fg && fg.querySelector('.ferr'); if (e) e.remove(); };
 const nowS = () => { const d = new Date(); return dmy(d.toISOString().slice(0, 10)) + ' ' + d.toTimeString().slice(0, 5); };
 const ptsN = s => parseInt(String(s || '').split(' points')[0].replace(/[^0-9]/g, ''), 10) || '';   // '1,000 points = AED 1' -> 1000
 const ORDER = [['earliest', 'Earliest expiry first'], ['oldest', 'Oldest earn date first']];
@@ -1152,9 +1177,9 @@ function pfSave() {
     let id = f.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, ''); while (PROGS.some(x => x.id === id)) id += '2';
     const np = { id, bank: f.bank, name: f.name.trim(), st: 'Not active', upd: at.slice(0, 11), cur: f.cur, mods: Object.assign({}, f.mods), hist: [[at, 'Dennis', 'Programme', 'Created', '–', f.name.trim() + ', ' + CUR[f.cur][0], 'LAF-10 LIT-89']] };
     if (pts) np.pts = pts;
-    if (f.mods.tiers) np.tiers = [['Base', '1x', 'Every customer', '', '', '', '']];
+    if (f.mods.tiers) np.tiers = [baseTier()];
     GAME[id] = GAME[id] || [];
-    const last = PROGS.map(x => x.bank).lastIndexOf(f.bank); PROGS.splice(last < 0 ? PROGS.length : last + 1, 0, np);
+    const last = PROGS.map(x => x.bank).lastIndexOf(f.bank); PROGS.splice(last < 0 ? PROGS.length : last + 1, 0, np); progSave(np);
     S.pf = null; go('programme/' + id); return toast(np.name + ' created for ' + np.bank + '. Status: Not active.');
   }
   const ch = [], add = (o, fl, a, b, rows) => { if (String(a) !== String(b)) ch.push([at, 'Dennis', o, fl, a === '' || a == null ? '–' : a, b, rows + ' LIT-89']); };
@@ -1168,13 +1193,79 @@ function pfSave() {
   MODS.forEach(m => add('Feature flag ' + m[1], 'State', p.mods[m[0]] ? 'On' : 'Off', f.mods[m[0]] ? 'On' : 'Off', 'LAF-11'));
   if (!ch.length) { S.pf = null; go('programme/' + p.id); return toast('No changes to save.'); }
   p.name = f.name.trim(); p.cur = f.cur; if (pts) p.pts = pts; p.mods = Object.assign({}, f.mods); p.upd = at.slice(0, 11);
-  if (p.mods.tiers && !p.tiers) p.tiers = [['Base', '1x', 'Every customer', '', '', '', '']];
-  p.hist = ch.reverse().concat(p.hist);
+  if (p.mods.tiers && !p.tiers) p.tiers = [baseTier()];
+  p.hist = ch.reverse().concat(p.hist); progSave(p);
   S.pf = null; go('programme/' + p.id); toast(p.name + ': ' + ch.length + ' change' + (ch.length > 1 ? 's' : '') + ' saved to the change history.');
 }
 document.addEventListener('input', e => { const t = e.target; if (S.pf && t.id && t.id.startsWith('pf') && t.tagName === 'INPUT') { const k = t.id.slice(2); S.pf[k] = t.value; } });
 document.addEventListener('change', e => { const t = e.target; if (!S.pf || !t.id || !t.id.startsWith('pf')) return; const k = { pfbank: 'bank', pforder: 'order' }[t.id] || t.id.slice(2); S.pf[k] = t.value;
-  if (S.pf.err[k] || t.tagName === 'SELECT' || k === 'earn' || k === 'red') { delete S.pf.err[k]; const pos = t.id; render(); const el = document.getElementById(pos); if (el && t.tagName !== 'SELECT') el.focus(); } });
+  if (S.pf.err[k]) { delete S.pf.err[k]; clearErr(t); } if (t.tagName === 'SELECT') render(); });
+
+/* ---------- 4d. Tier management (LAF-131 to LAF-142). Lune operations changes tiers on the bank's written request. ---------- */
+const multS = m => (+m).toLocaleString('en-US', { maximumFractionDigits: 2 }) + 'x';
+const tUnit = p => p.cur === 'points' ? 'pts' : 'AED spend';
+const tU = (p, v) => v == null || v === '' ? '–' : p.cur === 'points' ? n0(v) + ' pts' : 'AED ' + n0(v);
+const baseTier = () => ({ name: 'Base', mult: 1, up: null, renew: null, down: null, requal: null, cards: [] });
+const progSave = p => { p.upd = nowS().slice(0, 11); if (window.__PS_PROG) window.__PS_PROG(p); };
+const TF = [['up', 'Upgrade at'], ['renew', 'Renewal at'], ['down', 'Downgrade below'], ['requal', 'Requalify at']];
+function tmCheck(L) {
+  const E = {}, seen = {};
+  L.forEach((t, i) => {
+    const k = String(t.name || '').trim().toLowerCase();
+    if (!k) E[i + ':name'] = 'Enter a tier name.'; else if (seen[k]) E[i + ':name'] = 'Use a different name for each tier.'; seen[k] = 1;
+    const m = +t.mult, pm = i ? +L[i - 1].mult : 1;
+    if (i === 0) return;
+    if (!(m >= 1 && m <= 10)) E[i + ':mult'] = 'Enter 1 to 10.'; else if (m < pm) E[i + ':mult'] = 'Enter ' + multS(pm) + ' or more, the tier below.';
+    const n = f => t[f] === '' || t[f] == null ? NaN : +t[f], pu = i > 1 ? +L[i - 1].up : 0;
+    TF.forEach(f => { if (!(n(f[0]) > 0)) E[i + ':' + f[0]] = 'Enter a number above zero.'; });
+    if (!E[i + ':up'] && n('up') <= pu) E[i + ':up'] = 'Enter more than ' + n0(pu) + ', the tier below.';
+    if (!E[i + ':renew'] && n('renew') > n('up')) E[i + ':renew'] = 'Enter the upgrade value or less.';
+    if (!E[i + ':down'] && n('down') >= n('renew')) E[i + ':down'] = 'Enter less than the renewal value.';
+    if (!E[i + ':requal'] && (n('requal') > n('up') || n('requal') <= n('down'))) E[i + ':requal'] = 'Enter a value above the downgrade value, up to the upgrade value.';
+  });
+  return E;
+}
+function pgTiers(id) {
+  const p = PROGS.find(x => x.id === id);
+  if (!p) return pgProgrammes();
+  if (!S.tm || S.tm.id !== id) S.tm = { id, L: JSON.parse(JSON.stringify(p.tiers || [baseTier()])), err: {} };
+  const T = S.tm, L = T.L, E = T.err, u = tUnit(p), cards = p.bank === 'Nova Bank' ? TG_CARDS : [];
+  const fi = (i, f, label, attrs, hint) => { const k = i + ':' + f; return '<div class="fg"><label for="tm-' + i + '-' + f + '">' + label + '</label><input class="field" id="tm-' + i + '-' + f + '" data-tm="' + i + ':' + f + '" value="' + esc(L[i][f] == null ? '' : L[i][f]) + '" autocomplete="off" ' + (attrs || '') + (E[k] ? ' aria-invalid="true"' : '') + '>' + (hint ? '<p class="fhint">' + hint + '</p>' : '') + (E[k] ? '<p class="ferr" role="alert">' + esc(E[k]) + '</p>' : '') + '</div>'; };
+  const num = 'type="number" inputmode="numeric" min="1"';
+  const rows = L.map((t, i) => '<fieldset class="fg" data-req="' + (i ? 'LAF-131 LAF-133 LAF-142 LAF-137' : 'LAF-132 LAF-133') + '" style="border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0">' +
+    '<legend class="flabel" style="padding:0 6px">' + (i ? 'Tier ' + (i + 1) : 'Base tier') + '</legend>' +
+    '<div class="row2" style="grid-template-columns:repeat(' + (i ? 6 : 2) + ',minmax(0,1fr))">' + fi(i, 'name', 'Name', 'maxlength="20"') +
+    (i ? fi(i, 'mult', 'Multiplier', 'type="number" inputmode="decimal" min="1" max="10" step="0.05"', multS(+t.mult || 1) + ' the base rate') + TF.map(f => fi(i, f[0], f[1], num, t[f[0]] !== '' && t[f[0]] != null && +t[f[0]] > 0 ? (f[0] === 'down' ? 'Below ' : '') + tU(p, +t[f[0]]) : u)).join('')
+      : '<div class="fg"><span class="flabel">Multiplier</span><p class="b" style="margin:.5rem 0 0">1x <span class="muted sm" style="font-weight:500">Every customer starts here</span></p></div>') + '</div>' +
+    (i && cards.length ? '<div class="fg" data-req="LAF-137"><span class="flabel">Or qualifies with card products</span><div class="hrow" style="flex-wrap:wrap;gap:.5rem 1rem">' + cards.map(c => '<label class="hrow sm" style="gap:.375rem"><input type="checkbox" data-tmcard="' + i + '|' + esc(c) + '"' + ((t.cards || []).includes(c) ? ' checked' : '') + '>' + esc(c) + '</label>').join('') + '</div></div>' : '') +
+    (i ? '<div class="hrow"><span class="sp"></span><button class="btn ghost" data-tmdel="' + i + '">Remove ' + esc(t.name || 'tier') + '</button></div>' : '') + '</fieldset>').join('');
+  const n = Object.keys(E).length;
+  return head('<a href="#" data-go="programmes" class="lnk">Programmes</a> / <a href="#" data-go="programme/' + p.id + '" class="lnk">' + esc(p.name) + '</a>', 'Manage Tiers', p.name + ', ' + p.bank + '. Customers move up at the upgrade value and keep a tier at the renewal value. ' + (p.cur === 'points' ? 'Values are points earned' : 'Values are card spend in AED') + ' in a rolling 12 months.', '', stBadge(p.st)) +
+    '<div class="content" style="max-width:72rem">' + rows +
+    '<div class="hrow">' + (L.length < 8 ? '<button class="btn" data-tmadd>' + svg(I.plus) + 'Add tier</button>' : '<span class="sm muted">8 tiers is the limit.</span>') + '</div>' +
+    '<div class="hrow" style="padding:.75rem 0 4rem;border-top:1px solid var(--border)"><button class="btn" data-go="programme/' + p.id + '">Cancel</button>' + (n ? '<span class="ferr" role="alert">Correct ' + n + ' field' + (n > 1 ? 's' : '') + ' above.</span>' : '') + '<span class="sp"></span><button class="btn pri" data-tmsave>Save tiers</button></div></div>';
+}
+function tmSave() {
+  const T = S.tm, p = PROGS.find(x => x.id === T.id); if (!p) return;
+  T.err = tmCheck(T.L); if (Object.keys(T.err).length) { render(); const el = document.querySelector('[aria-invalid="true"]'); if (el) el.focus(); return; }
+  const L = T.L.map((t, i) => ({ name: String(t.name).trim(), mult: i ? +t.mult : 1, up: i ? +t.up : null, renew: i ? +t.renew : null, down: i ? +t.down : null, requal: i ? +t.requal : null, cards: i ? (t.cards || []) : [] }));
+  const at = nowS(), ch = [], old = p.tiers || [], fmt = (f, v) => f === 'mult' ? multS(v) : f === 'cards' ? ((v || []).join(', ') || '–') : f === 'name' ? v : (f === 'down' ? 'Below ' : '') + tU(p, v);
+  const lab = { name: 'Name', mult: 'Multiplier', up: 'Upgrade threshold', renew: 'Renewal threshold', down: 'Downgrade threshold', requal: 'Requalification threshold', cards: 'Qualifying card products' };
+  L.forEach((t, i) => { const o = old[i];
+    if (!o) { ch.push([at, 'Dennis', 'Tier ' + t.name, 'Tier', '–', 'Added, ' + multS(t.mult) + ', upgrade at ' + tU(p, t.up), 'LAF-131 LIT-89']); return; }
+    Object.keys(lab).forEach(f => { const a = fmt(f, o[f]), b = fmt(f, t[f]); if (a !== b) ch.push([at, 'Dennis', 'Tier ' + t.name, lab[f], a, b, 'LAF-140 LIT-89']); }); });
+  old.slice(L.length).forEach(o => ch.push([at, 'Dennis', 'Tier ' + o.name, 'Tier', o.name, 'Removed', 'LAF-140 LIT-89']));
+  S.tm = null;
+  if (!ch.length) { go('programme/' + p.id); return toast('No changes to save.'); }
+  p.tiers = L; p.hist = ch.reverse().concat(p.hist); progSave(p);
+  go('programme/' + p.id); toast(p.name + ': ' + ch.length + ' tier change' + (ch.length > 1 ? 's' : '') + ' saved to the change history.');
+}
+document.addEventListener('input', e => { const t = e.target; if (!(S.tm && t.dataset && t.dataset.tm)) return; const [i, f] = t.dataset.tm.split(':'); S.tm.L[+i][f] = t.value;
+  const h = t.closest('.fg') && t.closest('.fg').querySelector('.fhint'), p = PROGS.find(x => x.id === S.tm.id), v = +t.value;
+  if (h && p) h.textContent = f === 'mult' ? multS(v || 1) + ' the base rate' : t.value && v > 0 ? (f === 'down' ? 'Below ' : '') + tU(p, v) : tUnit(p); });
+document.addEventListener('change', e => { const t = e.target; if (!S.tm) return;
+  if (t.dataset.tm) { const [i, f] = t.dataset.tm.split(':'); S.tm.L[+i][f] = t.value; if (S.tm.err[i + ':' + f]) { delete S.tm.err[i + ':' + f]; clearErr(t); const n = Object.keys(S.tm.err).length, sm = document.querySelector('.hrow > .ferr'); if (sm) { if (n) sm.textContent = 'Correct ' + n + ' field' + (n > 1 ? 's' : '') + ' above.'; else sm.remove(); } } }
+  if (t.dataset.tmcard) { const [i, c] = t.dataset.tmcard.split('|'), x = S.tm.L[+i]; x.cards = t.checked ? TG_CARDS.filter(k => k === c || (x.cards || []).includes(k)) : (x.cards || []).filter(k => k !== c); } });
 
 /* ---------- 4. Operations ---------- */
 function pgOps() {
@@ -1309,6 +1400,7 @@ function sheet() {
       '<p class="sm muted" data-req="OM-3.1">The merchant can also self-register in the merchant portal.</p><div class="note" data-req="OM-3.2">The merchant stays Pending approval until Lune operations records the compliance screening.</div>'; f = '<button class="btn pri" data-invite>Send invitation</button>'; }
   if (s.startsWith('mact:')) { const [, id, act] = s.split(':'); const m = MERCHANTS.find(x => x.id === id); h = act.charAt(0).toUpperCase() + act.slice(1) + ': ' + m.name; b = '<div class="tags">' + tagB('OM-3.3') + '</div>' + sel('mReason', 'Reason code', act === 'Approve' ? ['Onboarding checks complete'] : act === 'Reject' ? ['Failed compliance screening', 'Incomplete documents', 'Duplicate merchant'] : act === 'Revoke access' ? ['Compliance status changed', 'Merchant request', 'Contract ended'] : ['Compliance issue resolved', 'Merchant request'], '', 'OM-3.3') + '<div class="fg"><label for="mNote">Comment</label><textarea class="field textarea" id="mNote"></textarea></div>' + (act === 'Revoke access' ? '<div class="note dep">Deactivates this merchant and all associated users. All active API tokens are revoked immediately.</div>' : '') + '<p class="sm muted">The action and reason go into the audit history.</p>'; f = '<button class="btn pri" data-mact="' + id + ':' + act + '">' + act.charAt(0).toUpperCase() + act.slice(1) + '</button>'; }
   if (s.startsWith('grule:')) { h = 'Add Rule'; b = grSheet(); f = '<button class="btn" data-gtry>Test</button><button class="btn pri" data-gsave="' + s.slice(6) + '">Save draft</button>'; }
+  if (s.startsWith('rcbank:')) { const [sup, cat] = s.slice(7).split('|'); h = 'Banks for ' + supOf(sup).name + ' · ' + cat; b = rcBankSheet(sup, cat); f = '<button class="btn pri" data-cbsave="' + esc(sup + '|' + cat) + '">Save banks</button>'; }
   if (s.startsWith('aff:')) { const a = AFF.find(x => x.id === s.slice(4)); h = a.m + ' · ' + a.c; b = affSheet(a); f = '<button class="btn pri" data-afsave="' + a.id + '">Save assignment</button>'; }
   if (s.startsWith('rcbulk:')) {
     const [, pid, act] = s.split(':'), p = PROGS.find(x => x.id === pid), L = rcMatch(p), on = act === 'include';
@@ -1346,7 +1438,7 @@ function render() {
   S.rprog = r.page === 'redemption' && r.a === 'catalogues' ? r.b : '';
   $('#side').innerHTML = side(r);
   $('#top').innerHTML = top();
-  const PG = { requests: pgRequests, request: () => pgRequest(r.a), offers: pgOffers, merchants: pgMerchants, merchant: () => pgMerchant(r.a), users: pgUsers, portfolio: pgPortfolio, programmes: () => (r.a === 'new' ? pgProgForm('') : pgProgrammes()), programme: () => (r.b === 'edit' ? pgProgForm(r.a) : pgProgramme(r.a)), operations: pgOps, affiliate: pgAffiliate, redemption: pgRedemption };
+  const PG = { requests: pgRequests, request: () => pgRequest(r.a), offers: pgOffers, merchants: pgMerchants, merchant: () => pgMerchant(r.a), users: pgUsers, portfolio: pgPortfolio, programmes: () => (r.a === 'new' ? pgProgForm('') : pgProgrammes()), programme: () => (r.b === 'edit' ? pgProgForm(r.a) : r.b === 'tiers' ? pgTiers(r.a) : pgProgramme(r.a)), operations: pgOps, affiliate: pgAffiliate, redemption: pgRedemption };
   $('#main').innerHTML = (PG[r.page] || pgRequests)();
   $('#sheet-host').innerHTML = sheet();
 }
@@ -1368,7 +1460,7 @@ document.addEventListener('click', e => {
   if (d.go) { S.sheet = null; return go(d.go); }
   if ('close' in d) { S.sheet = null; render(); if (d.toast) toast(d.toast); return; }
   if (d.toast) return toast(d.toast);
-  if (d.sheet) { S.sheet = d.sheet; S.pick = []; S.tdd = ''; if (d.sheet.startsWith('aff:')) S.afPick = AFF.find(x => x.id === d.sheet.slice(4)).as.map(x => x[0] + '|' + x[1]); return render(); }
+  if (d.sheet) { S.sheet = d.sheet; S.pick = []; S.tdd = ''; if (d.sheet.startsWith('rcbank:')) { const [sup, cat] = d.sheet.slice(7).split('|'); S.cbPick = catProgs(sup, cat).map(p => p.id); } if (d.sheet.startsWith('aff:')) S.afPick = AFF.find(x => x.id === d.sheet.slice(4)).as.map(x => x[0] + '|' + x[1]); return render(); }
   if ('afreset' in d) { S.af = { q: '', net: '', bank: '' }; return render(); }
   if ('apreset' in d) { S.ap = { q: '', net: '', bank: '', st: '', page: 1 }; return render(); }
   if (d.appage) { S.ap.page = +d.appage; return render(); }
@@ -1390,6 +1482,12 @@ document.addEventListener('click', e => {
   if (d.ropage) { S.ro.page = +d.ropage; return render(); }
   if (d.csel) { const c = CATSEL[+d.csel]; c.on = c.on ? 0 : 1; render();
     return toast(supOf(c.sup).name + ' · ' + c.cat + ' is ' + (c.on ? 'active' : 'not active') + ' for ' + (PROGS.find(x => x.id === c.prog) || {}).name + '.' + (c.on && !c.by ? ' Record the issuer approval.' : '')); }
+  if (d.cbsave) { const [sup, cat] = d.cbsave.split('|'), was = catProgs(sup, cat).map(p => p.id);
+    PROGS.forEach(p => { const want = S.cbPick.includes(p.id); let c = CATSEL.find(x => x.prog === p.id && x.sup === sup && x.cat === cat);
+      if (!c && want) { c = { prog: p.id, sup, cat, on: 0, by: '', date: '' }; CATSEL.push(c); }
+      if (c) c.on = want ? 1 : 0; });
+    S.sheet = null; render(); const now = catProgs(sup, cat), added = now.filter(p => !was.includes(p.id));
+    return toast(supOf(sup).name + ' · ' + cat + (now.length ? ' is active for ' + now.map(p => p.bank).join(', ') + '.' : ' is active for no bank.') + (added.some(p => !CATSEL.find(x => x.prog === p.id && x.sup === sup && x.cat === cat).by) ? ' Record the issuer approval.' : '')); }
   if (d.afsave) { const a = AFF.find(x => x.id === d.afsave); a.as = S.afPick.map(k => { const [bn, pn] = k.split('|'), cur = a.as.find(x => x[0] === bn && x[1] === pn); return [bn, pn, cur ? cur[2] : 'Off']; }); S.sheet = null; render(); return toast(a.as.length ? 'Assigned to ' + a.as.length + ' programme' + (a.as.length > 1 ? 's' : '') + '. Each bank turns it on in LuneHub.' : 'Campaign removed from every bank.'); }
   if ('evreset' in d) { S.ev = { q: '', prog: '', ev: '', st: '', from: '', to: '', page: 1 }; return render(); }
   if (d.evpage) { S.ev.page = +d.evpage; return render(); }
@@ -1414,23 +1512,26 @@ document.addEventListener('click', e => {
   if ('reproc' in d) { S.reproc.done = true; return render(); }
   if (d.exc) { REFUNDS[+d.exc].st = 'Resolved'; render(); return toast(REFUNDS[+d.exc].id + ': resolved.'); }
   if (d.rp) { const [off, date] = d.rp.split(':'); S.reproc.off = off; S.reproc.date = date; S.reproc.done = false; return go('operations/reprocess'); }
-  if (d.bst) { const [n, st] = d.bst.split(':'); PROGS.filter(x => x.bank === n).forEach(p => { p.hist.unshift(['12 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Dennis', 'Programme', 'Status', p.st, st, 'LAF-17 LIT-89']); p.st = st; p.upd = '12 Nov 2026'; }); render(); return toast(n + ': all activity ' + (st === 'Live' ? 'reactivated' : 'suspended') + '. All history stays.'); }
+  if (d.bst) { const [n, st] = d.bst.split(':'); PROGS.filter(x => x.bank === n).forEach(p => { p.hist.unshift([nowS(), 'Dennis', 'Programme', 'Status', p.st, st, 'LAF-17 LIT-89']); p.st = st; progSave(p); }); render(); return toast(n + ': all activity ' + (st === 'Live' ? 'reactivated' : 'suspended') + '. All history stays.'); }
   if ('pfsave' in d) return pfSave();
+  if ('tmsave' in d) return tmSave();
+  if ('tmadd' in d && S.tm) { const L = S.tm.L, t = L[L.length - 1]; L.push({ name: '', mult: t.mult || 1, up: '', renew: '', down: '', requal: '', cards: [] }); render(); const el = document.getElementById('tm-' + (L.length - 1) + '-name'); if (el) el.focus(); return; }
+  if (d.tmdel && S.tm) { S.tm.L.splice(+d.tmdel, 1); S.tm.err = {}; return render(); }
   if (d.pfcur && S.pf) { S.pf.cur = d.pfcur; if (d.pfcur === 'points' && !S.pf.ptsName) S.pf.ptsName = S.pf.bank.split(' ')[0] + ' Points'; return render(); }
   if (d.pfmod && S.pf) { S.pf.mods[d.pfmod] = S.pf.mods[d.pfmod] ? 0 : 1; return render(); }
-  if (d.pst) { const [id, st] = d.pst.split(':'), p = PROGS.find(x => x.id === id); p.hist.unshift(['10 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Dennis', 'Programme', 'Status', p.st, st, 'LAF-17 LIT-89']); p.st = st; p.upd = '10 Nov 2026'; render(); return toast(p.name + ': ' + st.toLowerCase() + '. All history stays.'); }
+  if (d.pst) { const [id, st] = d.pst.split(':'), p = PROGS.find(x => x.id === id); p.hist.unshift([nowS(), 'Dennis', 'Programme', 'Status', p.st, st, 'LAF-17 LIT-89']); p.st = st; progSave(p); render(); return toast(p.name + ': ' + st.toLowerCase() + '. All history stays.'); }
   if (d.gtest) { const [id, i] = d.gtest.split(':'), g = GAME[id][+i]; g.st = 'Tested'; S.gtest = g.name; return render(); }
-  if (d.goffer) { const [id, i] = d.goffer.split(':'), g = GAME[id][+i], p = PROGS.find(x => x.id === id); g.st = 'Offered to bank'; S.gtest = ''; p.hist.unshift(['13 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Dennis', 'Rule ' + g.name, 'Status', 'Tested', 'Offered to bank', 'LAF-208 LIT-89']); render(); return toast(g.name + ' offered to ' + p.bank + '. It goes live when the bank selects it.'); }
+  if (d.goffer) { const [id, i] = d.goffer.split(':'), g = GAME[id][+i], p = PROGS.find(x => x.id === id); g.st = 'Offered to bank'; S.gtest = ''; p.hist.unshift([nowS(), 'Dennis', 'Rule ' + g.name, 'Status', 'Tested', 'Offered to bank', 'LAF-208 LIT-89']); progSave(p); render(); return toast(g.name + ' offered to ' + p.bank + '. It goes live when the bank selects it.'); }
   if ('gtry' in d) { S.grTried = true; return render(); }
   if (d.gsave) { const id = d.gsave, g = S.gr, sum = grSummary(g), num = k => +String(g[k] || '').replace(/,/g, '');
     S.grErr = !g.name.trim() ? 'Enter a name for the bank app.' : !(num(g.type === 'Streak' ? 'runs' : 'target') > 0) ? 'Enter a target above zero.' : g.rtype !== 'Badge' && !(num('pts') > 0) ? 'Enter the points for the reward.' : !(num('budget') >= num('pts')) ? 'The budget must cover at least one reward.' : g.to <= g.from ? 'The end date must be after the start date.' : '';
     if (S.grErr) return render(); GAME[id].push({ type: g.type, name: g.name, trig: g.trig, crit: sum.replace(/^.*? who /, '').replace(/ get .*$/, '').replace(/^./, c => c.toUpperCase()), reward: g.rtype === 'Badge' ? 'Badge' : g.rtype === 'Badge and points' ? 'Badge and ' + g.pts + ' points' : g.pts + ' points', budget: n0(+g.budget), used: 0, from: dmy(g.from), to: dmy(g.to), st: S.grTried ? 'Tested' : 'Draft', rows: g.type === 'Streak' ? 'LAF-206' : g.type === 'Badge' ? 'LAF-207' : 'LAF-205' }); S.sheet = null; S.grTried = false; render(); return toast('Rule saved. ' + (GAME[id].slice(-1)[0].st === 'Tested' ? 'Offer it to the bank when ready.' : 'Test it, then offer it to the bank.')); }
   if (d.cur) { const [id, k] = d.cur.split(':'), p = PROGS.find(x => x.id === id); if (p.cur === k) return;
-    p.hist.unshift(['10 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Dennis', 'Feature flags', 'Reward currency', CUR[p.cur][0], CUR[k][0], 'LAF-11 LIT-89']); p.cur = k; p.upd = '10 Nov 2026';
+    p.hist.unshift([nowS(), 'Dennis', 'Feature flags', 'Reward currency', CUR[p.cur][0], CUR[k][0], 'LAF-11 LIT-89']); p.cur = k;
     if (k === 'points' && !p.pts) p.pts = { name: p.bank.split(' ')[0] + ' Points', earn: '100 points = AED 1', red: '100 points = AED 1', months: 12, order: 'earliest' };
-    render(); return toast('Reward currency set to ' + CUR[k][0] + '. No code change is needed.'); }
+    progSave(p); render(); return toast('Reward currency set to ' + CUR[k][0] + '. No code change is needed.'); }
   if (d.mod) { const [id, k] = d.mod.split(':'), p = PROGS.find(x => x.id === id), on = !p.mods[k];
-    p.hist.unshift(['10 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Dennis', 'Feature flag ' + MODS.find(m => m[0] === k)[1], 'State', on ? 'Off' : 'On', on ? 'On' : 'Off', 'LAF-11 LIT-89']); p.mods[k] = on ? 1 : 0; p.upd = '10 Nov 2026'; render(); return toast(MODS.find(m => m[0] === k)[1] + ' turned ' + (on ? 'on' : 'off') + '. No code change is needed.'); }
+    p.hist.unshift(['10 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Dennis', 'Feature flag ' + MODS.find(m => m[0] === k)[1], 'State', on ? 'Off' : 'On', on ? 'On' : 'Off', 'LAF-11 LIT-89']); p.mods[k] = on ? 1 : 0; if (on && k === 'tiers' && !p.tiers) p.tiers = [baseTier()]; progSave(p); render(); return toast(MODS.find(m => m[0] === k)[1] + ' turned ' + (on ? 'on' : 'off') + '. No code change is needed.'); }
 });
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
@@ -1456,6 +1557,7 @@ document.addEventListener('change', e => {
   if (t.id === 'rcinc') { S.rc.inc = t.value; S.rc.page = 1; return render(); }
   if (t.id === 'rosup') { S.ro.sup = t.value; S.ro.page = 1; return render(); }
   if (t.id === 'rost') { S.ro.st = t.value; S.ro.page = 1; return render(); }
+  if (d.cbpick) { const k = d.cbpick; S.cbPick = t.checked ? S.cbPick.concat(k) : S.cbPick.filter(x => x !== k); return; }
   if (d.afpick) { const k = d.afpick; S.afPick = t.checked ? S.afPick.concat(k) : S.afPick.filter(x => x !== k); return render(); }
   if (t.id === 'evprog') { S.ev.prog = t.value; S.ev.page = 1; return render(); }
   if (t.id === 'evev') { S.ev.ev = t.value; S.ev.page = 1; return render(); }
