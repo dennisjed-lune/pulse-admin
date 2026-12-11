@@ -1485,7 +1485,16 @@ function pgUsers() {
 
 /* ---------- Gamification rule editor (LAF-205 to LAF-208) ---------- */
 const GR_MEAS = { 'Card transaction': ['Number of purchases', 'Total spend (AED)', 'Different merchants'], 'Digital engagement': ['App logins', 'Offers activated'], 'Product holding': ['Products opened'], 'Relationship': ['Product opened and card spend (AED)'], 'Behaviour': ['Months with card spend'] };
-const GR_WHERE = ['Any participating merchant', 'Category: Dining', 'Category: Groceries', 'Category: Coffee shops', 'Category: Travel', 'Merchant: Coffee Planet', 'Merchant: Grandiose'];
+const GR_WHERE = ['Any participating merchant', 'Category: Dining', 'Category: Groceries', 'Category: Travel', 'Merchant: Coffee Planet', 'Merchant: Grandiose'];
+/* Where a purchase counts: the merchants of the offers live at the programme's bank today, and their Lune categories (shared store). */
+const grWhere = bank => {
+  const s = window.PulseStore && window.PulseStore.state; if (!s) return GR_WHERE;
+  const live = s.offers.filter(o => o.kind === 'clo' && (s.banksByOffer[o.id] || []).some(b => b.bank === bank && b.status === 'live'));
+  if (!live.length) return GR_WHERE.slice(0, 1);
+  const cats = [...new Set(live.map(o => o.brand.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const ms = [...new Set(live.map(o => o.brand.name))].sort((a, b) => a.localeCompare(b));
+  return GR_WHERE.slice(0, 1).concat(cats.map(c => 'Category: ' + c), ms.map(m => 'Merchant: ' + m));
+};
 const grSummary = g => {
   const who = (g.cards === 'All Nova Rewards cards' ? 'Customers' : g.cards + ' customers') + (g.tier === 'All tiers' ? '' : ' (' + g.tier.toLowerCase() + ')');
   const where = g.trig === 'Card transaction' && g.where !== 'Any participating merchant' ? ' at ' + g.where.replace(/^(Category|Merchant): /, '') : g.trig === 'Card transaction' ? ' at participating merchants' : '';
@@ -1496,12 +1505,14 @@ const grSummary = g => {
 };
 function grSheet() {
   const g = S.gr, meas = GR_MEAS[g.trig] || GR_MEAS['Card transaction'];
+  const gp = PROGS.find(x => S.sheet === 'grule:' + x.id) || PROGS[0], where = grWhere(gp.bank);
+  if (!where.includes(g.where)) g.where = where[0];
   if (!meas.includes(g.meas)) g.meas = meas[0];
   const step = (n, t, rows, body) => '<fieldset class="fg grstep" data-req="' + rows + '" style="border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0"><legend class="flabel" style="padding:0 6px">' + n + '. ' + t + '</legend>' + body + '</fieldset>';
   return '<style>.grstep .row2{grid-template-columns:repeat(2,minmax(0,1fr))}.grstep .row3{grid-template-columns:repeat(3,minmax(0,1fr))}.grstep select,.grstep input{width:100%;min-width:0}</style><div class="tags">' + tagB('LAF-205 LAF-206') + tagB('LAF-207 LAF-208') + '</div>' +
     step(1, 'Who can take part', 'LAF-205', '<div class="row2">' + sel('grCards', 'Card products', ['All Nova Rewards cards', 'Nova Platinum Credit', 'Nova World Elite', 'Nova Signature Credit'], g.cards, 'LAF-205') + sel('grTier', 'Tier', ['All tiers', 'Silver and above', 'Gold and above', 'Platinum'], g.tier, 'LAF-205') + '</div>') +
     step(2, 'Goal', 'LAF-205 LAF-206', '<div class="row2">' + sel('grType', 'Rule type', ['Mission', 'Streak', 'Badge'], g.type, 'LAF-205 LAF-206 LAF-207') + sel('grTrig', 'Event that counts', Object.keys(GR_MEAS), g.trig, 'LAF-205 LAF-79') + sel('grMeas', 'What counts', meas, g.meas, 'LAF-205') +
-      (g.trig === 'Card transaction' ? sel('grWhere', 'Where', GR_WHERE, g.where, 'LAF-205') : '') + '</div>' +
+      (g.trig === 'Card transaction' ? sel('grWhere', 'Where', where, g.where, 'LAF-205') : '') + '</div>' +
       (g.type === 'Streak'
         ? '<div class="row3">' + sel('grPer', 'Each', ['Week', 'Month'], g.per, 'LAF-206') + inp('grMin', 'At least, each ' + g.per.toLowerCase(), g.min, 'LAF-206', 'type="number" inputmode="numeric" min="1"') + inp('grRuns', g.per + 's in a row', g.runs, 'LAF-206', 'type="number" inputmode="numeric" min="2"') + '</div>' +
           '<div class="row2">' + sel('grGrace', 'Missed ' + g.per.toLowerCase() + 's allowed', ['0', '1', '2'], g.grace, 'LAF-206') + '<div class="fg" data-req="LAF-206"><span class="flabel">Resets when</span><p class="sm" style="margin:8px 0 0">More ' + g.per.toLowerCase() + 's are missed than allowed</p></div></div>'
