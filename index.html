@@ -1646,7 +1646,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.tdd) { const k = S.tdd; S.tdd = ''; render(); const b = document.getElementById('tdd-' + k); if (b) b.focus(); return; } if (e.key === 'Escape' && S.sheet) { S.sheet = null; render(); } });
 window.addEventListener('hashchange', render);
-window.PA = { role: () => { /* Mastercard role removed from the prototype */ }, S, render, go };
+window.PA = { role: () => { /* Mastercard role removed from the prototype */ }, S, render, go }; window.PA.data = { REQS, SOURCED, OFFERS, MERCHANTS, toast, BK, bnames };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 })();
 </script>
@@ -1761,4 +1761,171 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     .observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clean); else clean();
 })();
+</script>
+<script id="pulse-store">
+/* Pulse demo store client (Dec 2026). One data set for Pulse Admin, LuneHub and the wallet demo.
+   Reads the whole state from Supabase with one call, then checks one version number every few seconds.
+   Every change goes through fixed moves (pulse_move, pulse_toggle, pulse_new_request, pulse_reset).
+   Add ?offline to the page URL to use only the app's built-in data. */
+(function () {
+  if (window.PulseStore) return;
+  var CFG = { url: 'https://ycdtuebjuczbgizlergv.supabase.co', key: 'sb_publishable_KQA7qbKUN36lmrsEUK0LDA_aRauCKsX' };
+  var CACHE = 'pulse-store-cache-v1', POLL = 3000;
+  var off = /[?&]offline(=|&|$)/.test(location.search);
+  var subs = [], state = null, version = 0, busy = false;
+
+  function rpc(name, body) {
+    return fetch(CFG.url + '/rest/v1/rpc/' + name, {
+      method: 'POST', cache: 'no-store',
+      headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.message || ('HTTP ' + r.status)); return j; });
+    });
+  }
+  function index(s) {
+    s.brandById = {}; s.partnerById = {}; s.offerById = {}; s.banksByOffer = {};
+    s.brands.forEach(function (b) { s.brandById[b.id] = b; });
+    s.partners.forEach(function (p) { s.partnerById[p.id] = p; });
+    s.offers.forEach(function (o) { s.offerById[o.id] = o; o.brand = s.brandById[o.brand_id] || { name: o.brand_id }; o.partner = s.partnerById[o.partner_id] || null; });
+    s.offer_banks.forEach(function (b) { (s.banksByOffer[b.offer_id] = s.banksByOffer[b.offer_id] || []).push(b); });
+    return s;
+  }
+  function set(s, from) {
+    state = index(s); version = s.version;
+    try { if (from !== 'cache') localStorage.setItem(CACHE, JSON.stringify(s)); } catch (e) {}
+    subs.forEach(function (fn) { try { fn(state, from); } catch (e) { console.error('[PulseStore] subscriber', e); } });
+  }
+  function load() { return rpc('pulse_state').then(function (s) { set(s, 'live'); return state; }); }
+  function poll() {
+    if (busy || document.hidden) return;
+    busy = true;
+    rpc('pulse_version').then(function (v) { if (v !== version) return load(); })
+      .catch(function () {}).then(function () { busy = false; });
+  }
+  function after(p) { return p.then(function (r) { return load().then(function () { return r; }); }); }
+
+  var S = window.PulseStore = {
+    config: CFG, offline: off,
+    get state() { return state; },
+    /* fn(state, 'cache'|'live') runs now if data is there, and after every change */
+    subscribe: function (fn) { subs.push(fn); if (state) fn(state, 'cache'); return function () { subs = subs.filter(function (x) { return x !== fn; }); }; },
+    refresh: load,
+    move: function (offerId, action, args) { return after(rpc('pulse_move', { p_offer: offerId, p_action: action, p_args: args || {} })); },
+    toggle: function (what, id, on) { return after(rpc('pulse_toggle', { p_what: what, p_id: id, p_on: !!on })); },
+    newRequest: function (p) { return after(rpc('pulse_new_request', { p: p })); },
+    reset: function () { return rpc('pulse_reset').then(function (s) { set(s, 'live'); return state; }); },
+    /* helpers */
+    logo: function (domain, size) { return 'https://img.logo.dev/' + domain + '?token=pk_PCfI5A2ISc2tZmQNIql7Ww&size=' + (size || 128) + '&format=png&retina=true'; },
+    bankRow: function (offer, bank) { return ((state && state.banksByOffer[offer.id || offer]) || []).filter(function (b) { return b.bank === (bank || 'Nova Bank'); })[0] || null; },
+    partnerOn: function (o) { return !o.partner || o.partner.enabled !== false; },
+    /* What a Nova Bank customer sees in the wallet: CLO offers Nova accepted or runs, and affiliate,
+       promo and redemption items that are on, all with their partner on. */
+    walletOffers: function (bank) {
+      if (!state) return [];
+      return state.offers.filter(function (o) {
+        if (!S.partnerOn(o)) return false;
+        if (o.kind === 'clo') { var r = S.bankRow(o, bank); return !!r && (r.status === 'accepted' || r.status === 'live'); }
+        return o.enabled;
+      });
+    },
+    daysFrom: function (iso) { var t = new Date(state && state.today || Date.now()); t.setHours(0, 0, 0, 0); return Math.round((new Date(iso + 'T00:00:00') - t) / 864e5); }
+  };
+
+  if (off) return;
+  try { var c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && c.offers) set(c, 'cache'); } catch (e) {}
+  S.ready = load().catch(function (e) { console.warn('[PulseStore] using cached or built-in data:', e.message); return state; });
+  setInterval(poll, POLL);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+})();
+
+/* Pulse Admin <- Pulse demo store. Replaces the built-in requests, sourced offers, offer pool and merchants
+   with the shared store, and sends the request moves (start review, create and send to banks, validate) to it. */
+(function () {
+  var PS = window.PulseStore, PA = window.PA;
+  if (!PS || !PA || !PA.data) return;
+  var D = PA.data, REQS = D.REQS, SOURCED = D.SOURCED, OFFERS = D.OFFERS, MERCHANTS = D.MERCHANTS, S = PA.S,
+    render = PA.render, toast = D.toast, BK = D.BK, bnames = D.bnames;
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var d8 = function (iso) { if (!iso) return ''; var p = String(iso).slice(0, 10).split('-'); return +p[2] + ' ' + MON[+p[1] - 1] + ' ' + p[0]; };
+  var ST = { in_review: 'In bank review', accepted: 'Approved', live: 'Live', ended: 'Ended', rejected: 'Rejected' };
+  var ATV = { Groceries: 220, Dining: 48, Wellness: 120, Shopping: 310, Entertainment: 260, Travel: 1450, Transportation: 45, Household: 160 };
+  var bankRows = function (s, o) {
+    return (s.banksByOffer[o.id] || []).slice().sort(function (a, b) { return a.bank === 'Nova Bank' ? -1 : b.bank === 'Nova Bank' ? 1 : 0; })
+      .map(function (b) { return BK(b.bank, ST[b.status], d8(b.sent_at), b.programmes || [], b.reason || ''); });
+  };
+  var mids = function (o) { return (o.mids || []).map(function (m) { return m.mid.replace(/^MID-/, ''); }); };
+  var tids = function (o) { return [].concat.apply([], (o.mids || []).map(function (m) { return m.terminals.map(function (t) { return t.tid.replace(/^TID-/, 'T-'); }); })); };
+  var toReq = function (s, o) {
+    var m = o.meta || {}, banks = bankRows(s, o), cat = o.brand.category;
+    return {
+      id: o.id, m: o.brand.name, brand: o.brand.name, t: o.title, goal: m.goal || 'Increase transaction frequency',
+      budget: +o.budget || 0, st: o.status, sub: d8(o.submitted), bank: banks[0] ? banks[0].n : '',
+      mbud: Math.round((+o.budget || 0) * 0.3 / 5000) * 5000, atv: ATV[cat] || 150, orders: Math.round((o.meta.hub && o.meta.hub.audience || 30000) * 9.3),
+      mids: mids(o), tids: tids(o), chan: o.channel || 'In store', cb: o.reward_pct == null ? undefined : +o.reward_pct,
+      cap: o.cap == null ? undefined : +o.cap, min: o.min_spend == null ? undefined : +o.min_spend, refund: o.refund_days, mode: m.mode || 'Fixed Duration',
+      from: o.start_date, to: o.end_date, disp: banks[0] ? banks[0].sent : '', by: banks.length ? 'Omar Haddad' : '',
+      banks: banks, ex: m.ex || 'Publicly available', restr: '', region: 'UAE', store: true
+    };
+  };
+  var toSourced = function (s, o) {
+    var m = o.meta || {};
+    return { id: o.id, t: o.title, m: o.brand.name, src: m.source || 'Direct merchant', rec: d8(o.submitted), val: o.status !== 'Sourced',
+      ex: m.ex || '', banks: bankRows(s, o), store: true };
+  };
+  var refill = function (arr, items) { arr.length = 0; items.forEach(function (x) { arr.push(x); }); };
+
+  function apply(s) {
+    var clo = s.offers.filter(function (o) { return o.kind === 'clo'; });
+    var sourced = clo.filter(function (o) { return /^SO-/.test(o.id); });
+    var reqs = clo.filter(function (o) { return !/^SO-/.test(o.id); });
+    refill(REQS, reqs.map(function (o) { return toReq(s, o); }));
+    refill(SOURCED, sourced.map(function (o) { return toSourced(s, o); }));
+    refill(OFFERS, REQS.filter(function (r) { return r.bank && r.cb; }).map(function (r) { return { id: r.id, t: r.t, bank: bnames(r).join(', '), st: r.st }; }));
+    {
+      var seen = {}, list = [];
+      clo.forEach(function (o) {
+        var b = o.brand; if (seen[b.id]) return;
+        var p = o.partner ? o.partner.name : '';
+        seen[b.id] = { id: 'm-' + b.id, name: b.name, legal: b.name + (b.region === 'XB' ? ' (cross-border)' : ' UAE LLC'), web: b.domain,
+          region: b.region === 'XB' ? 'Cross-border' : 'UAE', st: 'Active', screen: 'Passed', created: d8(o.submitted), partner: p,
+          brands: [[b.name, mids(o).join(', '), tids(o).join(', '), o.channel || 'In store', '']] };
+        list.push(seen[b.id]);
+      });
+      refill(MERCHANTS, list);
+    }
+    var a = document.activeElement, tag = a && a.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;   // never redraw under someone typing
+    render();
+  }
+
+  function fail(e) { if (typeof toast === 'function') toast('Not saved to the shared data: ' + e.message); }
+  /* Runs before the page's own click handler, which then updates the screen at once. */
+  window.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-start],[data-create],[data-sendbanks],[data-validate],[data-psreset]');
+    if (!t) return;
+    var d = t.dataset;
+    if (d.psreset != null) { ev.stopPropagation(); ev.preventDefault(); PS.reset().then(function () { toast('Shared demo data reset.'); }).catch(fail); return; }
+    if (d.start) PS.move(d.start, 'start_review').catch(fail);
+    if (d.create && S.rv && S.rv.tenants && S.rv.tenants.length) PS.move(d.create, 'dispatch', { banks: S.rv.tenants.slice() }).catch(fail);
+    if (d.sendbanks && S.pick && S.pick.length) PS.move(d.sendbanks, 'dispatch', { banks: S.pick.slice() }).catch(fail);
+    if (d.validate != null && SOURCED[+d.validate]) PS.move(SOURCED[+d.validate].id, 'validate').catch(fail);
+  }, true);
+
+  /* Small reset control, bottom right */
+  var bar = document.createElement('div');
+  bar.id = 'ps-bar';
+  bar.innerHTML = '<span id="ps-dot" aria-hidden="true"><\/span><span id="ps-txt">Shared data<\/span><button type="button" data-psreset>Reset<\/button>';
+  var st = document.createElement('style');
+  st.textContent = '#ps-bar{position:fixed;right:1rem;bottom:1rem;z-index:60;display:flex;align-items:center;gap:.5rem;padding:.375rem .5rem .375rem .75rem;border:1px solid var(--border,#e4e4e7);border-radius:9999px;background:#fff;font-size:.75rem;font-weight:500;line-height:1;color:#52525b;box-shadow:0 1px 2px rgba(0,0,0,.06)}' +
+    '#ps-dot{width:.5rem;height:.5rem;border-radius:9999px;background:#a1a1aa}#ps-bar.on #ps-dot{background:#16a34a}' +
+    '#ps-bar button{min-height:2rem;padding:0 .75rem;border-radius:9999px;border:1px solid var(--border,#e4e4e7);background:#fff;font-size:.75rem;font-weight:600;font-family:inherit;color:#0a634d;cursor:pointer}';
+  document.head.appendChild(st); document.body.appendChild(bar);
+
+  PS.subscribe(function (s, from) {
+    apply(s);
+    if (from === 'live') { bar.classList.add('on'); document.getElementById('ps-txt').textContent = 'Shared data · live'; }
+  });
+})();
+
 </script>
