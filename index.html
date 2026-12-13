@@ -2358,6 +2358,12 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   (function () { var m = /[?&]demoApi=([^&]*)/.exec(location.search); if (m) store.set(API_KEY, decodeURIComponent(m[1]) || null); })();
   var base = function () { return (store.get(API_KEY) || DEMO_API || '').replace(/\/+$/, ''); };
   if (!base()) return;
+  (function () {   // the operator key that lists every customer's orders: ?demoKey=... once, kept in this browser and taken out of the address bar
+    var m = /[?&]demoKey=([^&]*)/.exec(location.search);
+    if (!m) return;
+    store.set('pulse-demo-key', decodeURIComponent(m[1]) || null);
+    try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])demoKey=[^&]*&?/, '$1').replace(/[?&]$/, '') + location.hash); } catch (e) {}
+  })();
 
   var UNIT = { etihad: 'Etihad Guest Miles', airarabia: 'Airewards points', qatar: 'Avios', turkish: 'Miles&Smiles miles', flynas: 'SMILE points',
     accor: 'Reward points', ihg: 'IHG points', TEST_AIRLINE: 'miles', TEST_HOTEL: 'hotel points' };
@@ -2390,7 +2396,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   function load() {
     if (busy) return Promise.resolve();
     busy = true;
-    return fetch(base() + '/api/demo/v1/redemption_orders', { cache: 'no-store', headers: { Accept: 'application/json' } })
+    return fetch(base() + '/api/demo/v1/redemption_orders', { cache: 'no-store', headers: { Accept: 'application/json', 'X-Demo-Operator-Key': store.get('pulse-demo-key') || '' } })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) {
         var orders = (j.orders || []).filter(function (o) { return o.supplier === 'cosmo'; });
@@ -2399,7 +2405,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         sig = next; live = orders.map(row); merge();
         if (onOrders() && !typing()) PA.render();
       })
-      .catch(function (e) { console.warn('[PulseStore] Pulse orders not loaded:', e.message); })
+      .catch(function (e) { console.warn('[PulseStore] Pulse orders not loaded' + (/403/.test(e.message) ? ' (open once with ?demoKey=<operator key>)' : '') + ':', e.message); })
       .then(function () { busy = false; });
   }
   PS.subscribe(function () { if (live.length && !(RORD[0] && RORD[0].live)) merge(); });
