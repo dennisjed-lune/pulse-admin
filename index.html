@@ -2348,7 +2348,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 (function () {
   var PS = window.PulseStore, PA = window.PA;
   if (!PS || PS.offline || !PA || !PA.data || !PA.data.RORD) return;
-  var DEMO_API = '';
+  var DEMO_API = 'https://pulse-dev.lunedata.io';
   var API_KEY = 'pulse-demo-api', POLL_MS = 5000;
   var D = PA.data, S = PA.S, RORD = D.RORD;
   var store = {
