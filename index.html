@@ -2359,12 +2359,14 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   var base = function () { return (store.get(API_KEY) || DEMO_API || '').replace(/\/+$/, ''); };
   if (!base()) return;
 
-  var UNIT = { TEST_AIRLINE: 'miles', TEST_HOTEL: 'hotel points' };
+  var UNIT = { etihad: 'Etihad Guest Miles', airarabia: 'Airewards points', qatar: 'Avios', turkish: 'Miles&Smiles miles', flynas: 'SMILE points',
+    accor: 'Reward points', ihg: 'IHG points', TEST_AIRLINE: 'miles', TEST_HOTEL: 'hotel points' };
+  var unit = function (o) { return UNIT[o.partner_key] || UNIT[o.cosmo_program_id] || 'points'; };
   var STATE = { pending: 'Placed', submitting: 'Reserved', unknown: 'Reserved', completed: 'Fulfilled', failed: 'Failed' };
   var n0 = function (n) { return (+n || 0).toLocaleString('en-US'); };
   var shortRef = function (r) { return String(r || '').split('-').slice(0, 3).join('-'); };
   function why(o) {
-    if (o.status === 'completed') return 'Cosmo issued ' + n0(o.cosmo_total_points || o.destination_points) + ' ' + (UNIT[o.cosmo_program_id] || 'points') + ' to member ' + o.member_id + '.';
+    if (o.status === 'completed') return 'Cosmo issued ' + n0(o.cosmo_total_points || o.destination_points) + ' ' + unit(o) + ' to member ' + o.member_id + '.';
     if (o.status === 'failed') return (o.error_message || 'Cosmo did not issue the points') + '. The points went back.';
     if (o.status === 'unknown') return 'Cosmo has not confirmed the transfer after ' + o.attempts + ' tries. The points stay held until it does.';
     if (o.status === 'submitting') return 'Sent to Cosmo' + (o.attempts > 1 ? ', try ' + o.attempts : '') + '. Waiting for its answer.';
@@ -2372,7 +2374,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
   function row(o) {
     return { d: String(o.created_at).slice(0, 10), ref: shortRef(o.reference_number), bank: o.bank_name || 'Nova Bank', prog: 'Nova Rewards',
-      sup: 'cosmo', item: '', iname: (o.partner_name || o.partner_key) + ' · ' + n0(o.destination_points) + ' ' + (UNIT[o.cosmo_program_id] || 'points'),
+      sup: 'cosmo', item: '', iname: (o.partner_name || o.partner_key) + ' · ' + n0(o.destination_points) + ' ' + unit(o),
       iid: o.cosmo_program_id, pts: o.debit_points, cur: o.currency_code || 'AED', val: o.debit_value_subunits / 100, cus: o.customer_ref,
       st: STATE[o.status] || 'Placed', why: why(o), rwd: o.cosmo_transaction_id || '', live: o.reference_number };
   }
