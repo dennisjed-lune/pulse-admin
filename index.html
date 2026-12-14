@@ -1603,7 +1603,7 @@ const grSummary = g => {
   const where = g.trig === 'Card transaction' && g.where !== 'Any participating merchant' ? ' at ' + g.where.replace(/^(Category|Merchant): /, '') : g.trig === 'Card transaction' ? ' at participating merchants' : '';
   const goal = g.type === 'Streak' ? 'make at least ' + g.min + ' ' + (g.trig === 'Card transaction' ? 'purchase' : g.meas.toLowerCase()) + (+g.min > 1 ? 's' : '') + where + ' every ' + g.per.toLowerCase() + ' for ' + g.runs + ' ' + g.per.toLowerCase() + 's in a row' + (+g.grace ? ', with ' + g.grace + ' missed ' + g.per.toLowerCase() + ' allowed' : '')
     : ({ 'Number of purchases': 'make ' + g.target + ' purchases' + where, 'Total spend (AED)': 'spend AED ' + n0(+g.target) + where, 'Different merchants': 'shop at ' + g.target + ' different merchants', 'App logins': 'log in to the app ' + g.target + ' times', 'Offers activated': 'activate ' + g.target + ' offers', 'Products opened': 'open ' + g.target + ' new product' + (+g.target > 1 ? 's' : ''), 'Product opened and card spend (AED)': 'open a new product and spend AED ' + n0(+g.target) + ' on the card', 'Months with card spend': 'use the card in ' + g.target + ' months' }[g.meas] || g.meas) + ' ' + g.win.toLowerCase();
-  const rew = g.rtype === 'Badge' ? 'the ' + g.badge + ' badge' : g.rtype === 'Badge and points' ? 'the ' + g.badge + ' badge and ' + g.pts + ' points' : g.pts + ' points' + (g.type === 'Streak' && g.steps ? ' (' + g.steps + ')' : '');
+  const rew = g.rtype === 'Badge' ? 'the ' + g.badge + ' badge' : g.rtype === 'Badge and points' ? 'the ' + g.badge + ' badge and ' + g.pts + ' points' : g.pts + ' points';
   return who + ' who ' + goal + ' get ' + rew + '. Valid ' + dmy(g.from) + ' to ' + dmy(g.to) + '.';
 };
 function grSheet() {
@@ -1622,7 +1622,7 @@ function grSheet() {
         : '<div class="row2">' + inp('grTarget', (GR_TGT[g.meas] || ['Target'])[0], g.target, 'LAF-205 LAF-207', 'type="number" inputmode="numeric" min="1"') + sel('grWin', 'Time window', ['In a calendar month', 'In 30 days', 'In 90 days', 'Before the rule ends'], g.win, 'LAF-205') + '</div>')) +
     step(3, 'Reward', 'LAF-205 LAF-206 LAF-207', '<div class="row2">' + sel('grRtype', 'Reward', g.type === 'Badge' ? ['Badge', 'Badge and points'] : ['Points', 'Badge and points'], g.rtype, 'LAF-205 LAF-207') +
       (g.rtype !== 'Badge' ? inp('grPts', 'Points', g.pts, 'LAF-205', 'type="number" inputmode="numeric" min="1"') : '') + (g.rtype !== 'Points' ? inp('grBadge', 'Badge name', g.badge, 'LAF-207') : '') +
-      (g.type === 'Streak' ? inp('grSteps', 'Reward thresholds', g.steps, 'LAF-206', '', 'Points at steps on the way, for example week 2: 50') : '') + '</div>' +
+      '</div>' +   /* no reward thresholds: a streak pays its points once, at the last step (demo review, 14 Dec 2026) */
       inp('grBudget', 'Points budget for this rule', g.budget, 'LAF-55 LAF-159', 'type="number" inputmode="numeric" min="1"', 'The rule closes when the budget is used up.') +
       '') +
     step(4, 'In the bank app', 'LAF-207', '<div class="row2">' + inp('grName', 'Name', g.name, 'LAF-207') + inp('grDesc', 'Short description', g.desc, 'LAF-207') + inp('grFrom', 'Valid from', g.from, 'LAF-205', 'type="date"') + inp('grTo', 'Valid to', g.to, 'LAF-205', 'type="date"') + '</div>' +
@@ -2603,7 +2603,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   var n0 = function (n) { return (+n || 0).toLocaleString('en-US'); };
   var shortRef = function (r) { return String(r || ''); };   // the full reference, as the wallet, LuneHub and Cosmo show it
   function why(o) {
-    if (o.status === 'completed') return 'Cosmo issued ' + n0(o.cosmo_total_points || o.destination_points) + ' ' + unit(o) + ' to member ' + o.member_id + '.';
+    if (o.status === 'completed') return 'Cosmo issued ' + n0(o.cosmo_total_points || o.destination_points) + ' ' + unit(o) + ' to member ' + o.member_id + (o.member_email ? ' (' + o.member_email + ')' : '') + '.';   // member email masked by the API
     if (o.status === 'failed') return (o.error_message || 'Cosmo did not issue the points') + '. The points went back.';
     if (o.status === 'unknown') return 'Cosmo has not confirmed the transfer after ' + o.attempts + ' tries. The points stay held until it does.';
     if (o.status === 'submitting') return 'Sent to Cosmo' + (o.attempts > 1 ? ', try ' + o.attempts : '') + '. Waiting for its answer.';
