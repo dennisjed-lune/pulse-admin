@@ -998,23 +998,21 @@ function rcProgItems(p) {
   return '<div class="hrow"><button class="lnk" data-go="redemption/catalogues">Back to bank catalogues</button></div>' +
     '<div class="mrow">' + mc('Items matching', n0(L.length), 'Search and filters applied', 'RC-28') +
     mc('Included', n0(L.filter(x => !pex(p.id, x.id)).length), 'Shown to this bank', 'RC-20') +
-    mc('Excluded', n0(L.filter(x => pex(p.id, x.id)).length), 'Hidden and takes no order', 'RC-20') +
-    mc('Ranked', n0(ranked.length), 'Shown first, in this order', 'RC-20') + '</div>' +
-    card('Items for ' + p.bank + ' · ' + p.name, 'Include or exclude each item for this programme and set the order the bank wants first.', tagB('RC-20') + tagB('RC-25') + tagB('RC-28'),
+    mc('Excluded', n0(L.filter(x => pex(p.id, x.id)).length), 'Hidden and takes no order', 'RC-20') + '</div>' +
+    card('Items for ' + p.bank + ' · ' + p.name, '', tagB('RC-20') + tagB('RC-25') + tagB('RC-28'),
       '<div class="search"><input class="field" id="rcq" type="search" placeholder="Search item, item ID or supplier SKU" aria-label="Search item, item ID or supplier SKU" value="' + esc(f.q) + '" autocomplete="off">' +
       sel('rcsup', '', [['', 'Supplier: All']].concat(SUPL.map(x => [x.id, x.name])), f.sup, '', 'aria-label="Supplier" style="width:13rem"') +
       sel('rcmkt', '', [['', 'Market: All']].concat(MKTS.map(m => [m, m])), f.mkt, '', 'aria-label="Market" style="width:11rem"') +
       sel('rccat', '', [['', 'Category: All']].concat([...new Set(pool.map(x => x.cat))].map(c => [c, c])), f.cat, '', 'aria-label="Category" style="width:13rem"') +
-      sel('rcinc', '', [['', 'Selection: All'], ['in', 'Included only'], ['out', 'Excluded only'], ['rk', 'Ranked only']], f.inc, '', 'aria-label="Selection" style="width:13rem"') +
+      sel('rcinc', '', [['', 'Selection: All'], ['in', 'Included only'], ['out', 'Excluded only']], f.inc, '', 'aria-label="Selection" style="width:13rem"') +
       '<button class="btn ghost" data-rcreset>Reset filters</button></div>' +
       '<div class="hrow" data-req="RC-25"><button class="btn" data-sheet="rcbulk:' + p.id + ':include"' + (L.length ? '' : ' disabled') + '>Include all ' + n0(L.length) + ' matching</button>' +
       '<button class="btn" data-sheet="rcbulk:' + p.id + ':exclude"' + (L.length ? '' : ' disabled') + '>Exclude all ' + n0(L.length) + ' matching</button>' +
       '</div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Supplier</th><th data-req="RC-24">Market</th><th>Category</th>' + (p.cur === 'points' ? '<th class="r">Points price</th>' : '') + '<th class="r" data-req="RC-24">' + (p.cur === 'points' ? 'Money value' : 'Price from the cashback balance') + '</th><th data-req="RC-22">Availability</th><th data-req="RC-20">Rank in this programme</th><th data-req="RC-20">In the bank catalogue</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Supplier</th><th data-req="RC-24">Market</th><th>Category</th>' + (p.cur === 'points' ? '<th class="r">Points price</th>' : '') + '<th class="r" data-req="RC-24">' + (p.cur === 'points' ? 'Money value' : 'Price from the cashback balance') + '</th><th data-req="RC-22">Availability</th><th data-req="RC-20">In the bank catalogue</th></tr></thead><tbody>' +
       (V.length ? V.map(x => { const on = !pex(p.id, x.id); return '<tr data-req="RC-20 RC-21"><td style="min-width:12rem"><b>' + esc(x.name) + '</b><small>' + x.id + ' · SKU ' + x.sku + '</small></td><td>' + supOf(x.sup).name + '</td><td data-req="RC-24">' + x.mkt + '</td><td>' + x.cat + '</td>' + (p.cur === 'points' ? '<td class="r num">' + n0(x.pts) + '</td>' : '') + '<td class="r num" data-req="RC-24">' + cmoney(x) + '</td><td data-req="RC-22">' + stBadge(x.av) + '</td>' +
-        '<td data-req="RC-20" style="min-width:12rem">' + rankCell(x) + '</td>' +
         '<td data-req="RC-20"><span class="hrow">' + stBadge(on ? 'Included' : 'Excluded') + '<button class="sw" role="switch" aria-checked="' + on + '" aria-label="' + esc(x.name) + ' ' + x.id + ' for ' + esc(p.name) + '" data-pinc="' + p.id + '|' + x.id + '"><i></i></button></span></td></tr>'; }).join('')
-        : '<tr><td colspan="9" class="muted">No items match these filters.</td></tr>') + '</tbody></table></div>' +
+        : '<tr><td colspan="8" class="muted">No items match these filters.</td></tr>') + '</tbody></table></div>' +
       '<div class="hrow sm muted" data-req="RC-28"><span>' + (L.length ? 'Showing ' + n0(first + 1) + ' to ' + n0(first + V.length) + ' of ' + n0(L.length) + ' items' : 'Showing 0 of 0 items') + '</span><span class="sp"></span>' +
       '<button class="btn ghost" data-rcpage="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>Previous</button><span>Page ' + n0(page) + ' of ' + n0(pages) + '</span>' +
       '<button class="btn ghost" data-rcpage="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>Next</button></div>' +
