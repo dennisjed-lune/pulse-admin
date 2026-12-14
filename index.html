@@ -1603,6 +1603,7 @@ const grWhere = bank => {
   const ms = [...new Set(live.map(o => o.brand.name))].sort((a, b) => a.localeCompare(b));
   return GR_WHERE.slice(0, 1).concat(cats.map(c => 'Category: ' + c), ms.map(m => 'Merchant: ' + m));
 };
+const GR_TGT = { 'Number of purchases': ['Target purchases', '3'], 'Total spend (AED)': ['Target spend (AED)', '500'], 'Different merchants': ['Target merchants', '3'], 'App logins': ['Target logins', '5'], 'Offers activated': ['Target offers', '3'] };   // Target follows What counts
 const grSummary = g => {
   const who = (g.cards === 'All Nova Rewards cards' ? 'Customers' : g.cards + ' customers') + (g.tier === 'All tiers' ? '' : ' (' + g.tier.toLowerCase() + ')');
   const where = g.trig === 'Card transaction' && g.where !== 'Any participating merchant' ? ' at ' + g.where.replace(/^(Category|Merchant): /, '') : g.trig === 'Card transaction' ? ' at participating merchants' : '';
@@ -1624,7 +1625,7 @@ function grSheet() {
       (g.type === 'Streak'
         ? '<div class="row3">' + sel('grPer', 'Each', ['Week', 'Month'], g.per, 'LAF-206') + inp('grMin', 'At least, each ' + g.per.toLowerCase(), g.min, 'LAF-206', 'type="number" inputmode="numeric" min="1"') + inp('grRuns', g.per + 's in a row', g.runs, 'LAF-206', 'type="number" inputmode="numeric" min="2"') + '</div>' +
           '<div class="row2">' + sel('grGrace', 'Missed ' + g.per.toLowerCase() + 's allowed', ['0', '1', '2'], g.grace, 'LAF-206') + '<div class="fg" data-req="LAF-206"><span class="flabel">Resets when</span><p class="sm" style="margin:8px 0 0">More ' + g.per.toLowerCase() + 's are missed than allowed</p></div></div>'
-        : '<div class="row2">' + inp('grTarget', 'Target', g.target, 'LAF-205 LAF-207', 'type="number" inputmode="numeric" min="1"') + sel('grWin', 'Time window', ['In a calendar month', 'In 30 days', 'In 90 days', 'Before the rule ends'], g.win, 'LAF-205') + '</div>')) +
+        : '<div class="row2">' + inp('grTarget', (GR_TGT[g.meas] || ['Target'])[0], g.target, 'LAF-205 LAF-207', 'type="number" inputmode="numeric" min="1"') + sel('grWin', 'Time window', ['In a calendar month', 'In 30 days', 'In 90 days', 'Before the rule ends'], g.win, 'LAF-205') + '</div>')) +
     step(3, 'Reward', 'LAF-205 LAF-206 LAF-207', '<div class="row2">' + sel('grRtype', 'Reward', g.type === 'Badge' ? ['Badge', 'Badge and points'] : ['Points', 'Badge and points'], g.rtype, 'LAF-205 LAF-207') +
       (g.rtype !== 'Badge' ? inp('grPts', 'Points', g.pts, 'LAF-205', 'type="number" inputmode="numeric" min="1"') : '') + (g.rtype !== 'Points' ? inp('grBadge', 'Badge name', g.badge, 'LAF-207') : '') +
       (g.type === 'Streak' ? inp('grSteps', 'Reward thresholds', g.steps, 'LAF-206', '', 'Points at steps on the way, for example week 2: 50') : '') + '</div>' +
@@ -1766,11 +1767,11 @@ document.addEventListener('click', e => {
   if (d.pfmod && S.pf) { S.pf.mods[d.pfmod] = S.pf.mods[d.pfmod] ? 0 : 1; return render(); }
   if (d.pst) { const [id, st] = d.pst.split(':'), p = PROGS.find(x => x.id === id); p.hist.unshift([nowS(), 'Dennis', 'Programme', 'Status', p.st, st, 'LAF-17 LIT-89']); p.st = st; progSave(p); render(); return toast(p.name + ': ' + st.toLowerCase() + '. All history stays.'); }
   if (d.gtest) { const [id, i] = d.gtest.split(':'), g = GAME[id][+i]; g.st = 'Tested'; S.gtest = g.name; return render(); }
-  if (d.goffer) { const [id, i] = d.goffer.split(':'), g = GAME[id][+i], p = PROGS.find(x => x.id === id), was = g.st; g.st = 'Offered to bank'; S.gtest = ''; p.hist.unshift([nowS(), 'Dennis', 'Rule ' + g.name, 'Status', was, 'Offered to bank', 'LAF-208 LIT-89']); progSave(p); render(); return toast(g.name + ' offered to ' + p.bank + '. It goes live when the bank selects it.'); }
+  if (d.goffer) { const [id, i] = d.goffer.split(':'), g = GAME[id][+i], p = PROGS.find(x => x.id === id), was = g.st; g.st = 'Offered to bank'; S.gtest = ''; if (window.__PS_GAME) window.__PS_GAME(id, g); p.hist.unshift([nowS(), 'Dennis', 'Rule ' + g.name, 'Status', was, 'Offered to bank', 'LAF-208 LIT-89']); progSave(p); render(); return toast(g.name + ' offered to ' + p.bank + '. It goes live when the bank selects it.'); }
   if ('gtry' in d) { S.grTried = true; return render(); }
   if (d.gsave) { const id = d.gsave, g = S.gr, sum = grSummary(g), num = k => +String(g[k] || '').replace(/,/g, '');
     S.grErr = !g.name.trim() ? 'Enter a name for the bank app.' : !(num(g.type === 'Streak' ? 'runs' : 'target') > 0) ? 'Enter a target above zero.' : g.rtype !== 'Badge' && !(num('pts') > 0) ? 'Enter the points for the reward.' : !(num('budget') >= num('pts')) ? 'The budget must cover at least one reward.' : g.to <= g.from ? 'The end date must be after the start date.' : '';
-    if (S.grErr) return render(); GAME[id].push({ type: g.type, name: g.name, trig: g.trig, crit: sum.replace(/^.*? who /, '').replace(/ get .*$/, '').replace(/^./, c => c.toUpperCase()), reward: g.rtype === 'Badge' ? 'Badge' : g.rtype === 'Badge and points' ? 'Badge and ' + g.pts + ' points' : g.pts + ' points', budget: n0(+g.budget), used: 0, from: dmy(g.from), to: dmy(g.to), st: S.grTried ? 'Tested' : 'Draft', rows: g.type === 'Streak' ? 'LAF-206' : g.type === 'Badge' ? 'LAF-207' : 'LAF-205' }); S.sheet = null; S.grTried = false; render(); return toast('Rule saved. ' + (GAME[id].slice(-1)[0].st === 'Tested' ? 'Offer it to the bank when ready.' : 'Test it, then offer it to the bank.')); }
+    if (S.grErr) return render(); GAME[id].push({ type: g.type, name: g.name, trig: g.trig, crit: sum.replace(/^.*? who /, '').replace(/ get .*$/, '').replace(/^./, c => c.toUpperCase()), reward: g.rtype === 'Badge' ? 'Badge' : g.rtype === 'Badge and points' ? 'Badge and ' + g.pts + ' points' : g.pts + ' points', budget: n0(+g.budget), used: 0, from: dmy(g.from), to: dmy(g.to), st: 'Draft', rows: g.type === 'Streak' ? 'LAF-206' : g.type === 'Badge' ? 'LAF-207' : 'LAF-205' }); if (window.__PS_GAME) window.__PS_GAME(id, GAME[id].slice(-1)[0], g); S.sheet = null; S.grTried = false; render(); return toast('Rule saved as a draft. Offer it to the bank when ready.'); }
   if (d.cur) { const [id, k] = d.cur.split(':'), p = PROGS.find(x => x.id === id); if (p.cur === k) return;
     p.hist.unshift([nowS(), 'Dennis', 'Feature flags', 'Reward currency', CUR[p.cur][0], CUR[k][0], 'LAF-11 LIT-89']); p.cur = k;
     if (k === 'points' && !p.pts) p.pts = { name: p.bank.split(' ')[0] + ' Points', earn: '100 points = AED 1', red: '100 points = AED 1', months: 12, order: 'earliest' };
@@ -1814,7 +1815,7 @@ document.addEventListener('change', e => {
   if (t.id === 'ofsort') { S.of.sort = t.value; return render(); }
   if (d.tg) { const [k, i, f] = d.tg.split(':'), r = S.rv.tg[k][+i]; r[f] = t.value; if (f === 'subj') r.val = (t.value === 'merchant' ? TG_MERCH : TG_CAT)[0]; if (f === 'op' && t.value === 'between' && !r.v2) r.v2 = String((+r.v1 || 0) * 2 || 10); S.rv.tested = false; return render(); }
   if (d.tgcard) { const c = d.tgcard, T = S.rv.tg; T.cards = t.checked ? TG_CARDS.filter(x => x === c || T.cards.includes(x)) : T.cards.filter(x => x !== c); S.rv.tested = false; return render(); }
-  if (t.id && t.id.startsWith('gr') && S.sheet && S.sheet.startsWith('grule:')) { const k = t.id.slice(2).replace(/^./, c => c.toLowerCase()); S.gr[k] = t.value; S.grErr = ''; if (k === 'type') S.gr.rtype = t.value === 'Badge' ? 'Badge' : 'Points'; S.grTried = false; return render(); }
+  if (t.id && t.id.startsWith('gr') && S.sheet && S.sheet.startsWith('grule:')) { const k = t.id.slice(2).replace(/^./, c => c.toLowerCase()); S.gr[k] = t.value; S.grErr = ''; if (k === 'type') S.gr.rtype = t.value === 'Badge' ? 'Badge' : 'Points'; if (k === 'meas' || k === 'trig') { const m = k === 'meas' ? t.value : (GR_MEAS[t.value] || [])[0]; if (k === 'trig') S.gr.meas = m; if (GR_TGT[m]) S.gr.target = GR_TGT[m][1]; } S.grTried = false; return render(); }
   if (t.id === 'prioEff') S.rv.prioEff = t.value;
   if (t.id === 'rpOff') S.reproc.off = t.value;
   if (t.id === 'rpDate') S.reproc.date = t.value;
@@ -2188,6 +2189,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     /* The bank moves its own start date of an accepted offer. Today = go live now. */
     /* Programmes (006): Pulse Admin sends the whole programme record, tiers included. LuneHub and the wallet read state.programmes. */
     saveProgramme: function (p, by) { return after(rpc('pulse_programme_save', { p_id: p.id, p_data: p, p_by: by || null })); },
+    /* Gamification rules (016): Pulse Admin saves and offers a rule; LuneHub selects, declines or stops it. */
+    saveGameRule: function (d, by) { return after(rpc('pulse_game_rule_save', { p_id: d.id || null, p_data: d, p_by: by || null })); },
+    gameRuleStatus: function (id, st, by) { return after(rpc('pulse_game_rule_status', { p_id: id, p_status: st, p_by: by || null })); },
     programmesOf: function (bank) { return ((state && state.programmes) || []).filter(function (p) { return !bank || p.bank === bank; }); },
     bankStart: function (offerId, bank, from, by) { return after(rpc('pulse_bank_start', { p_offer: offerId, p_bank: bank || 'Nova Bank', p_from: from, p_by: by || null })); },
     activate: function (offerId, bank, customer, on) { return after(rpc('pulse_activate', { p_offer: offerId, p_bank: bank || 'Nova Bank', p_customer: customer, p_on: !!on })); },
@@ -2396,11 +2400,35 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     D.PROGS.splice.apply(D.PROGS, [0, D.PROGS.length].concat(list));
     if (D.GAME) list.forEach(function (p) { if (!D.GAME[p.id]) D.GAME[p.id] = []; });
   }
+  /* Gamification rules (016): the store holds each rule. Pulse Admin creates it as a draft and offers it to the bank. */
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var dmyI = function (v) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ''); return m ? m[3] + ' ' + MON[+m[2] - 1] + ' ' + m[1] : (v || ''); };
+  function applyGame(s) {
+    if (!D.GAME || !s.game_rules || !s.game_rules.length) return;   // before 016 runs the page keeps its own rules
+    var by = {};
+    s.game_rules.forEach(function (d) {
+      (by[d.prog] = by[d.prog] || []).push({ gid: d.id, _d: d, type: d.type, name: d.name, trig: d.trig, crit: d.crit, reward: d.reward,
+        budget: (+d.budget || 0).toLocaleString('en-US'), used: +d.used || 0, from: dmyI(d.from), to: dmyI(d.to), st: d.st, rows: d.rows || '' });
+    });
+    Object.keys(D.GAME).forEach(function (k) { D.GAME[k].length = 0; });
+    Object.keys(by).forEach(function (k) { D.GAME[k] = D.GAME[k] || []; [].push.apply(D.GAME[k], by[k]); });
+  }
+  window.__PS_GAME = function (prog, rec, g) {
+    if (!PS.state || !PS.state.game_rules) return;   // store without 016: the rule stays in this page
+    var num = function (v) { return +String(v || '').replace(/,/g, ''); };
+    var d = rec._d ? Object.assign({}, rec._d, { st: rec.st }) : { prog: prog, type: g.type, name: g.name.trim(), trig: g.trig, crit: rec.crit, reward: rec.reward,
+      pts: g.rtype === 'Badge' ? 0 : num(g.pts), budget: num(g.budget), used: 0, from: g.from, to: g.to, st: rec.st, rows: rec.rows,
+      meas: g.meas, where: g.trig === 'Card transaction' ? g.where : '', target: g.type === 'Streak' ? '' : g.target, win: g.type === 'Streak' ? '' : g.win,
+      cards: g.cards, tier: g.tier, badge: g.rtype !== 'Points' ? g.badge : '' };
+    if (!rec._d && g.type === 'Streak') d.streak = { per: g.per, min: num(g.min), runs: num(g.runs), grace: num(g.grace), steps: g.steps || '' };
+    PS.saveGameRule(d, 'Dennis Jedburgh').catch(function (e) { toast('Not saved: ' + e.message); if (PS.state) { applyGame(PS.state); render(); } });
+  };
   window.__PS_PROG = function (p) {
     PS.saveProgramme(JSON.parse(JSON.stringify(p)), 'Dennis Jedburgh').catch(function (e) { toast('Not saved: ' + e.message); if (PS.state) { applyProgs(PS.state); render(); } });
   };
   function apply(s) {
     applyProgs(s);
+    applyGame(s);
     var clo = s.offers.filter(function (o) { return o.kind === 'clo'; });
     var sourced = clo.filter(function (o) { return /^SO-/.test(o.id); });
     var reqs = clo.filter(function (o) { return !/^SO-/.test(o.id); });
