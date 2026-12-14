@@ -700,15 +700,9 @@ const APST = ['Pending', 'Confirmed', 'Cancelled', 'In review'];
 const apWait = x => x.st === 'Pending' ? 'Waiting for ' + x.net + ' to confirm the sale. Hold of ' + affOf(x.cid).hold + ' days, by ' + dmy(x.due) + '.' : x.why;
 const onOff = st => '<span class="badge ' + (st === 'On' ? 'ok' : 'out') + '">' + st + '</span>';
 function pgAffiliate() {
-  const T = [['campaigns', 'Campaigns and networks'], ['codes', 'Promo codes'], ['purchases', 'Attributed purchases']];
+  const T = [['campaigns', 'Campaigns and networks'], ['purchases', 'Attributed purchases']];
   return head('', 'Affiliate Ledger', '', legend()) +
-    '<div class="content">' + tabs('a', T, S.atab) + (S.atab === 'purchases' ? affPurchases() : S.atab === 'codes' ? affCodes() : affCampaigns()) + '</div>';
-}
-function affCodes() {
-  return card('Promo Code Availability', 'Read from the affiliate network feed. Lune stops showing a code when it expires or runs out. Low availability alerts the support team.', tagB('OM-10.4 OM-4.11'),
-        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Campaign</th><th>Network</th><th>Banks and programmes</th><th>Code type</th><th class="r">Received</th><th class="r">Remaining</th><th>Valid till</th><th>Status</th></tr></thead><tbody>' +
-        AFF.filter(a => a.type === 'Code').map(a => { const pc = a.rem / a.qty; return '<tr data-req="OM-10.4 OM-4.11"><td><b>' + a.m + ' · ' + a.c + '</b><small>' + a.id + '</small></td><td>' + a.net + '</td><td class="wrap" style="min-width:11rem">' + (a.as.length ? a.as.map(x => x[0] + ' · ' + x[1]).join('<br>') : '<span class="muted">Not assigned</span>') + '</td><td>' + a.code + '</td><td class="r num">' + n0(a.qty) + '</td><td class="r num">' + n0(a.rem) + ' <span class="sm muted">(' + Math.round(pc * 100) + '%)</span></td><td class="num">' + dmy(a.to) + '</td><td class="wrap">' + (pc < 0.1 ? '<span class="badge warn">Low</span> <span class="sm muted">Alert sent to the support team</span>' : stBadge('Active')) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-        '', '', 'OM-10.4 OM-4.11 OM-8.16');
+    '<div class="content">' + tabs('a', T, S.atab) + (S.atab === 'purchases' ? affPurchases() : affCampaigns()) + '</div>';
 }
 function affCampaigns() {
   const f = S.af, q = f.q.trim().toLowerCase();
@@ -721,7 +715,7 @@ function affCampaigns() {
       sel('afbank', '', [['', 'Bank: All']].concat(BANKS.map(b => [b.name, b.name])), f.bank, '', 'aria-label="Bank" style="width:12rem"') +
       '<button class="btn ghost" data-afreset>Reset filters</button></div>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Campaign</th><th>Network</th><th>Type</th><th>Reward</th><th>Valid</th><th data-req="OM-2.1">Banks and programmes</th><th class="r" data-req="OM-6.8">Clicks</th><th class="r">Attributed sales</th></tr></thead><tbody>' +
-      (L.length ? L.map(a => '<tr data-req="CL-3.1 OM-2.1' + (a.type === 'Code' ? ' OM-4.10 OM-4.11' : '') + '" style="cursor:pointer" data-afrow="' + a.id + '"><td style="min-width:11rem"><button class="lnk" data-sheet="aff:' + a.id + '">' + a.m + ' · ' + a.c + '</button><small>' + a.id + '</small></td><td>' + a.net + '<small>' + NETS.find(n => n[0] === a.net)[1] + '</small></td><td style="white-space:nowrap">' + (a.type === 'Code' ? 'Promo code<small>' + a.code + '</small>' : 'Tracking link') + '</td><td>' + a.rw + '<small>Commission ' + a.com + '</small></td><td class="num sm">' + dmy(a.from) + '<small>to ' + dmy(a.to) + '</small></td>' +
+      (L.length ? L.map(a => '<tr data-req="CL-3.1 OM-2.1' + (a.type === 'Code' ? ' OM-4.10 OM-4.11' : '') + '" style="cursor:pointer" data-afrow="' + a.id + '"><td style="min-width:11rem"><button class="lnk" data-sheet="aff:' + a.id + '">' + a.m + ' · ' + a.c + '</button><small>' + a.id + '</small></td><td>' + a.net + '<small>' + NETS.find(n => n[0] === a.net)[1] + '</small></td><td style="white-space:nowrap">' + (a.type === 'Code' ? 'Promo code<small>' + a.code + (a.qty ? ' · ' + n0(a.rem) + ' of ' + n0(a.qty) + ' left' : '') + '</small>' + (a.qty && a.rem / a.qty < 0.1 ? ' <span class="badge warn" data-req="OM-10.4 OM-4.11">Low codes</span>' : '') : 'Tracking link') + '</td><td>' + a.rw + '<small>Commission ' + a.com + '</small></td><td class="num sm">' + dmy(a.from) + '<small>to ' + dmy(a.to) + '</small></td>' +
         '<td data-req="OM-2.1" style="min-width:12rem">' + (a.as.length ? a.as.map(x => '<div class="hrow" style="justify-content:space-between;gap:.5rem;padding:.125rem 0"><span><b>' + x[0] + '</b><small>' + x[1] + '</small></span>' + onOff(x[2]) + '</div>').join('') : '<span class="muted">Not assigned</span>') + '</td>' +
         '<td class="r num" data-req="OM-6.8">' + n0(a.clicks) + '</td><td class="r num">' + aed(a.sales) + '</td></tr>').join('')
         : '<tr><td colspan="8" class="muted">No campaigns match these filters.</td></tr>') + '</tbody></table></div>' +
