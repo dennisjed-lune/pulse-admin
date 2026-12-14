@@ -2407,7 +2407,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     var st = PS.state, off = st && st.offerById[o.cosmo_program_id], brand = off && off.brand ? off.brand.name : o.partner_key;
     var val = +o.destination_points, low = brand.toLowerCase() + ' gift card';
     var it = ((PA.data && PA.data.CITEMS) || []).filter(function (x) { return x.sup === 'ygg' && x.cur === 'AED' && x.val === val && x.name.toLowerCase() === low; })[0];
-    return { d: String(o.created_at).slice(0, 10), ref: String(o.reference_number || '').split('-').slice(0, 3).join('-'), bank: o.bank_name || 'Nova Bank',
+    return { d: String(o.created_at).slice(0, 10), ref: String(o.reference_number || ''),   /* the full reference, as the wallet, LuneHub and Cosmo show it */ bank: o.bank_name || 'Nova Bank',
       prog: !o.bank_name || o.bank_name === 'Nova Bank' ? 'Nova Rewards' : o.bank_name + ' Rewards', sup: 'ygg', item: it ? it.id : '',
       iname: brand + ' gift card · AED ' + val.toLocaleString('en-US'), iid: it ? it.sku : o.cosmo_program_id, pts: o.debit_points, cur: 'AED',
       val: o.debit_value_subunits / 100, cus: o.customer_ref, st: o.status === 'failed' ? 'Failed' : 'Fulfilled',
@@ -2445,7 +2445,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   var unit = function (o) { return UNIT[o.partner_key] || UNIT[o.cosmo_program_id] || 'points'; };
   var STATE = { pending: 'Placed', submitting: 'Reserved', unknown: 'Reserved', completed: 'Fulfilled', failed: 'Failed' };
   var n0 = function (n) { return (+n || 0).toLocaleString('en-US'); };
-  var shortRef = function (r) { return String(r || '').split('-').slice(0, 3).join('-'); };
+  var shortRef = function (r) { return String(r || ''); };   // the full reference, as the wallet, LuneHub and Cosmo show it
   function why(o) {
     if (o.status === 'completed') return 'Cosmo issued ' + n0(o.cosmo_total_points || o.destination_points) + ' ' + unit(o) + ' to member ' + o.member_id + '.';
     if (o.status === 'failed') return (o.error_message || 'Cosmo did not issue the points') + '. The points went back.';
