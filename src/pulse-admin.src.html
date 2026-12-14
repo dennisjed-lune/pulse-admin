@@ -264,12 +264,11 @@ const PROGS = [
    Points convert to cashback when the cardholder redeems (redemption valuation on the Points card). */
 const CUR = { cash: ['Cashback', 'The app shows rewards as cash amounts, such as AED 25. The backend posts cashback.'], points: ['Points', 'The app shows rewards as points, such as 2,500 pts. The backend posts points lots.'] };
 /* Feature flags (LAF-11): each flag shows or hides the SDK component and turns the backend calculation on or off. The three flags are independent. */
-const MODS = [['tiers', 'Tiers', 'Tier status and progress in the app', 'Tier evaluation'], ['bonus', 'Bonus campaigns', 'Bonus campaign offers in the app', 'Bonus earn calculation'], ['game', 'Gamification', 'Missions, streaks and badges in the app', 'Progress tracking and event rewards']];
+const MODS = [['tiers', 'Tiers', 'Tier status and progress in the app', 'Tier evaluation'], ['bonus', 'Bonus campaigns', 'Bonus campaign offers in the app', 'Bonus earn calculation'], ['game', 'Gamification', 'Missions and streaks in the app', 'Progress tracking and event rewards']];
 /* Gamification (LAF-205 to LAF-210): Lune configures each rule under a programme. The bank selects which rules run in LuneHub, Loyalty Programmes. */
 const GAME = { nova: [
   { type: 'Mission', name: 'Five a month', budget: '5,000,000', used: 62, trig: 'Card transaction', crit: '5 purchases at participating merchants in a calendar month', reward: '500 points', from: '01 Nov 2026', to: '31 Jan 2027', st: 'Selected', rows: 'LAF-205' },
   { type: 'Streak', name: 'Weekly regular', budget: '1,500,000', used: 40, trig: 'Card transaction', crit: 'A purchase every week for 4 weeks in a row. One missed week is allowed. A second missed week resets the streak', reward: '250 points at week 4', from: '01 Nov 2026', to: '28 Feb 2027', st: 'Selected', rows: 'LAF-206' },
-  { type: 'Badge', name: 'Coffee lover', budget: '500,000', used: 38, trig: 'Card transaction', crit: '10 purchases at coffee shops in 90 days', reward: 'Badge and 100 points', from: '01 Oct 2026', to: '31 Dec 2026', st: 'Selected', rows: 'LAF-207' },
   { type: 'Mission', name: 'Go digital', budget: '1,000,000', used: 0, trig: 'Digital engagement', crit: 'Log in to the bank app and activate 3 offers in 30 days', reward: '200 points', from: '01 Dec 2026', to: '31 Mar 2027', st: 'Offered to bank', rows: 'LAF-205 LAF-210' },
 ] };
 const EVENTS = { nova: [
@@ -1118,13 +1117,13 @@ function pgProgramme(id) {
     '' +
     '<div class="hrow"><button class="btn" data-go="programme/' + p.id + '/tiers">Manage tiers</button><button class="btn ghost" data-toast="Tier evaluation started on demand.">Evaluate tiers now</button></div>', '', 'LAF-131 LAF-132 LAF-133 LAF-137 LAF-142 LAF-134 LAF-138 LAF-139 LAF-140') : '';
   const gr = GAME[p.id] || [];
-  const game = p.mods.game ? card('Missions, Streaks and Badges', 'Lune configures each rule for the programme, with no code change. The bank selects which rules run in LuneHub, then customers see their progress in the bank app.', tagB('LAF-205 LAF-206') + tagB('LAF-207 LAF-208'),
+  const game = p.mods.game ? card('Missions and Streaks', 'Lune configures each rule for the programme, with no code change. The bank selects which rules run in LuneHub, then customers see their progress in the bank app.', tagB('LAF-205 LAF-206') + tagB('LAF-207 LAF-208'),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Rule</th><th>Trigger</th><th>Completion criteria</th><th>Reward</th><th>Valid</th><th data-req="LAF-55 LAF-159">Budget used</th><th>Status</th><th></th></tr></thead><tbody>' +
     (gr.length ? '' : '<tr><td colspan="8" class="muted">No rules yet. Add the first rule.</td></tr>') + gr.map((g, i) => '<tr data-req="' + g.rows + '"><td><b>' + g.name + '</b><small>' + g.type + '</small></td><td>' + g.trig + '</td><td class="wrap" style="min-width:15rem">' + g.crit + '</td><td>' + g.reward + '</td><td class="num">' + g.from + '<small>to ' + g.to + '</small></td><td class="num" data-req="LAF-55 LAF-159">' + (g.used || 0) + '%<small>of ' + (g.budget || '–') + ' points</small></td><td>' + stBadge(g.st) + '</td><td>' +
       (g.st === 'Draft' || g.st === 'Tested' ? '<button class="btn pri" data-goffer="' + p.id + ':' + i + '" data-req="LAF-208">Offer to bank</button>' : g.st === 'Offered to bank' ? '<span class="sm muted">Waiting for the bank</span>' : '<span class="sm muted">Live in the bank app</span>') + '</td></tr>').join('') + '</tbody></table></div>' +
     '<div class="hrow"><button class="btn" data-sheet="grule:' + p.id + '">' + svg(I.plus) + 'Add rule</button></div>', '', 'LAF-205 LAF-206 LAF-207 LAF-208') : '';
   const ev = EVENTS[p.id] || [];
-  const events = p.mods.game && ev.length ? card('Event Rewards', 'Points for non-payment events that the bank sends: life events, product events, referrals and app use. The bank sets the points for each event and pays for them.', tagB('LAF-79 LAF-209 LAF-210'),
+  const events = false && ev.length ? card('Event Rewards', 'Points for non-payment events that the bank sends: life events, product events, referrals and app use. The bank sets the points for each event and pays for them.', tagB('LAF-79 LAF-209 LAF-210'),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Event</th><th>Source</th><th class="r">Points</th><th>Limit</th><th>Funded by</th><th>Status</th></tr></thead><tbody>' +
     ev.map(x => '<tr data-req="' + x[4] + '"><td><b>' + x[0] + '</b></td><td>' + x[1] + '</td><td class="r num">' + x[2] + '</td><td>' + x[3] + '</td><td>' + p.bank + '</td><td>' + stBadge('Live') + '</td></tr>').join('') + '</tbody></table></div>' +
     '<div class="hrow"><button class="btn" data-toast="Event reward drafted. The bank confirms the points and the funding.">' + svg(I.plus) + 'Add event reward</button></div>', '', 'LAF-79 LAF-209 LAF-210') : '';
@@ -1283,7 +1282,7 @@ document.addEventListener('change', e => { const t = e.target; if (!S.tm) return
 
 /* ---------- 4. Operations ---------- */
 function pgOps() {
-  const T = [['runs', 'Daily runs'], ['exceptions', 'Refunds for review'], ['events', 'Event rewards'], ['reprocess', 'Reprocess'], ['pause', 'Suspend bank activity']];
+  const T = [['runs', 'Daily runs'], ['exceptions', 'Refunds for review'], ['reprocess', 'Reprocess'], ['pause', 'Suspend bank activity']];
   let body = S.otab === 'runs' ? opsRuns() : '';
   if (S.otab === 'exceptions') {
     const open = REFUNDS.filter(x => x.st !== 'Resolved').length;
@@ -1384,14 +1383,14 @@ function grSheet() {
   const step = (n, t, rows, body) => '<fieldset class="fg grstep" data-req="' + rows + '" style="border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0"><legend class="flabel" style="padding:0 6px">' + n + '. ' + t + '</legend>' + body + '</fieldset>';
   return '<style>.grstep .row2{grid-template-columns:repeat(2,minmax(0,1fr))}.grstep .row3{grid-template-columns:repeat(3,minmax(0,1fr))}.grstep select,.grstep input{width:100%;min-width:0}</style><div class="tags">' + tagB('LAF-205 LAF-206') + tagB('LAF-207 LAF-208') + '</div>' +
     step(1, 'Who can take part', 'LAF-205', '<div class="row2">' + sel('grCards', 'Card products', ['All Nova Rewards cards', 'Nova Platinum Credit', 'Nova World Elite', 'Nova Signature Credit'], g.cards, 'LAF-205') + sel('grTier', 'Tier', ['All tiers', 'Silver and above', 'Gold and above', 'Platinum'], g.tier, 'LAF-205') + '</div>') +
-    step(2, 'Goal', 'LAF-205 LAF-206', '<div class="row2">' + sel('grType', 'Rule type', ['Mission', 'Streak', 'Badge'], g.type, 'LAF-205 LAF-206 LAF-207') + sel('grTrig', 'Event that counts', Object.keys(GR_MEAS), g.trig, 'LAF-205 LAF-79') + sel('grMeas', 'What counts', meas, g.meas, 'LAF-205') +
+    step(2, 'Goal', 'LAF-205 LAF-206', '<div class="row2">' + sel('grType', 'Rule type', ['Mission', 'Streak'], g.type, 'LAF-205 LAF-206') + sel('grTrig', 'Event that counts', Object.keys(GR_MEAS), g.trig, 'LAF-205 LAF-79') + sel('grMeas', 'What counts', meas, g.meas, 'LAF-205') +
       (g.trig === 'Card transaction' ? sel('grWhere', 'Where', where, g.where, 'LAF-205') : '') + '</div>' +
       (g.type === 'Streak'
         ? '<div class="row3">' + sel('grPer', 'Each', ['Week', 'Month'], g.per, 'LAF-206') + inp('grMin', 'At least, each ' + g.per.toLowerCase(), g.min, 'LAF-206', 'type="number" inputmode="numeric" min="1"') + inp('grRuns', g.per + 's in a row', g.runs, 'LAF-206', 'type="number" inputmode="numeric" min="2"') + '</div>' +
           '<div class="row2">' + sel('grGrace', 'Missed ' + g.per.toLowerCase() + 's allowed', ['0', '1', '2'], g.grace, 'LAF-206') + '<div class="fg" data-req="LAF-206"><span class="flabel">Resets when</span><p class="sm" style="margin:8px 0 0">More ' + g.per.toLowerCase() + 's are missed than allowed</p></div></div>'
         : '<div class="row2">' + inp('grTarget', (GR_TGT[g.meas] || ['Target'])[0], g.target, 'LAF-205 LAF-207', 'type="number" inputmode="numeric" min="1"') + sel('grWin', 'Time window', ['In a calendar month', 'In 30 days', 'In 90 days', 'Before the rule ends'], g.win, 'LAF-205') + '</div>')) +
-    step(3, 'Reward', 'LAF-205 LAF-206 LAF-207', '<div class="row2">' + sel('grRtype', 'Reward', g.type === 'Badge' ? ['Badge', 'Badge and points'] : ['Points', 'Badge and points'], g.rtype, 'LAF-205 LAF-207') +
-      (g.rtype !== 'Badge' ? inp('grPts', 'Points', g.pts, 'LAF-205', 'type="number" inputmode="numeric" min="1"') : '') + (g.rtype !== 'Points' ? inp('grBadge', 'Badge name', g.badge, 'LAF-207') : '') +
+    step(3, 'Reward', 'LAF-205 LAF-206', '<div class="row2">' +
+      inp('grPts', 'Points', g.pts, 'LAF-205', 'type="number" inputmode="numeric" min="1"') +
       (g.type === 'Streak' ? inp('grSteps', 'Reward thresholds', g.steps, 'LAF-206', '', 'Points at steps on the way, for example week 2: 50') : '') + '</div>' +
       inp('grBudget', 'Points budget for this rule', g.budget, 'LAF-55 LAF-159', 'type="number" inputmode="numeric" min="1"', 'The rule closes when the budget is used up.') +
       '') +
@@ -1484,6 +1483,7 @@ document.addEventListener('click', e => {
   if (d.prk) { const [pid, id, k] = d.prk.split('|'), a = prankOf(pid), i = a.indexOf(id), m = +k;
     if (m === 9) { if (i < 0) a.push(id); } else if (m === 0) { if (i >= 0) a.splice(i, 1); }
     else { const j = i + m; if (i >= 0 && j >= 0 && j < a.length) { a[i] = a[j]; a[j] = id; } }
+    if (window.__PS_RANK) window.__PS_RANK(pid, a);   // the rank goes to the store, so the wallet shows items in this order
     return render(); }
   if (d.rcbulk) { const [pid, act] = d.rcbulk.split(':'), p = PROGS.find(x => x.id === pid), L = rcMatch(p), x = pexOf(pid), a = prankOf(pid);
     L.forEach(it => { if (act === 'include') delete x[it.id]; else { x[it.id] = 1; const i = a.indexOf(it.id); if (i >= 0) a.splice(i, 1); } });
@@ -1579,7 +1579,7 @@ document.addEventListener('change', e => {
   if (t.id === 'ofsort') { S.of.sort = t.value; return render(); }
   if (d.tg) { const [k, i, f] = d.tg.split(':'), r = S.rv.tg[k][+i]; r[f] = t.value; if (f === 'subj') r.val = (t.value === 'merchant' ? TG_MERCH : TG_CAT)[0]; if (f === 'op' && t.value === 'between' && !r.v2) r.v2 = String((+r.v1 || 0) * 2 || 10); S.rv.tested = false; return render(); }
   if (d.tgcard) { const c = d.tgcard, T = S.rv.tg; T.cards = t.checked ? TG_CARDS.filter(x => x === c || T.cards.includes(x)) : T.cards.filter(x => x !== c); S.rv.tested = false; return render(); }
-  if (t.id && t.id.startsWith('gr') && S.sheet && S.sheet.startsWith('grule:')) { const k = t.id.slice(2).replace(/^./, c => c.toLowerCase()); S.gr[k] = t.value; S.grErr = ''; if (k === 'type') S.gr.rtype = t.value === 'Badge' ? 'Badge' : 'Points'; if (k === 'meas' || k === 'trig') { const m = k === 'meas' ? t.value : (GR_MEAS[t.value] || [])[0]; if (k === 'trig') S.gr.meas = m; if (GR_TGT[m]) S.gr.target = GR_TGT[m][1]; } S.grTried = false; return render(); }
+  if (t.id && t.id.startsWith('gr') && S.sheet && S.sheet.startsWith('grule:')) { const k = t.id.slice(2).replace(/^./, c => c.toLowerCase()); S.gr[k] = t.value; S.grErr = ''; if (k === 'type') S.gr.rtype = 'Points'; if (k === 'meas' || k === 'trig') { const m = k === 'meas' ? t.value : (GR_MEAS[t.value] || [])[0]; if (k === 'trig') S.gr.meas = m; if (GR_TGT[m]) S.gr.target = GR_TGT[m][1]; } S.grTried = false; return render(); }
   if (t.id === 'prioEff') S.rv.prioEff = t.value;
   if (t.id === 'rpOff') S.reproc.off = t.value;
   if (t.id === 'rpDate') S.reproc.date = t.value;
