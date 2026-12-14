@@ -606,12 +606,18 @@ function runTable() {
   return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bank</th><th>Transaction file</th><th>Daily cashback run</th><th class="r">Matched</th><th class="r">Alerts</th></tr></thead><tbody>' +
     BANKS.map(b => '<tr><td><b>' + b.name + '</b><small>' + b.tid + '</small></td><td><span class="dot ' + (b.intake[0] === 'ok' ? '' : 'w') + '"></span>' + b.intake[1] + '</td><td><span class="dot ' + (b.run[0] === 'ok' ? '' : 'w') + '"></span>' + b.run[1] + '</td><td class="r num">' + b.matched + '%</td><td class="r num">' + (b.alerts || '–') + '</td></tr>').join('') + '</tbody></table></div>';
 }
+/* Budget used: the cashback LuneHub worked out for the offer, from the store (012). */
+function usedCell(o) {
+  const t = window.PulseStore && window.PulseStore.campaignStats && window.PulseStore.campaignStats(o.id);
+  if (!t) return '–';
+  return 'AED ' + n0(Math.round(t.acc)) + '<small>' + (o.budget ? Math.min(100, Math.round(t.acc / o.budget * 100)) + '% of budget' : '') + '</small>';
+}
 function budgetCard(readOnly, tags) {
   const live = REQS.filter(o => o.st === 'Offer live');
   return card('Live CLO Offers', '', tags || (tagB('OM-4.13 CL-11.18 CL-14.11') + tagB('OM-1.14')),
-    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Offer</th><th>Banks</th><th>Validity</th><th class="r">Terminals</th><th class="r">Activations</th><th class="r">Budget</th></tr></thead><tbody>' +
-    (live.length ? live.map(o => '<tr><td><b>' + esc(o.t) + '</b><small>' + esc(o.m) + (o.cb != null ? ' · ' + o.cb + '% cashback' : '') + '</small></td><td style="white-space:nowrap">' + bnames(o).join('<br>') + '</td><td class="num sm">' + dmy(o.from) + ' to ' + dmy(o.to) + '</td><td class="r num">' + (o.tids || []).length + '</td><td class="r num">' + n0(o.act || 0) + '</td><td class="r num">AED ' + n0(o.budget) + '</td></tr>').join('')
-      : '<tr><td colspan="6" class="muted">No live offers.</td></tr>') + '</tbody></table></div>', '', 'OM-4.13 CL-11.18 OM-1.14');
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Offer</th><th>Banks</th><th>Validity</th><th class="r">Terminals</th><th class="r">Activations</th><th class="r">Budget</th><th class="r">Budget used</th></tr></thead><tbody>' +
+    (live.length ? live.map(o => '<tr><td><b>' + esc(o.t) + '</b><small>' + esc(o.m) + (o.cb != null ? ' · ' + o.cb + '% cashback' : '') + '</small></td><td style="white-space:nowrap">' + bnames(o).join('<br>') + '</td><td class="num sm">' + dmy(o.from) + ' to ' + dmy(o.to) + '</td><td class="r num">' + (o.tids || []).length + '</td><td class="r num">' + n0(o.act || 0) + '</td><td class="r num">AED ' + n0(o.budget) + '</td><td class="r num">' + usedCell(o) + '</td></tr>').join('')
+      : '<tr><td colspan="7" class="muted">No live offers.</td></tr>') + '</tbody></table></div>', '', 'OM-4.13 CL-11.18 OM-1.14');
 }
 function pgPortfolio() {
   const tot = BANKS.reduce((a, b) => a + b.enrolled, 0), live = REQS.filter(o => o.st === 'Offer live');
