@@ -484,7 +484,7 @@ const REFUNDS = [
 const PROGS = [
   { id: 'nova', bank: 'Nova Bank', name: 'Nova Rewards', st: 'Live', upd: '02 Nov 2026', cur: 'points', mods: { tiers: 1, bonus: 1, game: 1 }, pts: { name: 'Nova Points', earn: '100 points = AED 1', red: '100 points = AED 1', months: 12, order: 'earliest' },
     rates: [['01 Jan 2027', 'AED', 'Nova Bank (issuer)', '0.0100', '0.0105', 'Scheduled'], ['01 Jan 2026', 'AED', 'Nova Bank (issuer)', '0.0100', '0.0100', 'Live'], ['01 Jan 2026', 'AED', 'Merchant', '0.0100', '0.0100', 'Live']],
-    tiers: [{ name: 'Base', mult: 1, up: null, renew: null, down: null, requal: null, cards: [] }, { name: 'Silver', mult: 1.25, up: 6000, renew: 5000, down: 5000, requal: 6000, cards: [] }, { name: 'Gold', mult: 1.5, up: 15000, renew: 12500, down: 12500, requal: 15000, cards: ['Nova Platinum Credit', 'Nova World Elite'] }, { name: 'Platinum', mult: 2, up: 40000, renew: 35000, down: 35000, requal: 40000, cards: [] }],
+    tiers: [{ name: 'Base', mult: 1, up: null, renew: null, down: null, requal: null, cards: [] }, { name: 'Silver', mult: 1.25, up: 6000, renew: 6000, down: 6000, requal: 6000, cards: [] }, { name: 'Gold', mult: 1.5, up: 15000, renew: 15000, down: 15000, requal: 15000, cards: ['Nova Platinum Credit', 'Nova World Elite'] }, { name: 'Platinum', mult: 2, up: 40000, renew: 40000, down: 40000, requal: 40000, cards: [] }],
     hist: [['02 Nov 2026 10:14', 'Saad Anjum', 'Tier Gold', 'Qualifying card products', 'Nova Platinum Credit', 'Nova Platinum Credit, Nova World Elite', 'LIT-89'], ['15 Sep 2026 09:30', 'Dennis Jedburgh', 'Tier Gold', 'Upgrade threshold', '14,000 pts', '15,000 pts', 'LAF-140 LIT-89'], ['01 Jul 2026 14:02', 'Saad Anjum', 'Valuation rates', 'Liability rate, Nova Bank (issuer), from 01 Jan 2027', 'None', 'AED 0.0105', 'LIT-89'], ['12 Jan 2026 09:00', 'Kareem Elmetwally', 'Programme', 'Status', 'Not active', 'Live', 'LIT-89']] },
   { id: 'gulf', bank: 'Gulf Demo Bank', name: 'Gulf Cashback', st: 'Live', upd: '21 Oct 2026', cur: 'cash', mods: { tiers: 0, bonus: 0, game: 0 }, hist: [['21 Oct 2026 11:40', 'Dennis Jedburgh', 'Programme', 'Logo', 'gulf-logo-v1.png', 'gulf-logo-v2.png', 'LIT-89'], ['03 Mar 2026 09:00', 'Saad Anjum', 'Programme', 'Status', 'Not active', 'Live', 'LIT-89']] },
   { id: 'oasis', bank: 'Oasis Bank', name: 'Oasis Offers', st: 'Suspended', upd: '08 Nov 2026', cur: 'cash', mods: { tiers: 0, bonus: 1, game: 0 }, hist: [['08 Nov 2026 16:20', 'Saad Anjum', 'Programme', 'Status', 'Live', 'Suspended', 'LIT-89'], ['14 Jun 2026 09:00', 'Kareem Elmetwally', 'Programme', 'Status', 'Not active', 'Live', 'LIT-89']] }
@@ -500,7 +500,6 @@ const GAME = { nova: [
   { type: 'Streak', name: 'Weekly regular', budget: '1,500,000', used: 40, trig: 'Card transaction', crit: 'A purchase every week for 4 weeks in a row. One missed week is allowed. A second missed week resets the streak', reward: '250 points at week 4', from: '01 Nov 2026', to: '28 Feb 2027', st: 'Selected', rows: 'LAF-206' },
   { type: 'Badge', name: 'Coffee lover', budget: '500,000', used: 38, trig: 'Card transaction', crit: '10 purchases at coffee shops in 90 days', reward: 'Badge and 100 points', from: '01 Oct 2026', to: '31 Dec 2026', st: 'Selected', rows: 'LAF-207' },
   { type: 'Mission', name: 'Go digital', budget: '1,000,000', used: 0, trig: 'Digital engagement', crit: 'Log in to the bank app and activate 3 offers in 30 days', reward: '200 points', from: '01 Dec 2026', to: '31 Mar 2027', st: 'Offered to bank', rows: 'LAF-205 LAF-210' },
-  { type: 'Mission', name: 'Card and savings', budget: '2,000,000', used: 0, trig: 'Relationship', crit: 'Open a savings account and spend AED 2,000 on the card in 60 days', reward: '1,000 points', from: '01 Jan 2027', to: '30 Jun 2027', st: 'Draft', rows: 'LAF-205 LAF-209' }
 ] };
 const EVENTS = { nova: [
   ['Birthday', 'Customer profile', '200', 'Once a year', 'LAF-210'], ['Card anniversary', 'Customer profile', '300', 'Once a year', 'LAF-210'],
@@ -1349,9 +1348,9 @@ function pgProgramme(id) {
     '', '', 'LAF-130') : '';
   if (p.mods.tiers && !p.tiers) p.tiers = [baseTier()];
   const tiers = p.tiers && p.mods.tiers ? card('Tiers', '', tagB('LAF-131 LAF-132 LAF-133 LAF-137') + tagB('LAF-142 LAF-134 LAF-138') + tagB('LAF-139 LAF-140'),
-    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tier</th><th>Multiplier</th><th>Qualify at</th><th>Keep at</th><th>Or qualifies with card products</th></tr></thead><tbody>' +
-    p.tiers.map((t, i) => '<tr data-req="' + (i ? 'LAF-131 LAF-133 LAF-142 LAF-137' : 'LAF-132 LAF-133') + '"><td><b>' + esc(t.name) + '</b>' + (i ? '' : '<small>Base tier</small>') + '</td><td class="num">' + multS(t.mult) + '</td><td class="num">' + (i ? tU(p, t.up) : 'Every customer') + '</td><td class="num">' + (i ? tU(p, t.renew) : '') + '</td><td>' + esc((t.cards || []).join(', ')) + '</td></tr>').join('') + '</tbody></table></div>' +
-    '<dl class="kv"><dt>Assessment period</dt><dd data-req="LAF-134 LAF-138">Rolling 12 months, assessed every month and on demand</dd><dt>Qualifying measure</dt><dd data-req="LAF-136">Points earned in the period, or the number of purchases.' + (p.tiers.some(t => t.name === 'Platinum') ? ' Platinum also qualifies at 120 purchases in 12 months.' : '') + '</dd><dt>Moving down</dt><dd data-req="LAF-142">At the monthly check, a customer below the Keep value moves down one tier.</dd><dt>Effective date</dt><dd data-req="LAF-139">Upgrades, downgrades and renewals apply from an effective date. Each move is kept in the tier history and sends an event to the bank.</dd><dt>Base tier</dt><dd data-req="LAF-132">A customer is in Base when no higher tier condition is met.</dd></dl>' +
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tier</th><th>Multiplier</th><th>Threshold</th><th>Or qualifies with card products</th></tr></thead><tbody>' +
+    p.tiers.map((t, i) => '<tr data-req="' + (i ? 'LAF-131 LAF-133 LAF-142 LAF-137' : 'LAF-132 LAF-133') + '"><td><b>' + esc(t.name) + '</b>' + (i ? '' : '<small>Base tier</small>') + '</td><td class="num">' + multS(t.mult) + '</td><td class="num">' + (i ? tU(p, t.up) : 'Every customer') + '</td><td>' + esc((t.cards || []).join(', ')) + '</td></tr>').join('') + '</tbody></table></div>' +
+    '<dl class="kv"><dt>Qualifying measure</dt><dd data-req="LAF-136">Points balance. Points expire ' + ((p.pts && p.pts.months) || 12) + ' months after they are earned.</dd><dt>Tier moves</dt><dd data-req="LAF-134 LAF-142">The customer is in the highest tier whose threshold their balance meets. The tier changes on the day the balance crosses a threshold, also after a redemption.</dd><dt>Tier date</dt><dd data-req="LAF-139">Pulse records the date of each tier change and sends an event to the bank. A purchase earns the multiplier of the tier on the purchase date.</dd><dt>Base tier</dt><dd data-req="LAF-132">A customer is in Base when no higher tier condition is met.</dd></dl>' +
     '' +
     '<div class="hrow"><button class="btn" data-go="programme/' + p.id + '/tiers">Manage tiers</button><button class="btn ghost" data-toast="Tier evaluation started on demand.">Evaluate tiers now</button></div>', '', 'LAF-131 LAF-132 LAF-133 LAF-137 LAF-142 LAF-134 LAF-138 LAF-139 LAF-140') : '';
   const gr = GAME[p.id] || [];
@@ -1462,7 +1461,7 @@ const tUnit = p => p.cur === 'points' ? 'pts' : 'AED spend';
 const tU = (p, v) => v == null || v === '' ? '–' : p.cur === 'points' ? n0(v) + ' pts' : 'AED ' + n0(v);
 const baseTier = () => ({ name: 'Base', mult: 1, up: null, renew: null, down: null, requal: null, cards: [] });
 const progSave = p => { p.upd = nowS().slice(0, 11); if (window.__PS_PROG) window.__PS_PROG(p); };
-const TF = [['up', 'Qualify at'], ['renew', 'Keep at']];   // two values per tier (Dennis, 14 Dec 2026)
+const TF = [['up', 'Threshold']];   // one threshold per tier, on the points balance (Saad Anjum and Dennis, 14 Dec 2026)
 function tmCheck(L) {
   const E = {}, seen = {};
   L.forEach((t, i) => {
@@ -1474,9 +1473,6 @@ function tmCheck(L) {
     const n = f => t[f] === '' || t[f] == null ? NaN : +t[f], pu = i > 1 ? +L[i - 1].up : 0;
     TF.forEach(f => { if (!(n(f[0]) > 0)) E[i + ':' + f[0]] = 'Enter a number above zero.'; });
     if (!E[i + ':up'] && n('up') <= pu) E[i + ':up'] = 'Enter more than ' + n0(pu) + ', the tier below.';
-    const pk = i > 1 ? +L[i - 1].renew : 0;
-    if (!E[i + ':renew'] && n('renew') >= n('up')) E[i + ':renew'] = 'Enter less than the Qualify value.';
-    else if (!E[i + ':renew'] && n('renew') <= pk) E[i + ':renew'] = 'Enter more than ' + n0(pk) + ', the Keep value of the tier below.';
   });
   return E;
 }
@@ -1503,9 +1499,9 @@ function pgTiers(id) {
 function tmSave() {
   const T = S.tm, p = PROGS.find(x => x.id === T.id); if (!p) return;
   T.err = tmCheck(T.L); if (Object.keys(T.err).length) { render(); const el = document.querySelector('[aria-invalid="true"]'); if (el) el.focus(); return; }
-  const L = T.L.map((t, i) => ({ name: String(t.name).trim(), mult: i ? +t.mult : 1, up: i ? +t.up : null, renew: i ? +t.renew : null, down: i ? +t.renew : null, requal: i ? +t.up : null, cards: i ? (t.cards || []) : [] }));
+  const L = T.L.map((t, i) => ({ name: String(t.name).trim(), mult: i ? +t.mult : 1, up: i ? +t.up : null, renew: i ? +t.up : null, down: i ? +t.up : null, requal: i ? +t.up : null, cards: i ? (t.cards || []) : [] }));
   const at = nowS(), ch = [], old = p.tiers || [], fmt = (f, v) => f === 'mult' ? multS(v) : f === 'cards' ? ((v || []).join(', ') || '–') : f === 'name' ? v : (f === 'down' ? 'Below ' : '') + tU(p, v);
-  const lab = { name: 'Name', mult: 'Multiplier', up: 'Qualify threshold', renew: 'Keep threshold', cards: 'Qualifying card products' };
+  const lab = { name: 'Name', mult: 'Multiplier', up: 'Threshold', cards: 'Qualifying card products' };
   L.forEach((t, i) => { const o = old[i];
     if (!o) { ch.push([at, 'Dennis', 'Tier ' + t.name, 'Tier', '–', 'Added, ' + multS(t.mult) + ', upgrade at ' + tU(p, t.up), 'LAF-131 LIT-89']); return; }
     Object.keys(lab).forEach(f => { const a = fmt(f, o[f]), b = fmt(f, t[f]); if (a !== b) ch.push([at, 'Dennis', 'Tier ' + t.name, lab[f], a, b, 'LAF-140 LIT-89']); }); });
@@ -1597,7 +1593,7 @@ function pgUsers() {
 }
 
 /* ---------- Gamification rule editor (LAF-205 to LAF-208) ---------- */
-const GR_MEAS = { 'Card transaction': ['Number of purchases', 'Total spend (AED)', 'Different merchants'], 'Digital engagement': ['App logins', 'Offers activated'], 'Product holding': ['Products opened'], 'Relationship': ['Product opened and card spend (AED)'], 'Behaviour': ['Months with card spend'] };
+const GR_MEAS = { 'Card transaction': ['Number of purchases', 'Total spend (AED)', 'Different merchants'], 'Digital engagement': ['App logins', 'Offers activated'] };   // the two event types for the demo (Dennis, 14 Dec 2026)
 const GR_WHERE = ['Any participating merchant', 'Category: Dining', 'Category: Groceries', 'Category: Travel', 'Merchant: Coffee Planet', 'Merchant: Grandiose'];
 /* Where a purchase counts: the merchants of the offers live at the programme's bank today, and their Lune categories (shared store). */
 const grWhere = bank => {
