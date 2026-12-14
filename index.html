@@ -2505,11 +2505,11 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   var live = [], sig = '';
   function row(e) {
     var a = AFF.filter(function (x) { return x.id === e.offer_id; })[0] || {};
-    return { d: String(e.created_at).slice(0, 10), net: a.net || e.partner_name || '', cid: e.offer_id, m: a.m || e.brand_name, c: a.c || e.offer_title,
+    return { d: String(e.settled_at || e.created_at).slice(0, 10), net: a.net || e.partner_name || '', cid: e.offer_id, m: a.m || e.brand_name, c: a.c || e.offer_title,
       type: a.type || (e.offer_kind === 'promo' ? 'Code' : 'Link'), bank: e.bank_name || 'Nova Bank',
       prog: !e.bank_name || e.bank_name === 'Nova Bank' ? 'Nova Rewards' : e.bank_name + ' Rewards', cus: e.customer_ref,
       val: e.spend_aed, com: Math.round(e.spend_aed * rateOf(a.com) / 100), rw: Math.round(e.points) / 100,
-      ref: String(e.reference).split('-').slice(0, 3).join('-'), why: '', due: '', st: 'Confirmed', live: e.reference };
+      ref: e.reference, why: '', due: '', st: 'Confirmed', live: e.reference };
   }
   function merge() {   // the store rebuilds the sample purchases; the demo ones always go back on top
     for (var i = APUR.length - 1; i >= 0; i--) if (APUR[i].live) APUR.splice(i, 1);
@@ -2526,8 +2526,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     fetch(base() + '/api/demo/v1/earnings', { cache: 'no-store', headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) {
-        var list = (j.earnings || []).filter(function (e) { return e.offer_kind === 'affiliate' || e.offer_kind === 'promo'; });
-        var next = list.map(function (e) { return e.id; }).join(',');
+        var list = (j.earnings || []).filter(function (e) { return (e.offer_kind === 'affiliate' || e.offer_kind === 'promo') && e.status !== 'in_progress'; });   // a Shop now click is not a purchase until the bank settles it
+        var next = list.map(function (e) { return e.id + ':' + e.status; }).join(',');
         if (next === sig) return;
         sig = next; live = list.map(row); merge();
         if (onPurchases() && !typing()) PA.render();
