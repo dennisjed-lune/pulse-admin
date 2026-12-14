@@ -2342,15 +2342,15 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   });
 })();
 
-/* Pulse Admin <- Pulse demo API (TECH-10875). Redemption Catalogue -> Orders shows the real Cosmo Points orders
-   the wallet placed through Pulse, above the sample orders, and refreshes every 5 seconds while the tab is open.
-   Pulse base URL: ?demoApi=https://... once (saved in this browser, shared with the wallet on the same site), ?demoApi= to clear,
+/* Pulse Admin <- demo redemption API (TECH-10875, TECH-10886). Redemption Catalogue -> Orders shows the real Cosmo Points orders
+   the wallet placed through the cosmo Edge Function, above the sample orders, and refreshes every 5 seconds while the tab is open.
+   API base URL: ?demoApi=https://... once (saved in this browser, shared with the wallet on the same site), ?demoApi= to clear,
    else DEMO_API below. Empty, or ?offline, keeps the sample orders only. */
 (function () {
   var PS = window.PulseStore, PA = window.PA;
   if (!PS || PS.offline || !PA || !PA.data || !PA.data.RORD) return;
-  var DEMO_API = 'https://pulse-dev.lunedata.io';
-  var API_KEY = 'pulse-demo-api', POLL_MS = 5000;
+  var DEMO_API = 'https://ycdtuebjuczbgizlergv.supabase.co/functions/v1/cosmo';   // Supabase Edge Function in front of the Cosmo Points sandbox (TECH-10886)
+  var API_KEY = 'pulse-demo-api-v2', POLL_MS = 5000;
   var D = PA.data, S = PA.S, RORD = D.RORD;
   var store = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
