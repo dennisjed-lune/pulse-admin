@@ -921,6 +921,7 @@ const buildApur = () => {
 };
 buildApur();
 window.__PA_APUR = buildApur;
+window.__PA_APUR_ROWS = APUR;   // TECH-10898: the demo purchases go on top of these
 const APST = ['Pending', 'Confirmed', 'Cancelled', 'In review'];
 const apWait = x => x.st === 'Pending' ? 'Waiting for ' + x.net + ' to confirm the sale. Hold of ' + affOf(x.cid).hold + ' days, by ' + dmy(x.due) + '.' : x.why;
 const onOff = st => '<span class="badge ' + (st === 'On' ? 'ok' : 'out') + '">' + st + '</span>';
@@ -2447,5 +2448,56 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   load();
   setInterval(function () { if (onOrders() && !document.hidden) load(); }, POLL_MS);
   window.addEventListener('hashchange', function () { if (onOrders()) load(); });
+})();
+
+/* Pulse Admin <- demo purchases (TECH-10898). Activating an affiliate or promo offer in the wallet is a demo purchase that
+   earns points straight away. Affiliate Ledger -> Attributed purchases shows those purchases above the sample ones,
+   as Confirmed, refreshing every 5 seconds while the tab is open. Card-offer purchases have no Admin page; LuneHub shows them. */
+(function () {
+  var PS = window.PulseStore, PA = window.PA;
+  var APUR = window.__PA_APUR_ROWS;
+  if (!PS || PS.offline || !PA || !PA.data || !APUR || !window.__PA_APUR) return;
+  var DEMO_API = 'https://ycdtuebjuczbgizlergv.supabase.co/functions/v1/cosmo';
+  var POLL_MS = 5000, S = PA.S, AFF = PA.data.AFF;
+  var base = function () { var v = null; try { v = localStorage.getItem('pulse-demo-api-v2'); } catch (e) {} return (v || DEMO_API || '').replace(/\/+$/, ''); };
+  if (!base()) return;
+  var rateOf = function (v) { return +String(v || '').replace(/[^0-9.]/g, '') || 0; };
+  var live = [], sig = '';
+  function row(e) {
+    var a = AFF.filter(function (x) { return x.id === e.offer_id; })[0] || {};
+    return { d: String(e.created_at).slice(0, 10), net: a.net || e.partner_name || '', cid: e.offer_id, m: a.m || e.brand_name, c: a.c || e.offer_title,
+      type: a.type || (e.offer_kind === 'promo' ? 'Code' : 'Link'), bank: e.bank_name || 'Nova Bank',
+      prog: !e.bank_name || e.bank_name === 'Nova Bank' ? 'Nova Rewards' : e.bank_name + ' Rewards', cus: e.customer_ref,
+      val: e.spend_aed, com: Math.round(e.spend_aed * rateOf(a.com) / 100), rw: Math.round(e.points) / 100,
+      ref: String(e.reference).split('-').slice(0, 3).join('-'), why: '', due: '', st: 'Confirmed', live: e.reference };
+  }
+  function merge() {   // the store rebuilds the sample purchases; the demo ones always go back on top
+    for (var i = APUR.length - 1; i >= 0; i--) if (APUR[i].live) APUR.splice(i, 1);
+    APUR.unshift.apply(APUR, live);
+  }
+  var build0 = window.__PA_APUR;
+  window.__PA_APUR = function () { var r = build0.apply(this, arguments); merge(); return r; };
+  var onPurchases = function () { return /^#affiliate/.test(location.hash) && S.atab === 'purchases'; };
+  var typing = function () { var a = document.activeElement, t = a && a.tagName; return t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT'; };
+  var busy = false;
+  function load() {
+    if (busy) return;
+    busy = true;
+    fetch(base() + '/api/demo/v1/earnings', { cache: 'no-store', headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        var list = (j.earnings || []).filter(function (e) { return e.offer_kind === 'affiliate' || e.offer_kind === 'promo'; });
+        var next = list.map(function (e) { return e.id; }).join(',');
+        if (next === sig) return;
+        sig = next; live = list.map(row); merge();
+        if (onPurchases() && !typing()) PA.render();
+      })
+      .catch(function (e) { console.warn('[PulseStore] demo purchases not loaded:', e.message); })
+      .then(function () { busy = false; });
+  }
+  load();
+  setInterval(function () { if (onPurchases() && !document.hidden) load(); }, POLL_MS);
+  window.addEventListener('hashchange', function () { if (onPurchases()) load(); });
+  document.addEventListener('click', function () { setTimeout(function () { if (onPurchases()) load(); }, 0); }, true);   // the Attributed purchases tab is a click, not a hash change
 })();
 </script>
