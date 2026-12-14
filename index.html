@@ -2603,7 +2603,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   var n0 = function (n) { return (+n || 0).toLocaleString('en-US'); };
   var shortRef = function (r) { return String(r || ''); };   // the full reference, as the wallet, LuneHub and Cosmo show it
   function why(o) {
-    if (o.status === 'completed') return 'Cosmo issued ' + n0(o.cosmo_total_points || o.destination_points) + ' ' + unit(o) + ' to member ' + o.member_id + '.';
+    if (o.status === 'completed') return 'Cosmo issued ' + n0(o.cosmo_total_points || o.destination_points) + ' ' + unit(o) + ' to member ' + o.member_id + (o.member_email ? ' (' + o.member_email + ')' : '') + '.';   // member email masked by the API
     if (o.status === 'failed') return (o.error_message || 'Cosmo did not issue the points') + '. The points went back.';
     if (o.status === 'unknown') return 'Cosmo has not confirmed the transfer after ' + o.attempts + ' tries. The points stay held until it does.';
     if (o.status === 'submitting') return 'Sent to Cosmo' + (o.attempts > 1 ? ', try ' + o.attempts : '') + '. Waiting for its answer.';
