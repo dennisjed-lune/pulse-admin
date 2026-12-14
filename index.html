@@ -2398,7 +2398,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     return 'Queued for Cosmo.';
   }
   function row(o) {
-    return { d: String(o.created_at).slice(0, 10), ref: shortRef(o.reference_number), bank: o.bank_name || 'Nova Bank', prog: 'Nova Rewards',
+    return { d: String(o.created_at).slice(0, 10), ref: shortRef(o.reference_number), bank: o.bank_name || 'Nova Bank', prog: !o.bank_name || o.bank_name === 'Nova Bank' ? 'Nova Rewards' : o.bank_name + ' Rewards',
       sup: 'cosmo', item: '', iname: (o.partner_name || o.partner_key) + ' · ' + n0(o.destination_points) + ' ' + unit(o),
       iid: o.cosmo_program_id, pts: o.debit_points, cur: o.currency_code || 'AED', val: o.debit_value_subunits / 100, cus: o.customer_ref,
       st: STATE[o.status] || 'Placed', why: why(o), rwd: o.cosmo_transaction_id || '', live: o.reference_number };
