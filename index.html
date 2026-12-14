@@ -2071,6 +2071,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) { return j.earnings || []; });
     },
     customerActivations: function (customer) { return rpc('pulse_customer_activations', { p_customer: customer }); },   // one wallet customer's activations (010)
+    giftcardOrder: function (o) { return rpc('pulse_giftcard_order', { p: o }); },   // buys a gift card with points (015)
+    giftcardsOf: function (customer) { return rpc('pulse_giftcards_of', { p_customer: customer }); },   // the customer's gift cards and codes (015)
     activations: function (offerId, bank) { return (state && state.actBy && state.actBy[offerId + '|' + (bank || 'Nova Bank')]) || 0; },
     toggle: function (what, id, on) { return after(rpc('pulse_toggle', { p_what: what, p_id: id, p_on: !!on })); },
     newRequest: function (p) { return after(rpc('pulse_new_request', { p: p })); },
@@ -2399,6 +2401,18 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     apply(s);
     if (from === 'live') { bar.classList.add('on'); document.getElementById('ps-txt').textContent = 'Shared data · live'; }
   });
+
+  // Gift card orders (015): the wallet's YouGotaGift orders show in Redemption Catalogue -> Orders next to the Cosmo transfers.
+  window.__PS_GIFT_ORDER = function (o) {
+    var st = PS.state, off = st && st.offerById[o.cosmo_program_id], brand = off && off.brand ? off.brand.name : o.partner_key;
+    var val = +o.destination_points, low = brand.toLowerCase() + ' gift card';
+    var it = ((PA.data && PA.data.CITEMS) || []).filter(function (x) { return x.sup === 'ygg' && x.cur === 'AED' && x.val === val && x.name.toLowerCase() === low; })[0];
+    return { d: String(o.created_at).slice(0, 10), ref: String(o.reference_number || '').split('-').slice(0, 3).join('-'), bank: o.bank_name || 'Nova Bank',
+      prog: !o.bank_name || o.bank_name === 'Nova Bank' ? 'Nova Rewards' : o.bank_name + ' Rewards', sup: 'ygg', item: it ? it.id : '',
+      iname: brand + ' gift card · AED ' + val.toLocaleString('en-US'), iid: it ? it.sku : o.cosmo_program_id, pts: o.debit_points, cur: 'AED',
+      val: o.debit_value_subunits / 100, cus: o.customer_ref, st: o.status === 'failed' ? 'Failed' : 'Fulfilled',
+      why: 'YouGotaGift issued the gift card code. Order ' + (o.cosmo_transaction_id || '') + '.', rwd: o.cosmo_transaction_id || '', live: o.reference_number };
+  };
 })();
 
 
@@ -2440,6 +2454,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     return 'Queued for Cosmo.';
   }
   function row(o) {
+    if (o.supplier === 'yougotagift' && window.__PS_GIFT_ORDER) return window.__PS_GIFT_ORDER(o);
     return { d: String(o.created_at).slice(0, 10), ref: shortRef(o.reference_number), bank: o.bank_name || 'Nova Bank', prog: !o.bank_name || o.bank_name === 'Nova Bank' ? 'Nova Rewards' : o.bank_name + ' Rewards',
       sup: 'cosmo', item: '', iname: (o.partner_name || o.partner_key) + ' · ' + n0(o.destination_points) + ' ' + unit(o),
       iid: o.cosmo_program_id, pts: o.debit_points, cur: o.currency_code || 'AED', val: o.debit_value_subunits / 100, cus: o.customer_ref,
@@ -2460,7 +2475,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     return fetch(base() + '/api/demo/v1/redemption_orders', { cache: 'no-store', headers: { Accept: 'application/json', 'X-Demo-Operator-Key': store.get('pulse-demo-key') || '' } })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) {
-        var orders = (j.orders || []).filter(function (o) { return o.supplier === 'cosmo'; });
+        var orders = (j.orders || []).filter(function (o) { return o.supplier === 'cosmo' || o.supplier === 'yougotagift'; });
         var next = orders.map(function (o) { return o.id + ':' + o.status + ':' + (o.cosmo_transaction_id || ''); }).join(',');
         if (next === sig) return;
         sig = next; live = orders.map(row); merge();
