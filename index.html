@@ -630,7 +630,7 @@ function pgRequests() {
 
 /* ---------- 2. Campaign Request detail ---------- */
 const reqDetails = o => card('Campaign Request Details', '', tagB('CL-11.21 OM-11.1'),
-  '<dl class="kv"><dt>Merchant</dt><dd>' + o.m + '</dd><dt>Region</dt><dd>UAE</dd><dt>Tenant IDs</dt><dd data-req="LAF-9 OM-2.1">' + (o.banks.length ? o.banks.map(b => TID(b.n)).join(', ') : '<span class="muted" style="font-weight:500">Not yet assigned</span>') + '</dd><dt>Goals</dt><dd>' + o.goal + '</dd><dt>Monthly marketing budget</dt><dd>' + aed(o.mbud) + '</dd><dt>Avg transaction value</dt><dd>' + aed(o.atv) + '</dd><dt>Avg monthly orders</dt><dd>' + n0(o.orders) + '</dd><dt>Submitted</dt><dd>' + o.sub + '</dd></dl>' + attBlock(o), '', 'CL-11.21 OM-11.1 OM-1.18');
+  '<dl class="kv"><dt>Merchant</dt><dd>' + (o.merchant || o.m) + '</dd><dt>Region</dt><dd>UAE</dd><dt>Tenant IDs</dt><dd data-req="LAF-9 OM-2.1">' + (o.banks.length ? o.banks.map(b => TID(b.n)).join(', ') : '<span class="muted" style="font-weight:500">Not yet assigned</span>') + '</dd><dt>Goals</dt><dd>' + o.goal + '</dd><dt>Monthly marketing budget</dt><dd>' + aed(o.mbud) + '</dd><dt>Avg transaction value</dt><dd>' + aed(o.atv) + '</dd><dt>Avg monthly orders</dt><dd>' + n0(o.orders) + '</dd><dt>Submitted</dt><dd>' + o.sub + '</dd></dl>' + attBlock(o), '', 'CL-11.21 OM-11.1 OM-1.18');
 const brandIds = (o, locked) => card('Brand &amp; Identifiers', locked ? '' : 'Lune operations checks the MIDs and terminals before the bank sees the campaign.', tagB('CL-13.3 CL-13.11') + (locked ? tagB('CL-13.2') : ''),
   '<dl class="kv"><dt>Brand</dt><dd>' + o.brand + '</dd><dt>MIDs</dt><dd class="num">' + o.mids.join(', ') + '</dd><dt>TIDs</dt><dd class="num">' + o.tids.join(', ') + '</dd><dt>Channel</dt><dd>' + o.chan + '</dd></dl>' + (locked ? '<p class="sm muted" data-req="CL-13.2">These MIDs are locked while a live campaign uses them.</p>' : ''), '', 'CL-13.3 CL-13.11 CL-13.2');
 /* Targeting (CL-4.1, CL-4.4, OM-5.2, OM-5.3, LAF-146, CL-11.9): the audience is a query over the customer's enriched transaction history. Each row: subject (merchant or category), measure (number of purchases or total spend), operator, value, window in days. */
@@ -720,7 +720,7 @@ function pgRequest(id) {
   if (o.st === 'Pending review' || o.st === 'Under review' || o.st === 'Rejected') {
     const edit = o.st === 'Under review';
     const right = o.st === 'Pending review' ? '<button class="btn pri" data-start="' + o.id + '">Start review</button>' : '';
-    return head(crumb, o.t, 'Submitted ' + o.sub + ' by ' + o.m + '.', right, stBadge(o.st)) +
+    return head(crumb, o.t, 'Submitted ' + o.sub + ' by ' + (o.subBy || o.m) + '.', right, stBadge(o.st)) +
       '<div class="content">' + legend() + '<div class="split"><div class="stack">' + reqDetails(o) + brandIds(o, false) +
       (edit ? card('Create Offer', 'Internal review and configure. The offer goes to each bank you select for approval.', tagB('OM-1.6 CL-11.3') + tagB('OM-2.1 MS-55') + tagB('CL-3.4 CL-3.5 CL-3.11') + tagB('OM-8.7 CL-3.3') + tagB('OM-1.10 OM-1.12 OM-1.17'),
         '<div class="row2">' + inp('ofRegion', 'Region', 'UAE', 'OM-4.7', 'readonly', 'From the campaign request.') + inp('ofName', req('Offer Name'), f.name, 'OM-1.6 OM-1.18 OM-1.2') + '</div>' +
@@ -733,7 +733,7 @@ function pgRequest(id) {
         '<div class="hrow" data-req="OM-1.6 CL-11.3 OM-2.1 OM-2.8"><button class="btn" data-go="requests">Cancel</button><button class="btn" data-sheet="reject">Reject</button><span class="sp"></span><button class="btn pri" data-create="' + o.id + '">Create offer and send to banks</button></div>'
       : o.st === 'Rejected' ? card('Rejection', '', tagB('CL-11.21'), '<p>Reason: the requested cashback is above the merchant’s agreed rate. Sent to the merchant on 04 Aug 2026 by Omar Haddad.</p>', '', 'CL-11.21') : '') +
       '</div><aside class="stack">' + (edit ? card('Customer Preview', 'As customers will see it. Bank reviewers see the same preview.', tagB('OM-1.11'), phone(o, f), '', 'OM-1.11') : '') +
-      card('Change History', 'Who changed the request and when.', tagB('CL-11.21'), tl([['n', edit ? 'Review started' : 'Request submitted', edit ? 'Dennis' : o.m + ' merchant admin', edit ? 'Today 09:02' : o.sub], ['n', 'Request submitted', o.m + ' merchant admin', o.sub]].slice(0, edit ? 2 : 1)), '', 'CL-11.21') + '</aside></div></div>';
+      card('Change History', 'Who changed the request and when.', tagB('CL-11.21'), tl([['n', edit ? 'Review started' : 'Request submitted', edit ? 'Dennis' : (o.subBy || o.m + ' merchant admin'), edit ? 'Today 09:02' : o.sub], ['n', 'Request submitted', (o.subBy || o.m + ' merchant admin'), o.sub]].slice(0, edit ? 2 : 1)), '', 'CL-11.21') + '</aside></div></div>';
   }
   /* Dispatched: In bank review, Offer scheduled, Offer live, Offer completed */
   const live = o.st === 'Offer live';
@@ -742,7 +742,7 @@ function pgRequest(id) {
   return head(crumb, o.t, 'Submitted ' + o.sub + ' · Sent to ' + o.banks.length + (o.banks.length === 1 ? ' bank' : ' banks') + ', first on ' + o.disp + ' by ' + o.by, '', stBadge(o.st)) +
     '<div class="content">' + legend() + '<div class="split"><div class="stack">' + banksCard(o) +
     card('Offer Details', '', (live ? stBadge('Active') : '') + '<span class="badge out" data-req="' + (o.st === 'In bank review' ? 'OM-1.19' : 'OM-11.6 CL-11.23 CL-3.18 OM-1.19') + '">' + svg(I.lock).replace('<svg ', '<svg style="width:.75rem;height:.75rem" ') + (o.st === 'In bank review' ? 'Locked for editing' : 'Terms locked after bank review') + '</span>' + tagB('CL-3.18 CL-11.13 OM-1.19') + tagB('OM-8.7 CL-3.3'),
-      '<dl class="kv"><dt>Name</dt><dd>' + f.name + '</dd><dt>Merchant</dt><dd>' + o.m + '</dd><dt>Brand</dt><dd>' + o.brand + '</dd><dt>Description</dt><dd style="font-weight:500">' + f.desc + '</dd><dt>Budget</dt><dd>' + aed(o.budget) + ' · ' + o.mode + '</dd><dt>' + (isPromo(o) ? 'Discount %' : 'Cashback %') + '</dt><dd>' + o.cb + '%</dd><dt>Cashback Cap</dt><dd data-req="CL-3.3 OM-8.7">' + aed(o.cap) + '</dd><dt>Min Transaction Value</dt><dd>' + aed(o.min) + '</dd><dt>Refund Window</dt><dd>' + o.refund + ' days</dd><dt>Start Date</dt><dd>' + dmy(o.from) + '</dd><dt>End Date</dt><dd>' + dmy(o.to) + '</dd><dt>Tenants (banks)</dt><dd data-req="OM-2.1">' + bnames(o).join(', ') + ' <span class="muted sm" style="font-weight:500">Status in Banks</span></dd><dt>Merchant IDs</dt><dd class="num">' + o.mids.join(', ') + '</dd><dt>Terminal IDs</dt><dd class="num">' + o.tids.join(', ') + '</dd></dl>' +
+      '<dl class="kv"><dt>Name</dt><dd>' + f.name + '</dd><dt>Merchant</dt><dd>' + (o.merchant || o.m) + '</dd><dt>Brand</dt><dd>' + o.brand + '</dd><dt>Description</dt><dd style="font-weight:500">' + f.desc + '</dd><dt>Budget</dt><dd>' + aed(o.budget) + ' · ' + o.mode + '</dd><dt>' + (isPromo(o) ? 'Discount %' : 'Cashback %') + '</dt><dd>' + o.cb + '%</dd><dt>Cashback Cap</dt><dd data-req="CL-3.3 OM-8.7">' + aed(o.cap) + '</dd><dt>Min Transaction Value</dt><dd>' + aed(o.min) + '</dd><dt>Refund Window</dt><dd>' + o.refund + ' days</dd><dt>Start Date</dt><dd>' + dmy(o.from) + '</dd><dt>End Date</dt><dd>' + dmy(o.to) + '</dd><dt>Tenants (banks)</dt><dd data-req="OM-2.1">' + bnames(o).join(', ') + ' <span class="muted sm" style="font-weight:500">Status in Banks</span></dd><dt>Merchant IDs</dt><dd class="num">' + o.mids.join(', ') + '</dd><dt>Terminal IDs</dt><dd class="num">' + o.tids.join(', ') + '</dd></dl>' +
       '<div class="stack" style="gap:.5rem"><p class="sm b">Terms &amp; Conditions</p><ol style="padding-left:1.25rem;list-style:decimal;font-size:.8125rem;display:flex;flex-direction:column;gap:.25rem">' + terms.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol></div>' +
       attBlock(o), '', 'CL-3.18 CL-11.13') +
     promoPanel(o, true) + audiencePanel(o, true) + '</div><aside class="stack">' +
@@ -761,7 +761,7 @@ function pgMerchants() {
         (m.st === 'Pending approval' ? '<button class="btn pri" data-sheet="mact:' + m.id + ':Approve">Approve</button><button class="btn" data-sheet="mact:' + m.id + ':Reject">Reject</button>' : '<button class="btn ghost" data-go="merchant/' + m.id + '">Open</button>') + '</div></td></tr>').join('') + '</tbody></table></div>' +
       '', '', 'OM-3.1 OM-3.3 OM-3.2 OM-3.8') +
     '<div class="grid2">' + card('Audit History', 'Every merchant action, with the reason.', tagB('OM-3.3'),
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Merchant</th><th>Action</th><th>Reason</th><th>By</th></tr></thead><tbody>' + [['09 Nov 2026', 'Gloria Jean’s', 'Screening passed', 'Due-diligence and sanctions screening recorded', 'Lina Matar'], ['06 Nov 2026', 'Cafe Rider', 'Access revoked', 'Compliance status changed', 'Omar Haddad'], ['28 Oct 2026', 'Booking.com', 'Approved', 'Onboarding checks complete', 'Sara Khalil']].map(x => '<tr data-req="OM-3.3"><td class="num" style="white-space:nowrap">' + x[0] + '</td><td><b>' + x[1] + '</b></td><td>' + (x[2] === 'Access revoked' ? stBadge('Inactive').replace('Inactive', 'Access revoked') : esc(x[2])) + '</td><td class="wrap">' + esc(x[3]) + '</td><td style="white-space:nowrap">' + x[4] + '</td></tr>').join('') + '</tbody></table></div>', '', 'OM-3.3') +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Merchant</th><th>Action</th><th>Reason</th><th>By</th></tr></thead><tbody>' + [['06 Dec 2026', 'Swarovski', 'Screening passed', 'Due-diligence and sanctions screening recorded', 'Lina Matar'], ['15 May 2026', 'Gulf Lifestyle Group', 'Approved', 'Onboarding checks complete', 'Sara Khalil']].map(x => '<tr data-req="OM-3.3"><td class="num" style="white-space:nowrap">' + x[0] + '</td><td><b>' + x[1] + '</b></td><td>' + (x[2] === 'Access revoked' ? stBadge('Inactive').replace('Inactive', 'Access revoked') : esc(x[2])) + '</td><td class="wrap">' + esc(x[3]) + '</td><td style="white-space:nowrap">' + x[4] + '</td></tr>').join('') + '</tbody></table></div>', '', 'OM-3.3') +
     planCard('Document Expiry Tracking', 'Track expiry dates of merchant compliance documents.', 'OM-3.2',
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Merchant</th><th>Document</th><th>Expires</th></tr></thead><tbody><tr><td>Cafe Rider</td><td>Trade licence</td><td>' + stBadge('Expired') + ' 30 Oct 2026</td></tr><tr><td>Jones the Grocer</td><td>Trade licence</td><td>14 Jan 2027</td></tr></tbody></table></div>') + '</div>';
   return head('', 'Merchants', '', '<button class="btn pri" data-sheet="invite">' + svg(I.plus) + 'Invite Merchant</button>') +
@@ -2054,6 +2054,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     activations: function (offerId, bank) { return (state && state.actBy && state.actBy[offerId + '|' + (bank || 'Nova Bank')]) || 0; },
     toggle: function (what, id, on) { return after(rpc('pulse_toggle', { p_what: what, p_id: id, p_on: !!on })); },
     newRequest: function (p) { return after(rpc('pulse_new_request', { p: p })); },
+    /* The merchant group the merchant portal signs in as. It runs every CLO request (CR-); sourced offers (SO-) come from partners. */
+    MERCHANT: { name: 'Gulf Lifestyle Group', legal: 'Gulf Lifestyle Group LLC', web: 'gulflifestyle.ae' },
+    merchantOffer: function (o) { return o.kind === 'clo' && /^CR-/.test(o.id); },
     reset: function () { return rpc('pulse_reset').then(function (s) { set(s, 'live'); return state; }); },
     /* Audience: the Nova Bank customers that a targeting (cards, include rows, exclude rows) selects, from the shared
        customers and transactions. Returns { groups: [[card mask, customers]], removed: [...], samples: [ids] }. */
@@ -2127,7 +2130,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   var toReq = function (s, o) {
     var m = o.meta || {}, banks = bankRows(s, o), cat = o.brand.category;
     return {
-      id: o.id, m: o.brand.name, brand: o.brand.name, t: o.title, goal: m.goal || 'Increase transaction frequency',
+      id: o.id, m: o.brand.name, brand: o.brand.name, t: o.title,
+      merchant: PS.merchantOffer(o) ? PS.MERCHANT.name : undefined, subBy: PS.merchantOffer(o) ? (m.by ? m.by + ' (' + PS.MERCHANT.name + ')' : PS.MERCHANT.name + ' merchant admin') : undefined, goal: m.goal || 'Increase transaction frequency',
       budget: +o.budget || 0, st: o.status, sub: d8(o.submitted), bank: banks[0] ? banks[0].n : '',
       mbud: Math.round((+o.budget || 0) * 0.3 / 5000) * 5000, atv: ATV[cat] || 150, orders: Math.round((o.meta.hub && o.meta.hub.audience || 30000) * 9.3),
       mids: mids(o), tids: tids(o), chan: o.channel || 'In store', cb: o.reward_pct == null ? undefined : +o.reward_pct,
@@ -2243,8 +2247,20 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     refill(SOURCED, sourced.map(function (o) { return toSourced(s, o); }));
     refill(OFFERS, REQS.filter(function (r) { return r.bank && r.cb; }).map(function (r) { return { id: r.id, t: r.t, bank: bnames(r).join(', '), st: r.st }; }));
     {
-      var seen = {}, list = [];
-      clo.forEach(function (o) {
+      var seen = {}, list = [], M = PS.MERCHANT, grp = null;
+      /* The merchant group of the merchant portal runs every CLO request (CR-): one merchant with a row for each brand */
+      reqs.forEach(function (o) {
+        var b = o.brand;
+        if (!grp) { grp = { id: 'm-group', name: M.name, legal: M.legal, web: M.web, region: 'UAE', st: 'Active', screen: 'Passed', created: d8(o.submitted), partner: '', brands: [], _seen: {} }; list.push(grp); }
+        if (o.submitted && d8(o.submitted) && new Date(o.submitted) < new Date(grp._first || '2100-01-01')) { grp._first = o.submitted; grp.created = d8(o.submitted); }
+        var row = grp._seen[b.id];
+        if (!row) { row = grp._seen[b.id] = [b.name, [], [], o.channel || 'In store', '']; grp.brands.push(row); }
+        mids(o).forEach(function (x) { if (row[1].indexOf(x) < 0) row[1].push(x); });
+        tids(o).forEach(function (x) { if (row[2].indexOf(x) < 0) row[2].push(x); });
+        if (/online/i.test(o.channel || '') && !/online/i.test(row[3])) row[3] = /store/i.test(row[3]) ? 'In store and online' : row[3] + ' and online';
+      });
+      if (grp) { grp.brands.forEach(function (r) { r[1] = r[1].join(', '); r[2] = r[2].join(', '); }); delete grp._seen; delete grp._first; }
+      sourced.forEach(function (o) {
         var b = o.brand; if (seen[b.id]) return;
         var p = o.partner ? o.partner.name : '';
         seen[b.id] = { id: 'm-' + b.id, name: b.name, legal: b.name + (b.region === 'XB' ? ' (cross-border)' : ' UAE LLC'), web: b.domain,
