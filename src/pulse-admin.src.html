@@ -217,9 +217,9 @@ const pgOf = b => b.pg || (['Approved', 'Live', 'Ended'].includes(b.st) ? progsO
 const SEED_BANKS = {
   'CR-1041': [BK('Gulf Demo Bank', 'In bank review', '06 Nov 2026')],
   'CR-1040': [BK('Nova Bank', 'Approved', '30 Oct 2026', ['BIN: Nova Platinum Credit', 'BIN: Nova Signature Credit'])],
-  'CR-1039': [BK('Nova Bank', 'Live', '25 Sep 2026', ['Card programme: Nova Debit'], '', 'Nova Everyday Cashback'), BK('Gulf Demo Bank', 'Live', '02 Oct 2026', ['Card programme: Gulf Cashback Credit', 'BIN: Gulf Classic Debit']), BK('Oasis Bank', 'Rejected', '05 Oct 2026', [], 'Oasis Offers already runs a grocery offer on these dates.')],
+  'CR-1039': [BK('Nova Bank', 'Live', '25 Sep 2026', ['Card programme: Nova Debit'], '', 'Nova Rewards'), BK('Gulf Demo Bank', 'Live', '02 Oct 2026', ['Card programme: Gulf Cashback Credit', 'BIN: Gulf Classic Debit']), BK('Oasis Bank', 'Rejected', '05 Oct 2026', [], 'Oasis Offers already runs a grocery offer on these dates.')],
   'CR-1036': [BK('Nova Bank', 'Live', '08 Sep 2026', ['Card programme: Nova Debit', 'BIN: Nova Signature Credit']), BK('Gulf Demo Bank', 'Live', '15 Sep 2026', ['Card programme: Gulf Cashback Credit'])],
-  'CR-1035': [BK('Nova Bank', 'Live', '24 Oct 2026', ['Card programme: Nova Debit'], '', 'Nova Everyday Cashback'), BK('Gulf Demo Bank', 'In bank review', '09 Nov 2026')],
+  'CR-1035': [BK('Nova Bank', 'Live', '24 Oct 2026', ['Card programme: Nova Debit'], '', 'Nova Rewards'), BK('Gulf Demo Bank', 'In bank review', '09 Nov 2026')],
   'CR-1030': [BK('Nova Bank', 'Ended', '20 May 2026', ['BIN: Nova Platinum Credit'])]
 };
 const EXCL = { 'CR-1039': 'Semi-exclusive', 'CR-1036': 'Publicly available', 'CR-1035': 'Exclusive' };
@@ -257,7 +257,6 @@ const PROGS = [
     rates: [['01 Jan 2027', 'AED', 'Nova Bank (issuer)', '0.0100', '0.0105', 'Scheduled'], ['01 Jan 2026', 'AED', 'Nova Bank (issuer)', '0.0100', '0.0100', 'Live'], ['01 Jan 2026', 'AED', 'Merchant', '0.0100', '0.0100', 'Live']],
     tiers: [{ name: 'Base', mult: 1, up: null, renew: null, down: null, requal: null, cards: [] }, { name: 'Silver', mult: 1.25, up: 6000, renew: 5000, down: 4500, requal: 6000, cards: [] }, { name: 'Gold', mult: 1.5, up: 15000, renew: 12500, down: 11000, requal: 15000, cards: ['Nova Platinum Credit', 'Nova World Elite'] }, { name: 'Platinum', mult: 2, up: 40000, renew: 35000, down: 30000, requal: 40000, cards: [] }],
     hist: [['02 Nov 2026 10:14', 'Saad Anjum', 'Tier Gold', 'Qualifying card products', 'Nova Platinum Credit', 'Nova Platinum Credit, Nova World Elite', 'LIT-89'], ['15 Sep 2026 09:30', 'Dennis Jedburgh', 'Tier Gold', 'Upgrade threshold', '14,000 pts', '15,000 pts', 'LAF-140 LIT-89'], ['01 Jul 2026 14:02', 'Saad Anjum', 'Valuation rates', 'Liability rate, Nova Bank (issuer), from 01 Jan 2027', 'None', 'AED 0.0105', 'LIT-89'], ['12 Jan 2026 09:00', 'Kareem Elmetwally', 'Programme', 'Status', 'Not active', 'Live', 'LIT-89']] },
-  { id: 'novaeveryday', bank: 'Nova Bank', name: 'Nova Everyday Cashback', st: 'Live', upd: '05 Nov 2026', cur: 'cash', mods: { tiers: 0, bonus: 0, game: 0 }, hist: [['05 Nov 2026 12:10', 'Saad Anjum', 'Programme', 'Status', 'Not active', 'Live', 'LIT-89'], ['28 Oct 2026 09:45', 'Dennis Jedburgh', 'Programme', 'Card programmes', '–', 'Nova Debit', 'LIT-89']] },
   { id: 'gulf', bank: 'Gulf Demo Bank', name: 'Gulf Cashback', st: 'Live', upd: '21 Oct 2026', cur: 'cash', mods: { tiers: 0, bonus: 0, game: 0 }, hist: [['21 Oct 2026 11:40', 'Dennis Jedburgh', 'Programme', 'Logo', 'gulf-logo-v1.png', 'gulf-logo-v2.png', 'LIT-89'], ['03 Mar 2026 09:00', 'Saad Anjum', 'Programme', 'Status', 'Not active', 'Live', 'LIT-89']] },
   { id: 'oasis', bank: 'Oasis Bank', name: 'Oasis Offers', st: 'Suspended', upd: '08 Nov 2026', cur: 'cash', mods: { tiers: 0, bonus: 1, game: 0 }, hist: [['08 Nov 2026 16:20', 'Saad Anjum', 'Programme', 'Status', 'Live', 'Suspended', 'LIT-89'], ['14 Jun 2026 09:00', 'Kareem Elmetwally', 'Programme', 'Status', 'Not active', 'Live', 'LIT-89']] }
 ];
@@ -648,7 +647,7 @@ const NETS = [
 // Nova Bank rows must match LuneHub, Campaign Manager, Online Campaigns (src/lunehub/ext.js S.aff).
 const AFF = [
   { id: 'AL-301', net: 'Admitad', m: 'Amazon', c: 'Electronics Online', type: 'Link', code: '', rw: '6% cashback', com: '8% of sale', from: '2026-01-15', to: '2027-01-31', as: [['Nova Bank', 'Nova Rewards', 'On'], ['Gulf Demo Bank', 'Gulf Cashback', 'On']], clicks: 18420, hold: 90 },
-  { id: 'AL-302', net: 'Admitad', m: 'Namshi', c: '15% Off With Code', type: 'Code', code: 'Single-use codes', rw: '15% off with code', com: '7% of sale', from: '2026-02-01', to: '2027-01-15', as: [['Nova Bank', 'Nova Everyday Cashback', 'On']], clicks: 9310, hold: 60, qty: 5000, rem: 1842 },
+  { id: 'AL-302', net: 'Admitad', m: 'Namshi', c: '15% Off With Code', type: 'Code', code: 'Single-use codes', rw: '15% off with code', com: '7% of sale', from: '2026-02-01', to: '2027-01-15', as: [['Nova Bank', 'Nova Rewards', 'On']], clicks: 9310, hold: 60, qty: 5000, rem: 1842 },
   { id: 'AL-303', net: 'TakeAds', m: 'Noon', c: '10% Off With Code', type: 'Code', code: 'Static code', rw: '10% off with code', com: '8% of sale', from: '2026-03-01', to: '2027-02-28', as: [['Nova Bank', 'Nova Rewards', 'Off'], ['Gulf Demo Bank', 'Gulf Cashback', 'On']], clicks: 2105, hold: 120, qty: 8000, rem: 241 },
 ];
 const SUBID = '{tenant_id}_{programme_id}_{customer_pseudonym}';
