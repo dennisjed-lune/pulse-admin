@@ -1147,6 +1147,7 @@ function pgProgramme(id) {
 /* Clear one field's error in place, so focus moves on as the user expects (no re-render). */
 const clearErr = el => { el.removeAttribute('aria-invalid'); const fg = el.closest('.fg'), e = fg && fg.querySelector('.ferr'); if (e) e.remove(); };
 const nowS = () => { const d = new Date(); return dmy(d.toISOString().slice(0, 10)) + ' ' + d.toTimeString().slice(0, 5); };
+const ptVal = v => (+v > 0 ? '1 point = AED ' + (1 / +v).toLocaleString('en-US', { maximumFractionDigits: 4 }) : '');   // the value of one point, so the hint does not repeat the field
 const ptsN = s => parseInt(String(s || '').split(' points')[0].replace(/[^0-9]/g, ''), 10) || '';   // '1,000 points = AED 1' -> 1000
 const ORDER = [['earliest', 'Earliest expiry first'], ['oldest', 'Oldest earn date first']];
 function pfInit(p) {
@@ -1182,7 +1183,7 @@ function pgProgForm(id) {
   const reward = card('Reward Currency', '', tagB('LAF-11'),
     '<div class="fg" data-req="LAF-11"><span class="flabel" id="pfcurL">Reward currency</span><div class="tabs" role="radiogroup" aria-labelledby="pfcurL" style="justify-self:start">' + Object.keys(CUR).map(k => '<button type="button" class="tab" role="radio" aria-checked="' + (f.cur === k) + '" data-pfcur="' + k + '">' + CUR[k][0] + '</button>').join('') + '</div><p class="fhint">' + CUR[f.cur][1] + '</p></div>' +
     (f.cur === 'points' ? '<div class="row2" style="margin-top:1rem">' + fld('ptsName', 'Point name in the bank app', 'maxlength="24"', '', 'LAF-18 LAF-112') + sel('pforder', 'Points used first', ORDER, f.order, 'LAF-116') +
-      fld('earn', 'Earn valuation, points for AED 1', 'type="number" inputmode="numeric" min="1"', f.earn ? n0(f.earn) + ' points = AED 1' : '', 'LAF-112') + fld('red', 'Redemption valuation, points for AED 1', 'type="number" inputmode="numeric" min="1"', f.red ? n0(f.red) + ' points = AED 1' : '', 'LAF-112') +
+      fld('earn', 'Earn valuation, points for AED 1', 'type="number" inputmode="numeric" min="1"', ptVal(f.earn), 'LAF-112') + fld('red', 'Redemption valuation, points for AED 1', 'type="number" inputmode="numeric" min="1"', ptVal(f.red), 'LAF-112') +
       fld('months', 'Point validity, months from the earn date', 'type="number" inputmode="numeric" min="1" max="60"', '', 'LAF-113') + '</div>' : ''), '', 'LAF-11 LAF-18 LAF-112 LAF-113 LAF-116');
   const flags = card('Feature Flags', '', tagB('LAF-11'),
     '<div class="stack" style="gap:.5rem">' + MODS.map(m => '<div class="mod' + (f.mods[m[0]] ? '' : ' off') + '" data-req="LAF-11"><span>' + m[1] + '</span><span class="hrow"><span class="sm muted">' + (f.mods[m[0]] ? 'On' : 'Off') + '</span><button class="sw" role="switch" aria-checked="' + !!f.mods[m[0]] + '" aria-label="' + m[1] + '" data-pfmod="' + m[0] + '"><i></i></button></span></div>').join('') + '</div>', '', 'LAF-11');
@@ -1221,7 +1222,7 @@ function pfSave() {
   p.hist = ch.reverse().concat(p.hist); progSave(p);
   S.pf = null; go('programme/' + p.id); toast(p.name + ': ' + ch.length + ' change' + (ch.length > 1 ? 's' : '') + ' saved to the change history.');
 }
-document.addEventListener('input', e => { const t = e.target; if (S.pf && t.id && t.id.startsWith('pf') && t.tagName === 'INPUT') { const k = t.id.slice(2); S.pf[k] = t.value; } });
+document.addEventListener('input', e => { const t = e.target; if (S.pf && t.id && t.id.startsWith('pf') && t.tagName === 'INPUT') { const k = t.id.slice(2); S.pf[k] = t.value; if (k === 'earn' || k === 'red') { let h = t.parentNode.querySelector('.fhint'); if (!h) { h = document.createElement('p'); h.className = 'fhint'; t.after(h); } h.textContent = ptVal(t.value); } } });
 document.addEventListener('change', e => { const t = e.target; if (!S.pf || !t.id || !t.id.startsWith('pf')) return; const k = { pfbank: 'bank', pforder: 'order' }[t.id] || t.id.slice(2); S.pf[k] = t.value;
   if (S.pf.err[k]) { delete S.pf.err[k]; clearErr(t); } if (t.tagName === 'SELECT') render(); });
 
