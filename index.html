@@ -493,7 +493,7 @@ const PROGS = [
    Points convert to cashback when the cardholder redeems (redemption valuation on the Points card). */
 const CUR = { cash: ['Cashback', 'The app shows rewards as cash amounts, such as AED 25. The backend posts cashback.'], points: ['Points', 'The app shows rewards as points, such as 2,500 pts. The backend posts points lots.'] };
 /* Feature flags (LAF-11): each flag shows or hides the SDK component and turns the backend calculation on or off. The three flags are independent. */
-const MODS = [['tiers', 'Tiers', 'Tier status and progress in the app', 'Tier evaluation'], ['bonus', 'Bonus campaigns', 'Bonus campaign offers in the app', 'Bonus earn calculation'], ['game', 'Gamification', 'Missions and streaks in the app', 'Progress tracking and event rewards']];
+const MODS = [['tiers', 'Tiers', 'Tier status and progress in the app', 'Tier evaluation'], ['game', 'Gamification', 'Missions and streaks in the app', 'Progress and rewards for each rule']];
 /* Gamification (LAF-205 to LAF-210): Lune configures each rule under a programme. The bank selects which rules run in LuneHub, Loyalty Programmes. */
 const GAME = { nova: [
   { type: 'Mission', name: 'Five a month', budget: '5,000,000', used: 62, trig: 'Card transaction', crit: '5 purchases at participating merchants in a calendar month', reward: '500 points', from: '01 Nov 2026', to: '31 Jan 2027', st: 'Selected', rows: 'LAF-205' },
@@ -1769,7 +1769,7 @@ document.addEventListener('click', e => {
     if (k === 'points' && !p.pts) p.pts = { name: p.bank.split(' ')[0] + ' Points', earn: '100 points = AED 1', red: '100 points = AED 1', months: 12, order: 'earliest' };
     progSave(p); render(); return toast('Reward currency set to ' + CUR[k][0] + '. No code change is needed.'); }
   if (d.mod) { const [id, k] = d.mod.split(':'), p = PROGS.find(x => x.id === id), on = !p.mods[k];
-    p.hist.unshift(['10 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Dennis', 'Feature flag ' + MODS.find(m => m[0] === k)[1], 'State', on ? 'Off' : 'On', on ? 'On' : 'Off', 'LAF-11 LIT-89']); p.mods[k] = on ? 1 : 0; if (on && k === 'tiers' && !p.tiers) p.tiers = [baseTier()]; progSave(p); render(); return toast(MODS.find(m => m[0] === k)[1] + ' turned ' + (on ? 'on' : 'off') + '. No code change is needed.'); }
+    p.hist.unshift(['10 Nov 2026 ' + new Date().toTimeString().slice(0, 5), 'Dennis', 'Feature flag ' + MODS.find(m => m[0] === k)[1], 'State', on ? 'Off' : 'On', on ? 'On' : 'Off', 'LAF-11 LIT-89']); p.mods[k] = on ? 1 : 0; if (on && k === 'tiers' && !p.tiers) p.tiers = [baseTier()]; progSave(p); render(); return toast(MODS.find(m => m[0] === k)[1] + ' turned ' + (on ? 'on' : 'off') + '. ' + (k === 'tiers' ? (on ? 'Tier status now shows' : 'Tier status is now hidden') : (on ? 'Missions and streaks now show' : 'Missions and streaks are now hidden')) + ' in the bank app and LuneHub.'); }
 });
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
