@@ -419,7 +419,7 @@ const tagC = rows => (tagText(rows, 'plan')[0] === 'Answers conflict' ? tagX(row
 
 /* ---------- Sample data (Nova Bank, UAE; same merchants and campaigns as the LuneHub demo) ---------- */
 const BANKS = [
-  { id: 'nova', tid: 'nova-bank-ae', name: 'Nova Bank', prog: 'Nova Rewards', live: 14, enrolled: 412880, intake: ['ok', 'Received 04:55'], run: ['ok', 'Completed 06:12'], matched: 92.4, alerts: 0 },
+  { id: 'nova', tid: 'nova-bank-ae', name: 'Nova Bank', prog: 'Nova Rewards', live: 14, enrolled: 65500, intake: ['ok', 'Received 04:55'], run: ['ok', 'Completed 06:12'], matched: 92.4, alerts: 0 },
   { id: 'gulf', tid: 'gulf-demo-bank-ae', name: 'Gulf Demo Bank', prog: 'Gulf Cashback', live: 9, enrolled: 268104, intake: ['w', 'Late, received 05:52'], run: ['ok', 'Completed 06:40'], matched: 90.8, alerts: 1 },
   { id: 'oasis', tid: 'oasis-bank-ae', name: 'Oasis Bank', prog: 'Oasis Offers', live: 5, enrolled: 97350, intake: ['ok', 'Received 05:01'], run: ['w', 'Retry 1 of 3 running'], matched: 88.1, alerts: 2 }
 ];
@@ -576,7 +576,7 @@ const S = {
   atab: 'campaigns', ap: { q: '', net: '', bank: '', st: '', page: 1 },
   rtab: 'suppliers', ri: { q: '', sup: '', mkt: '', cat: '', page: 1 }, ro: { q: '', sup: '', st: '', page: 1 },
   rprog: '', rc: { q: '', sup: '', mkt: '', cat: '', inc: '', page: 1 },
-  mtab: 'list', otab: 'exceptions', reproc: { off: 'CR-1039', date: '2026-11-09', done: false },
+  mtab: 'list', otab: 'runs', reproc: { off: 'CR-1039', date: '2026-11-09', done: false },
   mcLook: 'NB-TX-8822-1200', sheet: null, sel: {}
 };
 
@@ -826,30 +826,38 @@ function pgMerchant(id) {
 
 /* ---------- 4. Portfolio (RFP addition) ---------- */
 function bankTable(readOnly) {
-  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bank (tenant)</th><th>Programmes</th><th class="r">Live campaigns</th><th class="r">Customers</th><th>Daily cashback run</th><th class="r">Matched</th><th class="r">Alerts</th></tr></thead><tbody>' +
-    BANKS.map(b => '<tr><td><b>' + b.name + '</b><small>' + b.tid + '</small></td><td class="wrap">' + (PROGS.filter(p => p.bank === b.name).map(p => esc(p.name) + (p.st === 'Suspended' ? ' <small>Suspended</small>' : '')).join('<br>') || esc(b.prog)) + '</td><td class="r num">' + b.live + '</td><td class="r num">' + n0(b.enrolled) + '</td><td><span class="dot ' + (b.run[0] === 'ok' ? '' : 'w') + '"></span>' + b.run[1] + '</td><td class="r num">' + b.matched + '%</td><td class="r num">' + (b.alerts ? '<span class="badge warn">' + b.alerts + '</span>' : '0') + '</td></tr>').join('') + '</tbody></table></div>';
+  const liveOf = b => REQS.filter(o => o.st === 'Offer live' && (o.banks || []).some(x => x.n === b.name)).length;
+  const affOf = b => AFF.filter(a => (a.as || []).some(x => x[0] === b.name && x[2] === 'On')).length;
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bank</th><th>Programmes</th><th class="r">Live CLO offers</th><th class="r">Affiliate campaigns on</th><th class="r">Customers</th></tr></thead><tbody>' +
+    BANKS.map(b => '<tr><td><b>' + b.name + '</b><small>' + b.tid + '</small></td><td class="wrap">' + (PROGS.filter(p => p.bank === b.name).map(p => esc(p.name) + (p.st === 'Suspended' ? ' <small>Suspended</small>' : '')).join('<br>') || esc(b.prog)) + '</td><td class="r num">' + liveOf(b) + '</td><td class="r num">' + affOf(b) + '</td><td class="r num">' + n0(b.enrolled) + '</td></tr>').join('') + '</tbody></table></div>';
+}
+function runTable() {
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bank</th><th>Transaction file</th><th>Daily cashback run</th><th class="r">Matched</th><th class="r">Alerts</th></tr></thead><tbody>' +
+    BANKS.map(b => '<tr><td><b>' + b.name + '</b><small>' + b.tid + '</small></td><td><span class="dot ' + (b.intake[0] === 'ok' ? '' : 'w') + '"></span>' + b.intake[1] + '</td><td><span class="dot ' + (b.run[0] === 'ok' ? '' : 'w') + '"></span>' + b.run[1] + '</td><td class="r num">' + b.matched + '%</td><td class="r num">' + (b.alerts || '–') + '</td></tr>').join('') + '</tbody></table></div>';
 }
 function budgetCard(readOnly, tags) {
-  const live = REQS.filter(o => o.used && o.st === 'Offer live');
-  return card('Offers and Budget Usage', 'Status, validity, stores, activations, redemptions and budget used for each offer, in real time.', tags || (tagB('OM-4.13 CL-11.18 CL-14.11') + tagB('OM-1.14')),
-    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Offer</th><th>Banks</th><th>Status</th><th>Validity</th><th class="r">Stores</th><th class="r">Activations</th><th class="r">Redemptions</th><th>Budget used</th></tr></thead><tbody>' +
-    live.map(o => { const pc = o.used / o.budget * 100; return '<tr><td><b>' + o.t + '</b><small>' + o.cb + '% cashback</small></td><td style="white-space:nowrap">' + bnames(o).join('<br>') + '</td><td>' + stBadge(o.st) + '</td><td class="num sm">' + dmy(o.from) + ' to ' + dmy(o.to) + '</td><td class="r num">' + o.stores + '</td><td class="r num">' + n0(o.act) + '</td><td class="r num">' + n0(o.red) + '</td><td style="min-width:11rem"><div class="hrow"><div class="meter" style="flex:1"><i class="' + (pc > 80 ? 'w' : '') + '" style="width:' + pc.toFixed(0) + '%"></i></div><span class="num sm b">' + pc.toFixed(0) + '%</span></div><small>' + aed(o.used) + ' of ' + aed(o.budget) + '</small></td></tr>'; }).join('') + '</tbody></table></div>', '', 'OM-4.13 CL-11.18 CL-14.11 OM-1.14');
+  const live = REQS.filter(o => o.st === 'Offer live');
+  return card('Live CLO Offers', '', tags || (tagB('OM-4.13 CL-11.18 CL-14.11') + tagB('OM-1.14')),
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Offer</th><th>Banks</th><th>Validity</th><th class="r">Terminals</th><th class="r">Activations</th><th class="r">Budget</th></tr></thead><tbody>' +
+    (live.length ? live.map(o => '<tr><td><b>' + esc(o.t) + '</b><small>' + esc(o.m) + (o.cb != null ? ' · ' + o.cb + '% cashback' : '') + '</small></td><td style="white-space:nowrap">' + bnames(o).join('<br>') + '</td><td class="num sm">' + dmy(o.from) + ' to ' + dmy(o.to) + '</td><td class="r num">' + (o.tids || []).length + '</td><td class="r num">' + n0(o.act || 0) + '</td><td class="r num">AED ' + n0(o.budget) + '</td></tr>').join('')
+      : '<tr><td colspan="6" class="muted">No live offers.</td></tr>') + '</tbody></table></div>', '', 'OM-4.13 CL-11.18 OM-1.14');
 }
 function pgPortfolio() {
-  const tot = BANKS.reduce((a, b) => a + b.enrolled, 0);
+  const tot = BANKS.reduce((a, b) => a + b.enrolled, 0), live = REQS.filter(o => o.st === 'Offer live');
+  const rev = REQS.filter(o => ['Under review', 'In bank review'].includes(o.st)).length, affOn = AFF.filter(a => (a.as || []).some(x => x[2] === 'On')).length;
   return head('', 'Portfolio', '', legend()) +
     '<div class="content">' +
-    '<div class="mrow">' + mc('Banks live', '3', 'One tenant for each bank', 'LAF-1 LAF-9') + mc('Live campaigns', '28', '4 requests in review', 'OM-7.1') + mc('Customers', n0(tot), 'All tenants', 'OM-7.1') + mc('Activations, last 30 days', '61,204', '+8.2% on prior period', 'OM-7.1') + mc('Cashback earned, last 30 days', 'AED 412,860', 'Budget used 58%', 'OM-7.1') + '</div><div class="tags">' + tagB('LAF-1 LAF-9') + tagB('OM-7.1') + '</div>' +
+    '<div class="mrow">' + mc('Banks', BANKS.length, '', 'LAF-1 LAF-9') + mc('Live CLO offers', live.length, rev ? rev + ' requests in review' : '', 'OM-7.1') + mc('Affiliate campaigns on', affOn, '', 'OM-7.1') + mc('Customers', n0(tot), '', 'OM-7.1') + mc('Activations', n0(live.reduce((t, o) => t + (o.act || 0), 0)), '', 'OM-7.1') + '</div><div class="tags">' + tagB('LAF-1 LAF-9') + tagB('OM-7.1') + '</div>' +
+    card('Banks', '', tagB('LAF-2 LAF-9'), bankTable(false), '', 'LAF-2 LAF-9') +
     budgetCard(false) +
-    card('Service Monitoring per Bank', 'The daily cashback run and decision outcomes for each tenant.', tagB('LAF-2 LAF-9') + tagB('LAF-180 CL-10.10'), bankTable(false) +
-      '', '', 'LAF-2 LAF-9 LAF-180 CL-10.10') +
-    '<div class="grid2">' + card('Processing Alerts', 'Failed processing, delayed cashback runs, data-quality problems and rejection reasons.', tagB('CL-9.10 CL-13.10'),
+    '</div>';
+}
+function opsRuns() {
+  return card('Daily Runs per Bank', '', tagB('LAF-2 LAF-9') + tagB('LAF-180 CL-10.10'), runTable(), '', 'LAF-2 LAF-9 LAF-180 CL-10.10') +
+    card('Processing Alerts', 'Failed processing, delayed cashback runs, data-quality problems and rejection reasons.', tagB('CL-9.10 CL-13.10'),
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Bank or offer</th><th>Alert</th><th>Status</th></tr></thead><tbody>' + [['Today 06:05', 'Oasis Bank', 'Daily cashback run failed', 'Retry 1 of 3'], ['Yesterday', 'Cafe Rider · Fresh Lunch Cashback', '212 rejections: ' + rc('merchant_mismatch'), 'EX-3388 opened']].map(x => '<tr data-req="CL-9.10 CL-13.10"><td class="num" style="white-space:nowrap">' + x[0] + '</td><td><b>' + x[1] + '</b></td><td class="wrap">' + x[2] + '</td><td class="wrap">' + x[3] + '</td></tr>').join('') + '</tbody></table></div>', '', 'CL-9.10 CL-13.10') +
     card('Decision Outcomes, Last Run', 'Pulse counts each decision outcome and reason code.', tagB('CL-10.10'),
-      '<div class="hbars">' + [['Qualified', 92.4, '1.09M'], ['No matching offer', 5.1, '60.2K'], [rc('not_activated'), 1.9, '22.4K'], [rc('merchant_mismatch'), .6, '7.1K']].map(x => '<div class="hb"><span class="lab">' + x[0] + '</span><span class="track"><i style="width:' + x[1] + '%"></i></span><span class="val num">' + x[2] + '<small>' + x[1] + '%</small></span></div>').join('') + '</div>', '', 'CL-10.10') + '</div>' +
-    planCard('Budget Threshold Alerts', 'Alerts when an offer reaches a budget threshold.', 'CL-14.11',
-      '<div class="row3">' + ['80%', '90%', '100%'].map((t, i) => '<label class="chk"><input type="checkbox" checked><span>Alert at ' + t + ' of budget<small>' + ['Notify Lune operations', 'Notify Lune operations and the bank', 'Notify Lune operations, the bank and the merchant'][i] + '</small></span></label>').join('') + '</div>') +
-    '</div>';
+      '<div class="hbars">' + [['Qualified', 92.4, '1.09M'], ['No matching offer', 5.1, '60.2K'], [rc('not_activated'), 1.9, '22.4K'], [rc('merchant_mismatch'), .6, '7.1K']].map(x => '<div class="hb"><span class="lab">' + x[0] + '</span><span class="track"><i style="width:' + x[1] + '%"></i></span><span class="val num">' + x[2] + '<small>' + x[1] + '%</small></span></div>').join('') + '</div>', '', 'CL-10.10') + '</div>';
 }
 
 
@@ -1509,8 +1517,8 @@ document.addEventListener('change', e => { const t = e.target; if (!S.tm) return
 
 /* ---------- 4. Operations ---------- */
 function pgOps() {
-  const T = [['exceptions', 'Refunds for review'], ['events', 'Event rewards'], ['reprocess', 'Reprocess'], ['pause', 'Suspend bank activity']];
-  let body = '';
+  const T = [['runs', 'Daily runs'], ['exceptions', 'Refunds for review'], ['events', 'Event rewards'], ['reprocess', 'Reprocess'], ['pause', 'Suspend bank activity']];
+  let body = S.otab === 'runs' ? opsRuns() : '';
   if (S.otab === 'exceptions') {
     const open = REFUNDS.filter(x => x.st !== 'Resolved').length;
     body = '<div class="mrow">' + mc('Refunds for review', open, 'Across all banks', 'OM-11.11 CL-9.18') + mc('Resolved, last 7 days', '12', '', 'CL-9.18') + '</div>' +
@@ -2125,7 +2133,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       mids: mids(o), tids: tids(o), chan: o.channel || 'In store', cb: o.reward_pct == null ? undefined : +o.reward_pct,
       cap: o.cap == null ? undefined : +o.cap, min: o.min_spend == null ? undefined : +o.min_spend, refund: o.refund_days, mode: m.mode || 'Fixed Duration',
       from: o.start_date, to: o.end_date, disp: banks[0] ? banks[0].sent : '', by: banks.length ? 'Omar Haddad' : '',
-      banks: banks, ex: m.ex || 'Publicly available', restr: '', region: 'UAE', store: true
+      banks: banks, ex: m.ex || 'Publicly available', restr: '', region: 'UAE', store: true,
+      act: ((m.hub && m.hub.activations) || 0) + (s.activations || []).filter(function (x) { return x.offer_id === o.id; }).reduce(function (t, x) { return t + (+x.n || 0); }, 0)
     };
   };
   var toSourced = function (s, o) {
@@ -2350,6 +2359,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   });
 })();
 
+
 /* Pulse Admin <- demo redemption API (TECH-10875, TECH-10886). Redemption Catalogue -> Orders shows the real Cosmo Points orders
    the wallet placed through the cosmo Edge Function, above the sample orders, and refreshes every 5 seconds while the tab is open.
    API base URL: ?demoApi=https://... once (saved in this browser, shared with the wallet on the same site), ?demoApi= to clear,
@@ -2422,5 +2432,4 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   setInterval(function () { if (onOrders() && !document.hidden) load(); }, POLL_MS);
   window.addEventListener('hashchange', function () { if (onOrders()) load(); });
 })();
-
 </script>
