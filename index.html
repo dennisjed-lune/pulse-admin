@@ -2545,7 +2545,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     var st = PS.state, off = st && st.offerById[o.cosmo_program_id], brand = off && off.brand ? off.brand.name : o.partner_key;
     var val = +o.destination_points, low = brand.toLowerCase() + ' gift card';
     var it = ((PA.data && PA.data.CITEMS) || []).filter(function (x) { return x.sup === 'ygg' && x.cur === 'AED' && x.val === val && x.name.toLowerCase() === low; })[0];
-    return { d: String(o.created_at).slice(0, 10), ref: String(o.reference_number || '').split('-').slice(0, 3).join('-'), bank: o.bank_name || 'Nova Bank',
+    return { d: String(o.created_at).slice(0, 10), ref: String(o.reference_number || ''),   /* the full reference, as the wallet, LuneHub and Cosmo show it (TECH-10886) */ bank: o.bank_name || 'Nova Bank',
       prog: !o.bank_name || o.bank_name === 'Nova Bank' ? 'Nova Rewards' : o.bank_name + ' Rewards', sup: 'ygg', item: it ? it.id : '',
       iname: brand + ' gift card · AED ' + val.toLocaleString('en-US'), iid: it ? it.sku : o.cosmo_program_id, pts: o.debit_points, cur: 'AED',
       val: o.debit_value_subunits / 100, cus: o.customer_ref, st: o.status === 'failed' ? 'Failed' : 'Fulfilled',
