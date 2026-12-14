@@ -334,7 +334,7 @@ const EVL = (() => {
   for (let i = rows.length - 1; i >= 0; i--) if (rows[i][5] === 'Posted' || rows[i][5] === 'Reversed') rows[i][7] = lot++;
   return rows;
 })();
-const ADMINS = [['dennis@lunedata.io', 'Super admin', '12 Jan 2026'], ['sara.k@lunedata.io', 'Super admin', '12 Jan 2026'], ['omar.h@lunedata.io', 'Admin writer', '03 Mar 2026'], ['lina.m@lunedata.io', 'Admin writer', '21 Apr 2026'], ['yusuf.r@lunedata.io', 'Admin reader', '07 Oct 2026']];
+const ADMINS = [['dennis@lunedata.io', 'Super admin', '12 Jan 2026'], ['sara.k@lunedata.io', 'Super admin', '12 Jan 2026'], ['omar.h@lunedata.io', 'Admin writer', '03 Mar 2026'], ['lina.m@lunedata.io', 'Admin writer', '21 Apr 2026'], ['yusuf.r@lunedata.io', 'Admin reader', '07 Oct 2026'], ['saad.a@lunedata.io', 'Super admin', '14 Dec 2026'], ['kareem@lunedata.io', 'Super admin', '14 Dec 2026']];
 
 /* ---------- State ---------- */
 const S = {
@@ -352,7 +352,7 @@ const S = {
 };
 
 /* ---------- Small builders ---------- */
-const card = (t, d, tags, body, cls, rows) => '<section class="card' + (cls ? ' ' + cls : '') + '"' + (rows ? ' data-req="' + rows + '"' : '') + '><div class="card-h"><div><h3 class="card-t">' + t + '</h3>' + (d ? '<p class="card-d">' + d + '</p>' : '') + '</div><div class="tags">' + tags + '</div></div>' + body + '</section>';
+const card = (t, d, tags, body, cls, rows) => '<section class="card' + (cls ? ' ' + cls : '') + '"' + (rows ? ' data-req="' + rows + '"' : '') + '><div class="card-h"><div><h3 class="card-t">' + t + '</h3>' + '</div><div class="tags">' + tags + '</div></div>' + body + '</section>';
 const planCard = (t, d, rows, body) => card(t, d, tagP(rows), body, '', rows);
 const mc = (t, v, d, rows) => '<div class="mc"' + (rows ? ' data-req="' + rows + '"' : '') + '><p class="t">' + t + '</p><p class="v num">' + v + '</p>' + (d ? '<p class="d">' + d + '</p>' : '') + '</div>';
 const n0 = n => Number(n).toLocaleString('en-US');
@@ -388,7 +388,7 @@ function pgRequests() {
   const base = REQS.filter(o => (!S.fregion || o.region === S.fregion || S.fregion === 'UAE') && (!S.fmerch || o.m === S.fmerch) && (!S.ftid || (o.banks || []).some(b => TID(b.n) === S.ftid)));
   const L = base.filter(o => !S.fst || o.st === S.fst);
   const cnt = s => base.filter(o => o.st === s).length;
-  return head('', 'CLO Campaign Requests', 'Card-linked campaign requests from merchants. Lune operations reviews and configures each one, then sends it to one or more banks. Affiliate campaigns come from a network and sit in the Affiliate Ledger.', legend()) +
+  return head('', 'CLO Campaign Requests', '', legend()) +
     '<div class="content">' +
     card('Requests', '', tagB('OM-1.14 LAF-16'),
       '<div class="search" data-req="OM-1.14">' + sel('fregion', '', [['', 'Region: All'], ['UAE', 'UAE']], S.fregion, '', 'aria-label="Region" style="width:11rem"') + sel('fmerch', '', [['', 'Merchant: All']].concat([...new Set(REQS.map(r => r.m))].map(m => [m, m])), S.fmerch, '', 'aria-label="Merchant" style="width:12rem"') + sel('ftid', '', [['', 'Tenant ID: All']].concat(BANKS.map(b => [b.tid, b.tid])), S.ftid, '', 'aria-label="Tenant ID" style="width:14rem"') + '<button class="btn ghost" data-reset>Reset filters</button></div>' +
@@ -403,7 +403,7 @@ function pgRequests() {
 const reqDetails = o => card('Campaign Request Details', '', tagB('CL-11.21 OM-11.1'),
   '<dl class="kv"><dt>Merchant</dt><dd>' + o.m + '</dd><dt>Region</dt><dd>UAE</dd><dt>Tenant IDs</dt><dd data-req="LAF-9 OM-2.1">' + (o.banks.length ? o.banks.map(b => TID(b.n)).join(', ') : '<span class="muted" style="font-weight:500">Not yet assigned</span>') + '</dd><dt>Goals</dt><dd>' + o.goal + '</dd><dt>Monthly marketing budget</dt><dd>' + aed(o.mbud) + '</dd><dt>Avg transaction value</dt><dd>' + aed(o.atv) + '</dd><dt>Avg monthly orders</dt><dd>' + n0(o.orders) + '</dd><dt>Submitted</dt><dd>' + o.sub + '</dd></dl>' + attBlock(o), '', 'CL-11.21 OM-11.1 OM-1.18');
 const brandIds = (o, locked) => card('Brand &amp; Identifiers', locked ? '' : 'Lune operations checks the MIDs and terminals before the bank sees the campaign.', tagB('CL-13.3 CL-13.11') + (locked ? tagB('CL-13.2') : ''),
-  '<dl class="kv"><dt>Brand</dt><dd>' + o.brand + '</dd><dt>MIDs</dt><dd class="num">' + o.mids.join(', ') + '</dd><dt>TIDs</dt><dd class="num">' + o.tids.join(', ') + '</dd><dt>Channel</dt><dd>' + o.chan + '</dd></dl>' + (locked ? '<p class="sm muted" data-req="CL-13.2">These MIDs are locked while a live campaign uses them.</p>' : '<p class="sm muted" data-req="CL-13.3">No duplicates. Pulse rejects duplicate MIDs and terminal IDs.</p>'), '', 'CL-13.3 CL-13.11 CL-13.2');
+  '<dl class="kv"><dt>Brand</dt><dd>' + o.brand + '</dd><dt>MIDs</dt><dd class="num">' + o.mids.join(', ') + '</dd><dt>TIDs</dt><dd class="num">' + o.tids.join(', ') + '</dd><dt>Channel</dt><dd>' + o.chan + '</dd></dl>' + (locked ? '<p class="sm muted" data-req="CL-13.2">These MIDs are locked while a live campaign uses them.</p>' : ''), '', 'CL-13.3 CL-13.11 CL-13.2');
 /* Targeting (CL-4.1, CL-4.4, OM-5.2, OM-5.3, LAF-146, CL-11.9): the audience is a query over the customer's enriched transaction history. Each row: subject (merchant or category), measure (number of purchases or total spend), operator, value, window in days. */
 const TG_MERCH = ['Carrefour', 'Lulu', 'Spinneys', 'Starbucks', "McDonald's", 'Subway', 'Noon', 'Namshi', 'Expedia', '%Arabica', 'Waitrose', 'Union Coop', 'Choithrams', 'Kibsons', 'Tim Hortons', 'Costa Coffee', 'Caribou Coffee', 'Common Grounds', 'Shake Shack', 'Five Guys', 'Salt', 'Operation: Falafel', 'Zaatar w Zeit', 'Allo Beirut', 'Zara', 'Centrepoint', 'Max Fashion', 'Mango', 'Splash', 'Sephora', 'Faces', 'Virgin Megastore', 'Jumbo Electronics', 'Emax', 'Emirates', 'flydubai', 'Rotana Hotels', 'VOX Cinemas', 'Reel Cinemas', 'Talabat', 'Careem', 'Deliveroo'].sort((a, b) => a.localeCompare(b));
 const TG_CAT = ['Groceries', 'Dining', 'Coffee shops', 'Fashion', 'Electronics', 'Travel', 'Fuel'];
@@ -435,20 +435,20 @@ const tgRo = (k, r) => '<div class="rule" data-req="' + (k === 'sup' ? 'OM-5.3' 
 const audiencePanel = (o, ro) => {
   const T = S.rv.tg, sec = (k, title, hint) => '<div class="rb-sec"><p class="sm b">' + title + '</p>' + (T[k].length ? T[k].map((r, i) => tgRow(k, r, i)).join('') : '<p class="sm muted">' + hint + '</p>') + '</div>';
   const cardRow = ro ? '<div class="rule" data-req="CL-3.12 OM-5.1"><span class="k inc">Card product</span><span>' + (T.cards.length ? esc(T.cards.join(', ')) : 'All card products') + '</span><span></span></div>' :
-    '<fieldset class="fg" data-req="CL-3.12 OM-5.1"><legend class="flabel">Card product</legend><div class="tchk">' + TG_CARDS.map(c => '<label class="tck"><input type="checkbox" data-tgcard="' + esc(c) + '"' + (T.cards.includes(c) ? ' checked' : '') + '><span><b>' + c + '</b></span></label>').join('') + '</div><p class="fhint">Leave all empty for every card product. The bank confirms its card programmes when it approves.</p></fieldset>';
+    '<fieldset class="fg" data-req="CL-3.12 OM-5.1"><legend class="flabel">Card product</legend><div class="tchk">' + TG_CARDS.map(c => '<label class="tck"><input type="checkbox" data-tgcard="' + esc(c) + '"' + (T.cards.includes(c) ? ' checked' : '') + '><span><b>' + c + '</b></span></label>').join('') + '</div></fieldset>';
   const body = ro ? '<div class="stack">' + ['inc', 'exc'].map(k => T[k].map(r => tgRo(k, r)).join('')).join('') + '</div>' :
     '<div class="stack">' +
     sec('inc', 'Include customers who match all of these rows', 'No include rows. Every customer is eligible. The bank chooses the card programmes and BINs when it reviews the offer.') +
     sec('exc', 'Exclude customers who match any of these rows', 'No exclusions.') +
     '<div class="hrow"><button class="btn" data-tgadd="inc">' + svg(I.plus) + 'Add include row</button><button class="btn" data-tgadd="exc">' + svg(I.plus) + 'Add exclusion</button><span class="sp"></span><button class="btn" data-test data-req="CL-11.9">Test audience</button></div>' +
-    '<p class="fhint">Rules read the customer\'s enriched transaction history. Customers are identified by tokenised IDs only.</p>' +
+    '' +
     (S.rv.tested ? '<div class="note" data-req="CL-11.9"><b>Test result:</b> 48,210 eligible customers in ' + esc(S.rv.tenant || 'Nova Bank') + '. 9,844 removed by exclusions. Sample IDs: CUS-7F3A21, CUS-2B71F0, CUS-88D2B7.</div>' : '') + '</div>';
   return card('Targeting', ro ? 'The audience for this offer.' : 'Build the audience from the customer\'s transaction history. Each row sets a merchant or category, a measure, a value and a window.', tagB('CL-4.1 CL-4.4 OM-5.2 LAF-146') + tagB('OM-5.3') + tagB('CL-3.12 OM-5.1') + tagB('CL-11.9'), body, '', 'CL-4.1 CL-4.4 OM-5.2 OM-5.3 LAF-146 CL-3.12 OM-5.1 CL-11.9');
 };
 const prioPanel = o => card('Campaign Priority', 'In a group, only the highest-priority campaign that qualifies pays.', tagB('LAF-94 LAF-95'),
   '<div class="stack"><p class="sm b">Group: ' + S.rv.tenant + ' · Groceries</p>' + S.rv.prio.map((c, i) => '<div class="prio' + (c === o.t ? ' me' : '') + '" data-req="LAF-95 LAF-94"><span class="n">' + (i + 1) + '</span><span><b>' + c + '</b>' + (c === o.t ? ' <span class="sm muted">This campaign</span>' : '') + '</span><button class="ib" data-prio="' + i + ':-1" aria-label="Move up"' + (i ? '' : ' disabled') + '>' + svg(I.up) + '</button><button class="ib" data-prio="' + i + ':1" aria-label="Move down"' + (i < S.rv.prio.length - 1 ? '' : ' disabled') + '>' + svg(I.down) + '</button></div>').join('') +
   '<div class="row2" style="align-items:end">' + inp('prioEff', 'Applies from', S.rv.prioEff, 'LAF-95', 'type="date"') + '<div><button class="btn" data-prio-send' + (S.rv.prioSent ? ' disabled' : '') + '>' + (S.rv.prioSent ? 'Sent for approval' : 'Submit for approval') + '</button></div></div>' +
-  '<p class="fhint" data-req="LAF-95">A second Lune admin approves the change. It goes into the audit history.</p></div>', '', 'LAF-95 LAF-94 CL-3.17');
+  '</div>', '', 'LAF-95 LAF-94 CL-3.17');
 const isPromo = o => o.type === 'promo';
 /* Offer attachments: the cover and logo the merchant uploaded (OM-1.18). The same images as the LuneHub demo. Click opens a larger view. */
 const OFFER_ART = /*OFFER-ART*/{};
@@ -460,7 +460,7 @@ const promoPanel = (o, locked) => !o.promo ? '' : card('Promo Codes', 'The merch
   '<div class="row3">' + inp('pcSrc', 'Source', o.promo.source, 'OM-4.10 MS-17', 'readonly') + sel('pcType', 'Code type', [['Static', 'Static: one code for the offer'], ['Single-use', 'Single-use codes']], o.promo.codeType, 'OM-4.10', locked ? 'disabled' : '') + inp('pcQty', 'Quantity received', n0(o.promo.qty), 'OM-4.10 MS-17', 'readonly') +
   inp('pcFrom', 'Valid from', o.promo.from, 'OM-4.10', 'type="date" readonly') + inp('pcTo', 'Valid till', o.promo.to, 'OM-4.10 OM-4.11', 'type="date" readonly') + inp('pcLeft', 'Remaining availability', n0(o.promo.remaining) + ' of ' + n0(o.promo.qty), 'OM-4.11', 'readonly', 'Read from the network feed.') + '</div>' +
   (o.promo.reveals ? '<dl class="kv" data-req="OM-6.8 CL-3.1 OM-4.11"><dt>Code reveals</dt><dd>' + n0(o.promo.reveals) + '</dd><dt>Purchases reported by the network</dt><dd>' + n0(o.promo.reported) + '</dd></dl>' : '') +
-  '<p class="fhint" data-req="OM-4.1 OM-4.11">The bank app shows the code and a tracked link. The merchant checkout validates the code. When a code expires or runs out, Lune stops showing it.</p>', '', 'OM-4.10 OM-4.11 MS-17');
+  '', '', 'OM-4.10 OM-4.11 MS-17');
 const capTx = o => o.capTx || Math.max(5, Math.round((o.cap || 75) * 0.4 / 5) * 5);
 const offerForm = o => ({ name: o.t.split(' · ')[1], desc: o.desc || (o.cb || 7) + '% back on purchases of AED ' + (o.min || 150) + ' or more, up to AED ' + (o.cap || 75), cb: o.cb || 7, from: o.from || '2026-12-01', to: o.to || '2027-03-31' });
 
@@ -472,7 +472,7 @@ const tenDD = (key, attr, label, chosen, err, sub) => {
   return '<div class="fg msel"><label class="flabel" id="' + id + '-l" for="' + id + '">' + label + '</label><div class="msel-w">' +
     '<button type="button" class="trigger msel-t" id="' + id + '" data-tdd="' + key + '" aria-labelledby="' + id + '-l ' + id + '" aria-haspopup="true" aria-expanded="' + open + '"' + (err ? ' aria-invalid="true"' : '') + '><span class="msel-v">' + (chosen.length ? esc(chosen.join(', ')) : '<span class="muted">Select banks</span>') + '</span></button>' +
     (open ? '<div class="msel-m" role="group" aria-labelledby="' + id + '-l">' + BANKS.filter(b => !sub.skip || !sub.skip(b)).map(b => { const off = progOf(b.name).st === 'Suspended'; return '<label class="msel-o' + (off ? ' off' : '') + '"><input type="checkbox" ' + attr + '="' + esc(b.name) + '"' + (chosen.includes(b.name) ? ' checked' : '') + (off ? ' disabled' : '') + '><span><b>' + b.name + '</b><small>' + b.tid + (off ? ' · Programme suspended' : sub.txt ? sub.txt(b) : '') + '</small></span></label>'; }).join('') + '</div>' : '') +
-    '</div><p class="fhint">The offer goes to each bank for its own review. The bank chooses the programme when it approves.</p>' + (err ? '<p class="ferr" role="alert">Select at least one bank.</p>' : '') + '</div>';
+    '</div>' + (err ? '<p class="ferr" role="alert">Select at least one bank.</p>' : '') + '</div>';
 };
 const refocus = (a, n) => { const el = document.querySelector('[' + a + '="' + CSS.escape(n) + '"]'); if (el) el.focus(); };
 const tenantPick = () => '<div class="row2" data-req="OM-2.1 MS-55 LAF-9 OM-2.8">' + tenDD('form', 'data-ten', req('Tenants (banks)'), S.rv.tenants, S.rv.tenErr, {}) + '</div>';
@@ -481,7 +481,7 @@ const banksCard = o => {
   return card('Banks', 'The offer goes to each bank for its own review. Each bank selects card programmes, card products by BIN, or both in LuneHub.', tagB('OM-2.1 MS-55') + tagB('CL-11.3 OM-1.6'),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bank (tenant)</th><th>Programme</th><th>Status</th><th>Card programmes and BINs</th><th>Sent</th></tr></thead><tbody>' +
     o.banks.map(b => '<tr data-req="OM-2.1 CL-11.3 OM-1.6"><td><b>' + b.n + '</b><small style="white-space:nowrap">' + TID(b.n) + '</small></td><td class="wrap" data-req="LAF-9">' + (pgOf(b) ? esc(pgOf(b)) : '<span class="muted">' + (b.st === 'Rejected' ? 'None' : 'The bank chooses it when it approves') + '</span>') + '</td><td class="wrap">' + stBadge(b.st) + (b.reason ? '<small>Reason: ' + esc(b.reason) + '</small>' : '') + '</td><td class="wrap" data-req="CL-3.12 CL-3.13 CL-11.3">' + (b.progs.length ? b.progs.join(', ') : '<span class="muted">' + (b.st === 'Rejected' ? 'None' : 'The bank selects them when it approves') + '</span>') + '</td><td class="num">' + b.sent + '</td></tr>').join('') + '</tbody></table></div>' +
-    '<div class="hrow"><p class="sm muted">Read only. Each bank selects its own card programmes and BINs.</p><span class="sp"></span>' + (open ? '<button class="btn" data-sheet="sendbank:' + o.id + '" data-req="OM-2.1 MS-55">' + svg(I.plus) + 'Send to another bank</button>' : '') + '</div>', '', 'OM-2.1 MS-55 CL-11.3 OM-1.6');
+    '<div class="hrow"><span class="sp"></span>' + (open ? '<button class="btn" data-sheet="sendbank:' + o.id + '" data-req="OM-2.1 MS-55">' + svg(I.plus) + 'Send to another bank</button>' : '') + '</div>', '', 'OM-2.1 MS-55 CL-11.3 OM-1.6');
 };
 
 function pgRequest(id) {
@@ -530,12 +530,12 @@ function pgMerchants() {
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Region</th><th>Active</th><th data-req="OM-3.2">Compliance screening</th><th>Created</th><th data-req="OM-3.3"></th></tr></thead><tbody>' +
       MERCHANTS.map(m => '<tr><td><button class="lnk" data-go="merchant/' + m.id + '">' + m.name + '</button><small>' + m.legal + '</small></td><td>' + m.region + '</td><td>' + stBadge(m.st) + '</td><td>' + stBadge(m.screen) + '</td><td class="num">' + m.created + '</td><td><div class="hrow">' +
         (m.st === 'Pending approval' ? '<button class="btn pri" data-sheet="mact:' + m.id + ':Approve">Approve</button><button class="btn" data-sheet="mact:' + m.id + ':Reject">Reject</button>' : '<button class="btn ghost" data-go="merchant/' + m.id + '">Open</button>') + '</div></td></tr>').join('') + '</tbody></table></div>' +
-      '<p class="sm muted" data-req="OM-3.2">Lune operations records due-diligence and sanctions screening before a merchant is activated.</p>', '', 'OM-3.1 OM-3.3 OM-3.2 OM-3.8') +
+      '', '', 'OM-3.1 OM-3.3 OM-3.2 OM-3.8') +
     '<div class="grid2">' + card('Audit History', 'Every merchant action, with the reason.', tagB('OM-3.3'),
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Merchant</th><th>Action</th><th>Reason</th><th>By</th></tr></thead><tbody>' + [['09 Nov 2026', '%Arabica', 'Screening passed', 'Due-diligence and sanctions screening recorded', 'Lina Matar'], ['06 Nov 2026', 'Subway', 'Access revoked', 'Compliance status changed', 'Omar Haddad'], ['28 Oct 2026', 'Expedia', 'Approved', 'Onboarding checks complete', 'Sara Khalil']].map(x => '<tr data-req="OM-3.3"><td class="num" style="white-space:nowrap">' + x[0] + '</td><td><b>' + x[1] + '</b></td><td>' + (x[2] === 'Access revoked' ? stBadge('Inactive').replace('Inactive', 'Access revoked') : esc(x[2])) + '</td><td class="wrap">' + esc(x[3]) + '</td><td style="white-space:nowrap">' + x[4] + '</td></tr>').join('') + '</tbody></table></div>', '', 'OM-3.3') +
     planCard('Document Expiry Tracking', 'Track expiry dates of merchant compliance documents.', 'OM-3.2',
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Merchant</th><th>Document</th><th>Expires</th></tr></thead><tbody><tr><td>Subway</td><td>Trade licence</td><td>' + stBadge('Expired') + ' 30 Oct 2026</td></tr><tr><td>Lulu</td><td>Trade licence</td><td>14 Jan 2027</td></tr></tbody></table></div>') + '</div>';
-  return head('', 'Merchants', 'Invite merchants, approve them and manage their status and users.', '<button class="btn pri" data-sheet="invite">' + svg(I.plus) + 'Invite Merchant</button>') +
+  return head('', 'Merchants', '', '<button class="btn pri" data-sheet="invite">' + svg(I.plus) + 'Invite Merchant</button>') +
     '<div class="content">' + legend() + body + '</div>';
 }
 /* Offers: the central offer pool (OM-2.1). Every offer, whatever its source. Sourced offers enter as "To validate" (OM-8.6, MS-16). */
@@ -558,7 +558,7 @@ function pgOffers() {
   const act = x => x.st === 'To validate' ? '<button class="btn pri" data-validate="' + x.i + '" data-req="OM-8.6">Validate</button>'
     : x.st === 'Offer completed' || x.banks.length >= BANKS.length ? ''
     : '<button class="btn" data-sheet="sendbank:' + x.id + '" data-req="OM-2.1 MS-55">' + (x.banks.length ? 'Send to another bank' : 'Send to banks') + '</button>';
-  return head('', 'Offers', 'The central offer pool. Every card-linked offer, from a merchant request or from sourcing. Affiliate campaigns sit in the Affiliate Ledger. Lune operations sends each offer to one or more banks. Each bank chooses the programme when it approves. Each bank reviews it on its own.', legend()) +
+  return head('', 'Offers', '', legend()) +
     '<div class="content">' +
     card('Offer pool', '', tagB('OM-2.1 OM-1.14 OM-8.6 MS-16'),
       '<div class="search" data-req="OM-1.14"><input class="field" id="ofq" type="search" placeholder="Search offer or merchant" aria-label="Search offer or merchant" value="' + esc(f.q) + '" autocomplete="off">' +
@@ -571,7 +571,7 @@ function pgOffers() {
       (L.length ? L.map(x => '<tr' + (x.k === 'r' ? ' style="cursor:pointer" data-row="request/' + x.id + '"' : '') + ' data-req="OM-2.1 OM-1.14' + (x.k === 's' ? ' OM-8.6' : '') + '"><td>' + (x.k === 'r' ? '<button class="lnk" data-go="request/' + x.id + '">' + x.t + '</button>' : '<b>' + x.t + '</b>') + '<small>' + x.id.toUpperCase() + '</small></td><td>' + x.m + '</td><td>' + x.src + '</td><td data-req="OM-8.6 MS-16">' + exCell(x) + '</td><td>' + stBadge(x.st) + '</td><td class="wrap" data-req="OM-2.1">' + (x.banks.length ? '<b>' + x.banks.length + '</b> · ' + bnames(x).join(', ') : '<span class="muted">None yet</span>') + '</td><td>' + act(x) + '</td></tr>').join('')
         : '<tr><td colspan="7" class="muted">No offers match these filters.</td></tr>') + '</tbody></table></div>' +
       '<div class="hrow sm muted"><span>Total ' + L.length + '</span><span class="sp"></span><span>Page 1 of 1</span></div>' +
-      '<p class="sm muted" data-req="OM-8.6 MS-16">Lune operations validates each sourced offer and marks its exclusivity before it goes to a bank. Exclusivity belongs to the offer.</p>', '', 'OM-2.1 OM-1.14 OM-8.6') +
+      '', '', 'OM-2.1 OM-1.14 OM-8.6') +
     '</div>';
 }
 function pgMerchant(id) {
@@ -608,12 +608,12 @@ function budgetCard(readOnly, tags) {
 }
 function pgPortfolio() {
   const tot = BANKS.reduce((a, b) => a + b.enrolled, 0);
-  return head('', 'Portfolio', 'All banks in the UAE market, with service monitoring for each bank.', legend()) +
+  return head('', 'Portfolio', '', legend()) +
     '<div class="content">' +
     '<div class="mrow">' + mc('Banks live', '3', 'One tenant for each bank', 'LAF-1 LAF-9') + mc('Live campaigns', '28', '4 requests in review', 'OM-7.1') + mc('Customers', n0(tot), 'All tenants', 'OM-7.1') + mc('Activations, last 30 days', '61,204', '+8.2% on prior period', 'OM-7.1') + mc('Cashback earned, last 30 days', 'AED 412,860', 'Budget used 58%', 'OM-7.1') + '</div><div class="tags">' + tagB('LAF-1 LAF-9') + tagB('OM-7.1') + '</div>' +
     budgetCard(false) +
     card('Service Monitoring per Bank', 'The daily cashback run and decision outcomes for each tenant.', tagB('LAF-2 LAF-9') + tagB('LAF-180 CL-10.10'), bankTable(false) +
-      '<p class="sm muted" data-req="LAF-9">Each bank is a separate tenant. Your access across tenants is logged.</p>', '', 'LAF-2 LAF-9 LAF-180 CL-10.10') +
+      '', '', 'LAF-2 LAF-9 LAF-180 CL-10.10') +
     '<div class="grid2">' + card('Processing Alerts', 'Failed processing, delayed cashback runs, data-quality problems and rejection reasons.', tagB('CL-9.10 CL-13.10'),
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Bank or offer</th><th>Alert</th><th>Status</th></tr></thead><tbody>' + [['Today 06:05', 'Oasis Bank', 'Daily cashback run failed', 'Retry 1 of 3'], ['Yesterday', 'Subway · Fresh Lunch Cashback', '212 rejections: ' + rc('merchant_mismatch'), 'EX-3388 opened']].map(x => '<tr data-req="CL-9.10 CL-13.10"><td class="num" style="white-space:nowrap">' + x[0] + '</td><td><b>' + x[1] + '</b></td><td class="wrap">' + x[2] + '</td><td class="wrap">' + x[3] + '</td></tr>').join('') + '</tbody></table></div>', '', 'CL-9.10 CL-13.10') +
     card('Decision Outcomes, Last Run', 'Pulse counts each decision outcome and reason code.', tagB('CL-10.10'),
@@ -684,7 +684,7 @@ const apWait = x => x.st === 'Pending' ? 'Waiting for ' + x.net + ' to confirm t
 const onOff = st => '<span class="badge ' + (st === 'On' ? 'ok' : 'out') + '">' + st + '</span>';
 function pgAffiliate() {
   const T = [['campaigns', 'Campaigns and networks'], ['purchases', 'Attributed purchases']];
-  return head('', 'Affiliate Ledger', 'Affiliate campaigns from every network, the banks and programmes they run for, and every purchase the networks report.', legend()) +
+  return head('', 'Affiliate Ledger', '', legend()) +
     '<div class="content">' + tabs('a', T, S.atab) + (S.atab === 'purchases' ? affPurchases() : affCampaigns()) + '</div>';
 }
 function affCampaigns() {
@@ -706,7 +706,7 @@ function affCampaigns() {
     card('Network Connections', '', tagB('OM-4.11 OM-10.4') + tagB('OM-8.15'),
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Network</th><th>Connection</th><th>Syncs</th><th>Sub-ID parameter</th><th class="r">Campaigns</th><th>Last sync</th><th>Status</th><th></th></tr></thead><tbody>' +
       NETS.map(n => '<tr data-req="OM-4.11 OM-10.4 OM-8.15"><td><b>' + n[0] + '</b></td><td>API<small>' + n[3] + '</small></td><td class="wrap" style="min-width:12rem">' + n[4] + '</td><td>' + (n[5] ? '<code>' + n[5] + '</code>' : '<span class="muted">Set at connection</span>') + '</td><td class="r num">' + AFF.filter(a => a.net === n[0]).length + '</td><td class="num">' + n[2] + '</td><td>' + stBadge('Active') + '</td><td><button class="btn ghost" data-toast="' + n[0] + ': sync started.">Sync now</button></td></tr>').join('') + '</tbody></table></div>' +
-      '<p class="sm muted" data-req="OM-8.15">Lune names every network it sources from and stays accountable for the offer and the reward.</p>', '', 'OM-4.11 OM-10.4 OM-8.15');
+      '', '', 'OM-4.11 OM-10.4 OM-8.15');
 }
 /* Attributed purchases: the record of what customers actually bought through an affiliate campaign (CL-3.1, OM-4.11). */
 function affPurchases() {
@@ -752,18 +752,18 @@ const rewCell = x => x.st === 'Cancelled' ? '<span class="muted">Removed</span>'
       '<div class="hrow sm muted"><span>' + (L.length ? 'Showing ' + n0(first + 1) + ' to ' + n0(first + V.length) + ' of ' + n0(L.length) + ' purchases' : 'Showing 0 of 0 purchases') + '</span><span class="sp"></span>' +
       '<button class="btn ghost" data-appage="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>Previous</button><span>Page ' + n0(page) + ' of ' + n0(pages) + '</span>' +
       '<button class="btn ghost" data-appage="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>Next</button></div>' +
-      '<p class="sm muted" data-req="OM-4.11 LAF-113">A reward posts only after the network confirms the commission. Holds run 30 to 180 days, and some merchants take up to a year. A promo-code discount is given at the merchant checkout, so Pulse records it but does not post it. Attributed sales on the Campaigns tab are the reported sales of the last 30 days that resolved to a bank.</p>', '', 'CL-3.1 OM-4.11 LAF-113 OM-6.8');
+      '', '', 'CL-3.1 OM-4.11 LAF-113 OM-6.8');
 }
 function affSheet(a) {
   const banks = BANKS.map(b => ({ b, ps: PROGS.filter(p => p.bank === b.name) }));
   return '<div class="tags">' + tagB('CL-3.1 OM-2.1') + (a.type === 'Code' ? tagB('OM-4.10 OM-4.11 MS-17') : '') + '</div>' +
-    '<dl class="kv"><dt>Network</dt><dd>' + a.net + ' <span class="muted sm" style="font-weight:500">' + (NETS.find(n => n[0] === a.net)[1] === 'API' ? 'Connected by API' : 'Connected by feed file') + '</span></dd><dt>Merchant</dt><dd>' + a.m + '</dd><dt>Campaign</dt><dd>' + a.c + ' <span class="muted sm" style="font-weight:500">' + a.id + '</span></dd><dt>Type</dt><dd data-req="CL-3.1' + (a.type === 'Code' ? ' OM-4.10' : '') + '">' + (a.type === 'Code' ? 'Promo code, ' + a.code.toLowerCase() : 'Tracking link') + '</dd><dt>Reward</dt><dd>' + a.rw + '</dd><dt>Commission</dt><dd>' + a.com + '</dd><dt>Valid</dt><dd>' + dmy(a.from) + ' to ' + dmy(a.to) + '</dd></dl>' +
+    '<dl class="kv"><dt>Network</dt><dd>' + a.net + ' <span class="muted sm" style="font-weight:500">' + (NETS.find(n => n[0] === a.net)[1] === 'API' ? 'Connected by API' : 'Connected by feed file') + '</span></dd><dt>Merchant</dt><dd>' + a.m + '</dd><dt>Campaign</dt><dd>' + a.c + ' <span class="muted sm" style="font-weight:500">' + a.id + '</span></dd><dt>Type</dt><dd data-req="CL-3.1' + (a.type === 'Code' ? ' OM-4.10' : '') + '">' + (a.type === 'Code' ? 'Promo code, ' + a.code.toLowerCase() : 'Tracking link') + '</dd><dt>Network link</dt><dd style="word-break:break-all">' + (a.link ? '<a class="lnk num" href="' + esc(a.link) + '" target="_blank" rel="noopener">' + esc(a.link) + '</a><small>The wallet opens it with the sub-ID below.</small>' : '<span class="muted">None yet. Lune has not joined this programme in ' + a.net + '.</span>') + '</dd><dt>Reward</dt><dd>' + a.rw + '</dd><dt>Commission</dt><dd>' + a.com + '</dd><dt>Valid</dt><dd>' + dmy(a.from) + ' to ' + dmy(a.to) + '</dd></dl>' +
     inp('afSub', 'Sub-ID pattern', SUBID, 'OM-6.8 CL-3.1', 'readonly', 'Lune generates the tracking link when the customer taps the offer. Lune adds the sub-ID to it.' + (NETS.find(n => n[0] === a.net)[5] ? ' ' + a.net + ' gets it in ' + NETS.find(n => n[0] === a.net)[5] + '.' : '')) +
     '<dl class="kv" data-req="OM-6.8 CL-3.1"><dt>Example sub-ID</dt><dd class="num">nova-bank-ae_nova_CUS-7F3A21</dd><dt>Customer ID</dt><dd>Pseudonymised. The network never gets the customer name or card.</dd><dt data-req="LAF-113">Reward reference</dt><dd data-req="LAF-113">Each attributed purchase creates one reward reference, for example <span class="num">RWD-2026-410288</span>. It links the network report to the reward, so Lune reconciles both sides.</dd></dl>' +
     '<fieldset class="fg" data-req="OM-2.1 CL-11.3"><legend class="flabel">Banks and programmes</legend><div class="tchk" style="grid-template-columns:minmax(0,1fr)">' +
     banks.map(({ b, ps }) => ps.map(p => { const k = b.name + '|' + p.name, cur = a.as.find(x => x[0] === b.name && x[1] === p.name), off = p.st === 'Suspended';
       return '<label class="tck"><input type="checkbox" data-afpick="' + esc(k) + '"' + (S.afPick.includes(k) ? ' checked' : '') + (off ? ' disabled' : '') + '><span><b>' + b.name + ' · ' + p.name + '</b><small>' + b.tid + (off ? ' · Programme suspended' : cur ? ' · The bank has it ' + cur[2].toLowerCase() : ' · Not assigned') + '</small></span></label>'; }).join('')).join('') +
-    '</div><p class="fhint">Each bank turns the campaign on or off for its customers in LuneHub.</p></fieldset>';
+    '</div></fieldset>';
 }
 
 /* ---------- 3c. Redemption Catalogue (RFP addition): supplier-initiated supply.
@@ -909,7 +909,7 @@ const RORD = (() => {
 })();
 function pgRedemption() {
   const T = [['suppliers', 'Suppliers'], ['items', 'Catalogue items'], ['catalogues', 'Bank catalogues'], ['orders', 'Orders']];
-  return head('', 'Redemption Catalogue', 'Partners run their own catalogues. Lune manages the integration, sets which catalogues are active for each bank and programme, and holds one order for every redemption.', legend()) +
+  return head('', 'Redemption Catalogue', '', legend()) +
     '<div class="content">' + tabs('r', T, S.rtab) +
     (S.rtab === 'items' ? rcItems() : S.rtab === 'catalogues' ? rcCatalogues() : S.rtab === 'orders' ? rcOrders() : rcSuppliers()) + '</div>';
 }
@@ -921,7 +921,7 @@ function rcSuppliers() {
     card('Suppliers', '', tagB('RC-17 RC-18') + tagB('RC-19 RC-22'),
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Supplier</th><th>Connection</th><th data-req="RC-17">Fulfils</th><th data-req="RC-19 RC-24">Markets</th><th class="r">Items</th><th data-req="RC-22">Availability check</th><th data-req="RC-18">Onboarding</th><th>Last sync</th><th>Status</th><th></th></tr></thead><tbody>' +
       SUPL.map(x => '<tr data-req="RC-17 RC-18 RC-19"><td><b>' + x.name + '</b><small>' + x.id + '</small></td><td>' + x.conn + '</td><td class="wrap" style="min-width:11rem">' + x.fulfils + '</td><td class="wrap">' + x.mkts + '</td><td class="r num">' + CITEMS.filter(i => i.sup === x.id).length + '</td><td data-req="RC-22">' + x.avail + '</td><td data-req="RC-18" class="wrap">' + x.stage + '</td><td class="num">' + x.sync + '</td><td>' + stBadge(x.st) + '</td><td><button class="btn ghost" data-toast="' + x.name + ': sync started.">Sync now</button></td></tr>').join('') + '</tbody></table></div>' +
-      '<p class="sm muted" data-req="RC-18">Each supplier passes due diligence, contracting, integration and testing before Lune activates it.</p>', '', 'RC-17 RC-18 RC-19 RC-22') +
+      '', '', 'RC-17 RC-18 RC-19 RC-22') +
     card('Coverage by Market and Category', 'Items from every supplier, by market and category.', tagB('RC-19 RC-71'),
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Market</th><th>Category</th>' + SUPL.map(x => '<th class="r">' + x.name + '</th>').join('') + '<th class="r">Available</th></tr></thead><tbody>' +
       [].concat.apply([], MKTS.map(mk => [...new Set(CITEMS.filter(i => i.mkt === mk).map(i => i.cat))].map(ct => '<tr data-req="RC-19 RC-71"><td><b>' + mk + '</b></td><td>' + ct + '</td>' +
@@ -950,7 +950,7 @@ function rcItems() {
     '<div class="hrow sm muted" data-req="RC-28"><span>' + (L.length ? 'Showing ' + n0(first + 1) + ' to ' + n0(first + V.length) + ' of ' + n0(L.length) + ' items' : 'Showing 0 of 0 items') + '</span><span class="sp"></span>' +
     '<button class="btn ghost" data-ripage="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>Previous</button><span>Page ' + n0(page) + ' of ' + n0(pages) + '</span>' +
     '<button class="btn ghost" data-ripage="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>Next</button></div>' +
-    '<p class="sm muted" data-req="RC-22 RC-24">Pulse hides an item that is out of stock, suspended or past its effective dates, so no order can be placed against it. The points price uses the programme valuation of 100 points to one unit of the market currency. The catalogue holds ' + n0(CITEMS.length) + ' items in all.</p>', '', 'RC-21 RC-17 RC-22 RC-24 RC-28');
+    '', '', 'RC-21 RC-17 RC-22 RC-24 RC-28');
 }
 /* The items of one programme, after the supplier and category selection above (RC-20). */
 function rcMatch(p) {
@@ -993,7 +993,7 @@ function rcProgItems(p) {
       '<button class="btn ghost" data-rcreset>Reset filters</button></div>' +
       '<div class="hrow" data-req="RC-25"><button class="btn" data-sheet="rcbulk:' + p.id + ':include"' + (L.length ? '' : ' disabled') + '>Include all ' + n0(L.length) + ' matching</button>' +
       '<button class="btn" data-sheet="rcbulk:' + p.id + ':exclude"' + (L.length ? '' : ' disabled') + '>Exclude all ' + n0(L.length) + ' matching</button>' +
-      '<span class="sm muted">The bulk action applies to the items that match the search and filters. Pulse asks you to confirm first.</span></div>' +
+      '</div>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Supplier</th><th data-req="RC-24">Market</th><th>Category</th>' + (p.cur === 'points' ? '<th class="r">Points price</th>' : '') + '<th class="r" data-req="RC-24">' + (p.cur === 'points' ? 'Money value' : 'Price from the cashback balance') + '</th><th data-req="RC-22">Availability</th><th data-req="RC-20">Rank in this programme</th><th data-req="RC-20">In the bank catalogue</th></tr></thead><tbody>' +
       (V.length ? V.map(x => { const on = !pex(p.id, x.id); return '<tr data-req="RC-20 RC-21"><td style="min-width:12rem"><b>' + esc(x.name) + '</b><small>' + x.id + ' · SKU ' + x.sku + '</small></td><td>' + supOf(x.sup).name + '</td><td data-req="RC-24">' + x.mkt + '</td><td>' + x.cat + '</td>' + (p.cur === 'points' ? '<td class="r num">' + n0(x.pts) + '</td>' : '') + '<td class="r num" data-req="RC-24">' + cmoney(x) + '</td><td data-req="RC-22">' + stBadge(x.av) + '</td>' +
         '<td data-req="RC-20" style="min-width:12rem">' + rankCell(x) + '</td>' +
@@ -1002,7 +1002,7 @@ function rcProgItems(p) {
       '<div class="hrow sm muted" data-req="RC-28"><span>' + (L.length ? 'Showing ' + n0(first + 1) + ' to ' + n0(first + V.length) + ' of ' + n0(L.length) + ' items' : 'Showing 0 of 0 items') + '</span><span class="sp"></span>' +
       '<button class="btn ghost" data-rcpage="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>Previous</button><span>Page ' + n0(page) + ' of ' + n0(pages) + '</span>' +
       '<button class="btn ghost" data-rcpage="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>Next</button></div>' +
-      '<p class="sm muted" data-req="RC-20">This programme holds ' + n0(pool.length) + ' items from the suppliers and categories that are active for it. An excluded item does not appear to ' + esc(p.bank) + ' customers and takes no orders. The rank applies to this programme only. The supplier catalogue keeps its own order.</p>', '', 'RC-20 RC-21 RC-22 RC-24 RC-25 RC-28');
+      '', '', 'RC-20 RC-21 RC-22 RC-24 RC-25 RC-28');
 }
 /* Catalogues by bank (RC-20): one row for each supplier catalogue, with the banks that have it on. */
 const RCATS = () => [...new Set(CITEMS.map(x => x.sup + '|' + x.cat))].map(k => { const [sup, cat] = k.split('|'); return { sup, cat }; });
@@ -1024,7 +1024,7 @@ function rcBankSheet(sup, cat) {
       if (!ps.length) return '<label class="tck"><input type="checkbox" disabled><span><b>' + b.name + '</b><small>No programme yet.</small></span></label>';
       return ps.map(p => { const off = p.st === 'Suspended', c = CATSEL.find(x => x.prog === p.id && x.sup === sup && x.cat === cat);
         return '<label class="tck"><input type="checkbox" data-cbpick="' + p.id + '"' + (S.cbPick.includes(p.id) ? ' checked' : '') + (off ? ' disabled' : '') + '><span><b>' + b.name + ' · ' + esc(p.name) + '</b><small>' + b.tid + ' · ' + (p.cur === 'points' ? 'Pays with points' : 'Pays with the cashback balance') + (off ? ' · Programme suspended' : c && c.on ? ' · Active' + (c.by ? ', approved by ' + esc(c.by) : '') : ' · Not active') + '</small></span></label>'; }).join(''); }).join('') +
-    '</div><p class="fhint">Lune turns a catalogue on with the issuer\'s approval. The bank customers see its items when it is on.</p></fieldset>';
+    '</div></fieldset>';
 }
 function rcCatalogues() {
   const PP = PROGS.filter(p => p.cur === 'points' || CATSEL.some(c => c.prog === p.id));
@@ -1036,9 +1036,9 @@ function rcCatalogues() {
       '<td class="r num" data-req="RC-20">' + (c.on ? n0(CITEMS.filter(x => x.sup === c.sup && x.cat === c.cat && pex(p.id, x.id)).length) : '<span class="muted">None</span>') + '</td>' +
       '<td class="wrap" data-req="RC-20" style="min-width:12rem">' + (c.by ? c.by + '<small>' + c.date + '</small>' : '<span class="muted">Not recorded</span>') + '</td><td>' + stBadge(c.on ? 'Active' : 'Not active') + '</td>' +
       '<td><span class="hrow"><span class="sm muted">' + (c.on ? 'On' : 'Off') + '</span><button class="sw" role="switch" aria-checked="' + !!c.on + '" aria-label="' + esc(supOf(c.sup).name + ' ' + c.cat) + ' for ' + esc(p.name) + '" data-csel="' + CATSEL.indexOf(c) + '"><i></i></button></span></td></tr>').join('') + '</tbody></table></div>' +
-    '<div class="hrow"><button class="btn" data-go="redemption/catalogues/' + p.id + '">' + svg(I.gift) + 'Manage items for this programme</button><span class="sm muted" data-req="RC-20">' + n0(progItems(p.id).length) + ' items sit inside the active suppliers and categories. Include or exclude single items and rank the ones this bank wants first.</span></div>' +
-    '<p class="sm muted" data-req="RC-20">Lune turns a catalogue on with the issuer\'s approval. The bank has no switch of its own. A catalogue that is off shows no items to that bank\'s customers and takes no orders.</p>', '', 'RC-20 RC-17')).join('') +
-    (PROGS.some(p => !PP.includes(p)) ? '<p class="sm muted">No catalogue yet: ' + PROGS.filter(p => !PP.includes(p)).map(p => p.bank + ' · ' + p.name).join(', ') + '. Use Choose banks above to add one.</p>' : '');
+    '<div class="hrow"><button class="btn" data-go="redemption/catalogues/' + p.id + '">' + svg(I.gift) + 'Manage items for this programme</button></div>' +
+    '', '', 'RC-20 RC-17')).join('') +
+    (PROGS.some(p => !PP.includes(p)) ? '<p class="sm muted">No catalogue yet: ' + PROGS.filter(p => !PP.includes(p)).map(p => p.bank + ' · ' + p.name).join(', ') + '.</p>' : '');
 }
 function rcOrders() {
   const f = S.ro, q = f.q.trim().toLowerCase();
@@ -1060,19 +1060,19 @@ function rcOrders() {
       '<div class="hrow sm muted"><span>' + (L.length ? 'Showing ' + n0(first + 1) + ' to ' + n0(first + V.length) + ' of ' + n0(L.length) + ' orders' : 'Showing 0 of 0 orders') + '</span><span class="sp"></span>' +
       '<button class="btn ghost" data-ropage="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>Previous</button><span>Page ' + n0(page) + ' of ' + n0(pages) + '</span>' +
       '<button class="btn ghost" data-ropage="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>Next</button></div>' +
-      '<p class="sm muted" data-req="RC-41 LAF-113">The reward reference links the order to the points it debited. A failed, cancelled or reversed order returns the points to the lots they came from.</p>', '', 'RC-41 RC-61 RC-72 LAF-113');
+      '', '', 'RC-41 RC-61 RC-72 LAF-113');
 }
 
 /* ---------- 4b. Programmes (RFP addition): Lune operations configures. LuneHub shows the programme read only. ---------- */
 const modsOn = p => [CUR[p.cur][0]].concat(MODS.filter(m => p.mods[m[0]]).map(m => m[1])).join(', ');
 function pgProgrammes() {
   S.pf = null;
-  return head('', 'Programmes', 'Each bank can have several programmes. Lune operations configures them. The bank sees them read only in LuneHub.', '<button class="btn pri" data-go="programmes/new">' + svg(I.plus) + 'Create programme</button>' + legend()) +
+  return head('', 'Programmes', '', '<button class="btn pri" data-go="programmes/new">' + svg(I.plus) + 'Create programme</button>' + legend()) +
     '<div class="content">' +
     card('Programmes', 'Each bank is a separate tenant. Its programmes sit inside that tenant.', tagB('LAF-9') + tagB('LAF-21'),
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bank (tenant)</th><th>Programme</th><th>Status</th><th>Feature flags on</th><th>Point name</th><th>Updated</th></tr></thead><tbody>' +
       PROGS.map(p => '<tr style="cursor:pointer" data-row="programme/' + p.id + '"><td><b>' + p.bank + '</b><small>' + TID(p.bank) + '</small></td><td><button class="lnk" data-go="programme/' + p.id + '">' + p.name + '</button></td><td>' + stBadge(p.st) + '</td><td>' + modsOn(p) + '</td><td>' + (p.cur === 'points' && p.pts ? p.pts.name : '<span class="muted">Not used</span>') + '</td><td class="num">' + p.upd + '</td></tr>').join('') + '</tbody></table></div>' +
-      '<p class="sm muted" data-req="LAF-9">Only authorised Lune operations staff work across tenants. Their access is logged.</p>', '', 'LAF-9 LAF-21') +
+      '', '', 'LAF-9 LAF-21') +
     '</div>';
 }
 function pgProgramme(id) {
@@ -1080,42 +1080,42 @@ function pgProgramme(id) {
   const p = PROGS.find(x => x.id === id) || PROGS[0];
   const live = p.st === 'Live';
   const entity = card('Entity', 'Lune sets up each entity with its name, market, currency, logo and status.', tagB('LAF-10') + tagB('LAF-17') + tagB('LAF-13'),
-    '<dl class="kv"><dt>Programme name</dt><dd data-req="LAF-10">' + p.name + '</dd><dt>Bank (tenant)</dt><dd data-req="LAF-9">' + p.bank + ' <span class="muted sm" style="font-weight:500">' + TID(p.bank) + '</span></dd><dt>Market</dt><dd data-req="LAF-10 LAF-21">UAE</dd><dt>Currency</dt><dd data-req="LAF-13">AED <span class="muted sm" style="font-weight:500">Used for transaction values, point valuation and reporting</span></dd><dt>Logo</dt><dd data-req="LAF-10"><span class="phone-logo" style="display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:9999px;border:1px solid var(--border);font-size:.6875rem;font-weight:800;color:#0a634d">' + p.bank.split(' ').map(w => w[0]).join('') + '</span> ' + p.id + '-logo.png</dd><dt>Status</dt><dd data-req="LAF-17">' + stBadge(p.st) + '</dd></dl>' +
-    '<div class="hrow" data-req="LAF-17">' + (live ? '<button class="btn" data-pst="' + p.id + ':Suspended">Suspend</button>' : '<button class="btn pri" data-pst="' + p.id + ':Live">' + (p.st === 'Not active' ? 'Activate' : 'Reactivate') + '</button>') + '<span class="sm muted">Lune or the bank can activate, suspend and reactivate each programme by configuration. All history stays.</span></div>', '', 'LAF-10 LAF-17 LAF-13');
+    '<dl class="kv"><dt>Programme name</dt><dd data-req="LAF-10">' + p.name + '</dd><dt>Bank (tenant)</dt><dd data-req="LAF-9">' + p.bank + ' <span class="muted sm" style="font-weight:500">' + TID(p.bank) + '</span></dd><dt>Market</dt><dd data-req="LAF-10 LAF-21">UAE</dd><dt>Currency</dt><dd data-req="LAF-13">AED </dd><dt>Logo</dt><dd data-req="LAF-10"><span class="phone-logo" style="display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:9999px;border:1px solid var(--border);font-size:.6875rem;font-weight:800;color:#0a634d">' + p.bank.split(' ').map(w => w[0]).join('') + '</span> ' + p.id + '-logo.png</dd><dt>Status</dt><dd data-req="LAF-17">' + stBadge(p.st) + '</dd></dl>' +
+    '<div class="hrow" data-req="LAF-17">' + (live ? '<button class="btn" data-pst="' + p.id + ':Suspended">Suspend</button>' : '<button class="btn pri" data-pst="' + p.id + ':Live">' + (p.st === 'Not active' ? 'Activate' : 'Reactivate') + '</button>') + '</div>', '', 'LAF-10 LAF-17 LAF-13');
   const modules = card('Feature Flags', 'Each flag shows or hides the SDK component and turns the backend calculation on or off.', tagB('LAF-11'),
-    '<div class="fg" data-req="LAF-11"><span class="flabel" id="curL">Reward currency</span><div class="tabs" role="radiogroup" aria-labelledby="curL" style="justify-self:start">' + Object.keys(CUR).map(k => '<button type="button" class="tab" role="radio" aria-checked="' + (p.cur === k) + '" data-cur="' + p.id + ':' + k + '">' + CUR[k][0] + '</button>').join('') + '</div><p class="fhint">' + CUR[p.cur][1] + (p.cur === 'points' ? ' Points convert to cashback when the cardholder redeems.' : '') + '</p></div>' +
-    '<div class="stack" style="gap:.5rem">' + MODS.map(m => '<div class="mod' + (p.mods[m[0]] ? '' : ' off') + '" data-req="LAF-11"><span>' + m[1] + '<small class="sm muted" style="display:block;font-weight:500">SDK: ' + m[2] + '. Backend: ' + m[3] + '.</small></span><span class="hrow"><span class="sm muted">' + (p.mods[m[0]] ? 'On' : 'Off') + '</span><button class="sw" role="switch" aria-checked="' + !!p.mods[m[0]] + '" aria-label="' + m[1] + '" data-mod="' + p.id + ':' + m[0] + '"><i></i></button></span></div>').join('') + '</div>', '', 'LAF-11');
+    '<div class="fg" data-req="LAF-11"><span class="flabel" id="curL">Reward currency</span><div class="tabs" role="radiogroup" aria-labelledby="curL" style="justify-self:start">' + Object.keys(CUR).map(k => '<button type="button" class="tab" role="radio" aria-checked="' + (p.cur === k) + '" data-cur="' + p.id + ':' + k + '">' + CUR[k][0] + '</button>').join('') + '</div></div>' +
+    '<div class="stack" style="gap:.5rem">' + MODS.map(m => '<div class="mod' + (p.mods[m[0]] ? '' : ' off') + '" data-req="LAF-11"><span>' + m[1] + '</span><span class="hrow"><span class="sm muted">' + (p.mods[m[0]] ? 'On' : 'Off') + '</span><button class="sw" role="switch" aria-checked="' + !!p.mods[m[0]] + '" aria-label="' + m[1] + '" data-mod="' + p.id + ':' + m[0] + '"><i></i></button></span></div>').join('') + '</div>', '', 'LAF-11');
   const points = p.pts && p.cur === 'points' ? card('Points', 'Point name, earn and redemption valuation, validity and the order in which point lots are used. Lune sets these in the backend.', tagB('LAF-18 LAF-112') + tagB('LAF-113 LAF-116'),
-    '<dl class="kv"><dt>Point name (terminology shown in the bank app)</dt><dd data-req="LAF-18 LAF-112">' + p.pts.name + '</dd><dt>Earn valuation</dt><dd data-req="LAF-112">' + p.pts.earn + '</dd><dt>Redemption valuation</dt><dd data-req="LAF-112">' + p.pts.red + '</dd><dt>Point validity, months from the earn date</dt><dd data-req="LAF-113">' + p.pts.months + ' months <span class="muted sm" style="font-weight:500">Each point lot gets its own expiry date when the points are earned.</span></dd><dt>Points used first</dt><dd data-req="LAF-116">' + (p.pts.order === 'oldest' ? 'Oldest earn date first' : 'Earliest expiry first') + '</dd></dl>' +
-    '<div class="note" data-req="LAF-112">The bank asks for a change in writing. Lune operations makes it under Edit programme.</div>' +
-    '<p class="sm muted" data-req="LAF-116">Each redemption records the method applied and the lots it used.</p>', '', 'LAF-18 LAF-112 LAF-113 LAF-116') : '';
+    '<dl class="kv"><dt>Point name (terminology shown in the bank app)</dt><dd data-req="LAF-18 LAF-112">' + p.pts.name + '</dd><dt>Earn valuation</dt><dd data-req="LAF-112">' + p.pts.earn + '</dd><dt>Redemption valuation</dt><dd data-req="LAF-112">' + p.pts.red + '</dd><dt>Point validity, months from the earn date</dt><dd data-req="LAF-113">' + p.pts.months + ' months </dd><dt>Points used first</dt><dd data-req="LAF-116">' + (p.pts.order === 'oldest' ? 'Oldest earn date first' : 'Earliest expiry first') + '</dd></dl>' +
+    '' +
+    '', '', 'LAF-18 LAF-112 LAF-113 LAF-116') : '';
   const rates = p.rates && p.cur === 'points' ? card('Valuation Rates', 'Effective-dated point cost and liability valuation rates, by currency and by funding source.', tagB('LAF-130'),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Effective from</th><th>Currency</th><th>Funding source</th><th class="r">Point cost</th><th class="r">Liability valuation</th><th>Status</th></tr></thead><tbody>' +
     p.rates.map(r => '<tr data-req="LAF-130"><td class="num">' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td class="r num">AED ' + r[3] + ' per point</td><td class="r num">AED ' + r[4] + ' per point</td><td>' + stBadge(r[5]) + '</td></tr>').join('') + '</tbody></table></div>' +
-    '<div class="note" data-req="LAF-130">Lune sets these values in the backend. The bank asks for a change in writing.</div>', '', 'LAF-130') : '';
+    '', '', 'LAF-130') : '';
   if (p.mods.tiers && !p.tiers) p.tiers = [baseTier()];
   const tiers = p.tiers && p.mods.tiers ? card('Tiers', 'An ordered set of tiers. Each tier raises the base rate by its multiplier. Separate thresholds for upgrade, renewal, downgrade and requalification.', tagB('LAF-131 LAF-132 LAF-133 LAF-137') + tagB('LAF-142 LAF-134 LAF-138') + tagB('LAF-139 LAF-140'),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tier</th><th>Multiplier</th><th>Upgrade at</th><th>Renewal at</th><th>Downgrade</th><th>Requalification at</th><th>Or qualifies with card products</th></tr></thead><tbody>' +
     p.tiers.map((t, i) => '<tr data-req="' + (i ? 'LAF-131 LAF-133 LAF-142 LAF-137' : 'LAF-132 LAF-133') + '"><td><b>' + esc(t.name) + '</b>' + (i ? '' : '<small>Base tier</small>') + '</td><td class="num">' + multS(t.mult) + '</td><td class="num">' + (i ? tU(p, t.up) : 'Every customer') + '</td><td class="num">' + (i ? tU(p, t.renew) : '') + '</td><td class="num">' + (i ? 'Below ' + tU(p, t.down) : '') + '</td><td class="num">' + (i ? tU(p, t.requal) : '') + '</td><td>' + esc((t.cards || []).join(', ')) + '</td></tr>').join('') + '</tbody></table></div>' +
     '<dl class="kv"><dt>Assessment period</dt><dd data-req="LAF-134 LAF-138">Rolling 12 months, assessed every month and on demand</dd><dt>Qualifying measure</dt><dd data-req="LAF-136">Points earned in the period, or the number of purchases.' + (p.tiers.some(t => t.name === 'Platinum') ? ' Platinum also qualifies at 120 purchases in 12 months.' : '') + '</dd><dt>Effective date</dt><dd data-req="LAF-139">Upgrades, downgrades and renewals apply from an effective date. Each move is kept in the tier history and sends an event to the bank.</dd><dt>Base tier</dt><dd data-req="LAF-132">A customer is in Base when no higher tier condition is met.</dd></dl>' +
-    '<div class="note" data-req="LAF-140">Lune operations changes tiers on the bank\'s written request, so two parties approve each change.</div>' +
-    '<div class="hrow"><button class="btn" data-go="programme/' + p.id + '/tiers">Manage tiers</button><button class="btn ghost" data-toast="Tier evaluation started on demand.">Evaluate tiers now</button><span class="sm muted" data-req="LAF-138">Evaluation uses the thresholds above. It does not change them.</span></div>', '', 'LAF-131 LAF-132 LAF-133 LAF-137 LAF-142 LAF-134 LAF-138 LAF-139 LAF-140') : '';
+    '' +
+    '<div class="hrow"><button class="btn" data-go="programme/' + p.id + '/tiers">Manage tiers</button><button class="btn ghost" data-toast="Tier evaluation started on demand.">Evaluate tiers now</button></div>', '', 'LAF-131 LAF-132 LAF-133 LAF-137 LAF-142 LAF-134 LAF-138 LAF-139 LAF-140') : '';
   const gr = GAME[p.id] || [];
   const game = p.mods.game ? card('Missions, Streaks and Badges', 'Lune configures each rule for the programme, with no code change. The bank selects which rules run in LuneHub, then customers see their progress in the bank app.', tagB('LAF-205 LAF-206') + tagB('LAF-207 LAF-208'),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Rule</th><th>Trigger</th><th>Completion criteria</th><th>Reward</th><th>Valid</th><th data-req="LAF-55 LAF-159">Budget used</th><th>Status</th><th></th></tr></thead><tbody>' +
     (gr.length ? '' : '<tr><td colspan="8" class="muted">No rules yet. Add the first rule.</td></tr>') + gr.map((g, i) => '<tr data-req="' + g.rows + '"><td><b>' + g.name + '</b><small>' + g.type + '</small></td><td>' + g.trig + '</td><td class="wrap" style="min-width:15rem">' + g.crit + '</td><td>' + g.reward + '</td><td class="num">' + g.from + '<small>to ' + g.to + '</small></td><td class="num" data-req="LAF-55 LAF-159">' + (g.used || 0) + '%<small>of ' + (g.budget || '–') + ' points</small></td><td>' + stBadge(g.st) + '</td><td>' +
       (g.st === 'Draft' ? '<button class="btn" data-gtest="' + p.id + ':' + i + '" data-req="LAF-208">Test</button>' : g.st === 'Tested' ? '<button class="btn pri" data-goffer="' + p.id + ':' + i + '" data-req="LAF-208">Offer to bank</button>' : g.st === 'Offered to bank' ? '<span class="sm muted">Waiting for the bank</span>' : '<span class="sm muted">Live in the bank app</span>') + '</td></tr>').join('') + '</tbody></table></div>' +
     (S.gtest ? '<div class="note" data-req="LAF-208">Test of ' + S.gtest + ' on the last 90 days: 4,812 customers would complete it. Reward cost: 4.8M points, funded by ' + p.bank + '.</div>' : '') +
-    '<div class="hrow"><button class="btn" data-sheet="grule:' + p.id + '">' + svg(I.plus) + 'Add rule</button><span class="sm muted" data-req="LAF-208">A rule goes live only after the bank selects it.</span></div>', '', 'LAF-205 LAF-206 LAF-207 LAF-208') : '';
+    '<div class="hrow"><button class="btn" data-sheet="grule:' + p.id + '">' + svg(I.plus) + 'Add rule</button></div>', '', 'LAF-205 LAF-206 LAF-207 LAF-208') : '';
   const ev = EVENTS[p.id] || [];
   const events = p.mods.game && ev.length ? card('Event Rewards', 'Points for non-payment events that the bank sends: life events, product events, referrals and app use. The bank sets the points for each event and pays for them.', tagB('LAF-79 LAF-209 LAF-210'),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Event</th><th>Source</th><th class="r">Points</th><th>Limit</th><th>Funded by</th><th>Status</th></tr></thead><tbody>' +
     ev.map(x => '<tr data-req="' + x[4] + '"><td><b>' + x[0] + '</b></td><td>' + x[1] + '</td><td class="r num">' + x[2] + '</td><td>' + x[3] + '</td><td>' + p.bank + '</td><td>' + stBadge('Live') + '</td></tr>').join('') + '</tbody></table></div>' +
-    '<div class="hrow"><button class="btn" data-toast="Event reward drafted. The bank confirms the points and the funding.">' + svg(I.plus) + 'Add event reward</button><span class="sm muted" data-req="LAF-79">The bank sends each event by API or file.</span></div>', '', 'LAF-79 LAF-209 LAF-210') : '';
+    '<div class="hrow"><button class="btn" data-toast="Event reward drafted. The bank confirms the points and the funding.">' + svg(I.plus) + 'Add event reward</button></div>', '', 'LAF-79 LAF-209 LAF-210') : '';
   const hist = card('Change History', 'Before and after values, the user and the time for each change.', tagB('LIT-89') + tagB('LAF-100'),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Time</th><th>User</th><th>Object</th><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>' +
     p.hist.map(h => '<tr data-req="' + h[6] + '"><td class="num">' + h[0] + '</td><td>' + h[1] + '</td><td><b>' + h[2] + '</b></td><td>' + h[3] + '</td><td class="muted">' + h[4] + '</td><td><b>' + h[5] + '</b></td></tr>').join('') + '</tbody></table></div>', '', 'LIT-89 LAF-100');
-  return head('<a href="#" data-go="programmes" class="lnk">Programmes</a>', p.name, p.bank + ', UAE. Lune operations configures the programme. The bank sees it read only in LuneHub, Loyalty Programmes.', '<button class="btn" data-go="programme/' + p.id + '/edit">Edit programme</button>' + legend(), stBadge(p.st)) +
+  return head('<a href="#" data-go="programmes" class="lnk">Programmes</a>', p.name, p.bank + ', UAE', '<button class="btn" data-go="programme/' + p.id + '/edit">Edit programme</button>' + legend(), stBadge(p.st)) +
     '<div class="content"><div class="row2">' + entity + modules + '</div>' + points + rates + tiers + game + events + hist + '</div>';
 }
 
@@ -1161,12 +1161,12 @@ function pgProgForm(id) {
       fld('earn', 'Earn valuation, points for AED 1', 'type="number" inputmode="numeric" min="1"', f.earn ? n0(f.earn) + ' points = AED 1' : '', 'LAF-112') + fld('red', 'Redemption valuation, points for AED 1', 'type="number" inputmode="numeric" min="1"', f.red ? n0(f.red) + ' points = AED 1' : '', 'LAF-112') +
       fld('months', 'Point validity, months from the earn date', 'type="number" inputmode="numeric" min="1" max="60"', '', 'LAF-113') + '</div>' : ''), '', 'LAF-11 LAF-18 LAF-112 LAF-113 LAF-116');
   const flags = card('Feature Flags', '', tagB('LAF-11'),
-    '<div class="stack" style="gap:.5rem">' + MODS.map(m => '<div class="mod' + (f.mods[m[0]] ? '' : ' off') + '" data-req="LAF-11"><span>' + m[1] + '<small class="sm muted" style="display:block;font-weight:500">SDK: ' + m[2] + '. Backend: ' + m[3] + '.</small></span><span class="hrow"><span class="sm muted">' + (f.mods[m[0]] ? 'On' : 'Off') + '</span><button class="sw" role="switch" aria-checked="' + !!f.mods[m[0]] + '" aria-label="' + m[1] + '" data-pfmod="' + m[0] + '"><i></i></button></span></div>').join('') + '</div>', '', 'LAF-11');
+    '<div class="stack" style="gap:.5rem">' + MODS.map(m => '<div class="mod' + (f.mods[m[0]] ? '' : ' off') + '" data-req="LAF-11"><span>' + m[1] + '</span><span class="hrow"><span class="sm muted">' + (f.mods[m[0]] ? 'On' : 'Off') + '</span><button class="sw" role="switch" aria-checked="' + !!f.mods[m[0]] + '" aria-label="' + m[1] + '" data-pfmod="' + m[0] + '"><i></i></button></span></div>').join('') + '</div>', '', 'LAF-11');
   const n = Object.keys(E).length;
   const foot = '<div class="hrow" style="padding:.75rem 0 4rem;border-top:1px solid var(--border)">' +
     '<button class="btn" data-go="' + (p ? 'programme/' + p.id : 'programmes') + '">Cancel</button>' + (n ? '<span class="ferr" role="alert">Correct ' + n + ' field' + (n > 1 ? 's' : '') + ' above.</span>' : '') + '<span class="sp"></span>' +
     (p ? '' : '<span class="sm muted">The programme starts as Not active.</span>') + '<button class="btn pri" data-pfsave>' + (p ? 'Save changes' : 'Create programme') + '</button></div>';
-  return head('<a href="#" data-go="programmes" class="lnk">Programmes</a>' + (p ? ' / <a href="#" data-go="programme/' + p.id + '" class="lnk">' + p.name + '</a>' : ''), p ? 'Edit Programme' : 'Create Programme', p ? p.bank + ', UAE.' : '', '', p ? stBadge(p.st) : '') +
+  return head('<a href="#" data-go="programmes" class="lnk">Programmes</a>' + (p ? ' / <a href="#" data-go="programme/' + p.id + '" class="lnk">' + p.name + '</a>' : ''), p ? 'Edit Programme' : 'Create Programme', p ? p.bank + ', UAE' : '', '', p ? stBadge(p.st) : '') +
     '<div class="content" style="max-width:56rem">' + entity + reward + flags + foot + '</div>';
 }
 function pfSave() {
@@ -1230,17 +1230,17 @@ function pgTiers(id) {
   if (!p) return pgProgrammes();
   if (!S.tm || S.tm.id !== id) S.tm = { id, L: JSON.parse(JSON.stringify(p.tiers || [baseTier()])), err: {} };
   const T = S.tm, L = T.L, E = T.err, u = tUnit(p), cards = p.bank === 'Nova Bank' ? TG_CARDS : [];
-  const fi = (i, f, label, attrs, hint) => { const k = i + ':' + f; return '<div class="fg"><label for="tm-' + i + '-' + f + '">' + label + '</label><input class="field" id="tm-' + i + '-' + f + '" data-tm="' + i + ':' + f + '" value="' + esc(L[i][f] == null ? '' : L[i][f]) + '" autocomplete="off" ' + (attrs || '') + (E[k] ? ' aria-invalid="true"' : '') + '>' + (hint ? '<p class="fhint">' + hint + '</p>' : '') + (E[k] ? '<p class="ferr" role="alert">' + esc(E[k]) + '</p>' : '') + '</div>'; };
-  const num = 'type="number" inputmode="numeric" min="1"';
+  const fi = (i, f, label, attrs, unit) => { const k = i + ':' + f, id = 'tm-' + i + '-' + f; return '<div class="fg"><label for="' + id + '">' + label + '</label>' + (unit ? '<div style="position:relative">' : '') + '<input class="field" id="' + id + '" data-tm="' + i + ':' + f + '" value="' + esc(L[i][f] == null ? '' : L[i][f]) + '" autocomplete="off" ' + (attrs || '') + (unit ? ' aria-describedby="' + id + '-u" style="padding-right:3.75rem"' : '') + (E[k] ? ' aria-invalid="true"' : '') + '>' + (unit ? '<span id="' + id + '-u" class="muted sm" style="position:absolute;right:.875rem;top:50%;transform:translateY(-50%);pointer-events:none">' + unit + '</span></div>' : '') + (E[k] ? '<p class="ferr" role="alert">' + esc(E[k]) + '</p>' : '') + '</div>'; };
+  const num = 'type="text" inputmode="numeric" pattern="[0-9]*"';
   const rows = L.map((t, i) => '<fieldset class="fg" data-req="' + (i ? 'LAF-131 LAF-133 LAF-142 LAF-137' : 'LAF-132 LAF-133') + '" style="border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0">' +
     '<legend class="flabel" style="padding:0 6px">' + (i ? 'Tier ' + (i + 1) : 'Base tier') + '</legend>' +
     '<div class="row2" style="grid-template-columns:repeat(' + (i ? 6 : 2) + ',minmax(0,1fr))">' + fi(i, 'name', 'Name', 'maxlength="20"') +
-    (i ? fi(i, 'mult', 'Multiplier', 'type="number" inputmode="decimal" min="1" max="10" step="0.05"', multS(+t.mult || 1) + ' the base rate') + TF.map(f => fi(i, f[0], f[1], num, t[f[0]] !== '' && t[f[0]] != null && +t[f[0]] > 0 ? (f[0] === 'down' ? 'Below ' : '') + tU(p, +t[f[0]]) : u)).join('')
+    (i ? fi(i, 'mult', 'Multiplier', 'type="text" inputmode="decimal"', 'x') + TF.map(f => fi(i, f[0], f[1], num, p.cur === 'points' ? 'pts' : 'AED')).join('')
       : '<div class="fg"><span class="flabel">Multiplier</span><p class="b" style="margin:.5rem 0 0">1x <span class="muted sm" style="font-weight:500">Every customer starts here</span></p></div>') + '</div>' +
     (i && cards.length ? '<div class="fg" data-req="LAF-137"><span class="flabel">Or qualifies with card products</span><div class="hrow" style="flex-wrap:wrap;gap:.5rem 1rem">' + cards.map(c => '<label class="hrow sm" style="gap:.375rem"><input type="checkbox" data-tmcard="' + i + '|' + esc(c) + '"' + ((t.cards || []).includes(c) ? ' checked' : '') + '>' + esc(c) + '</label>').join('') + '</div></div>' : '') +
     (i ? '<div class="hrow"><span class="sp"></span><button class="btn ghost" data-tmdel="' + i + '">Remove ' + esc(t.name || 'tier') + '</button></div>' : '') + '</fieldset>').join('');
   const n = Object.keys(E).length;
-  return head('<a href="#" data-go="programmes" class="lnk">Programmes</a> / <a href="#" data-go="programme/' + p.id + '" class="lnk">' + esc(p.name) + '</a>', 'Manage Tiers', p.name + ', ' + p.bank + '. Customers move up at the upgrade value and keep a tier at the renewal value. ' + (p.cur === 'points' ? 'Values are points earned' : 'Values are card spend in AED') + ' in a rolling 12 months.', '', stBadge(p.st)) +
+  return head('<a href="#" data-go="programmes" class="lnk">Programmes</a> / <a href="#" data-go="programme/' + p.id + '" class="lnk">' + esc(p.name) + '</a>', 'Manage Tiers', p.name + ', ' + p.bank + (p.cur === 'points' ? 'Values are points earned' : 'Values are card spend in AED') + ' in a rolling 12 months.', '', stBadge(p.st)) +
     '<div class="content" style="max-width:72rem">' + rows +
     '<div class="hrow">' + (L.length < 8 ? '<button class="btn" data-tmadd>' + svg(I.plus) + 'Add tier</button>' : '<span class="sm muted">8 tiers is the limit.</span>') + '</div>' +
     '<div class="hrow" style="padding:.75rem 0 4rem;border-top:1px solid var(--border)"><button class="btn" data-go="programme/' + p.id + '">Cancel</button>' + (n ? '<span class="ferr" role="alert">Correct ' + n + ' field' + (n > 1 ? 's' : '') + ' above.</span>' : '') + '<span class="sp"></span><button class="btn pri" data-tmsave>Save tiers</button></div></div>';
@@ -1280,7 +1280,7 @@ function pgOps() {
       card('Promo Code Availability', 'Read from the affiliate network feed. Lune stops showing a code when it expires or runs out. Low availability alerts the support team.', tagB('OM-10.4 OM-4.11'),
         '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Campaign</th><th>Network</th><th>Banks and programmes</th><th>Code type</th><th class="r">Received</th><th class="r">Remaining</th><th>Valid till</th><th>Status</th></tr></thead><tbody>' +
         AFF.filter(a => a.type === 'Code').map(a => { const pc = a.rem / a.qty; return '<tr data-req="OM-10.4 OM-4.11"><td><b>' + a.m + ' · ' + a.c + '</b><small>' + a.id + '</small></td><td>' + a.net + '</td><td class="wrap" style="min-width:11rem">' + (a.as.length ? a.as.map(x => x[0] + ' · ' + x[1]).join('<br>') : '<span class="muted">Not assigned</span>') + '</td><td>' + a.code + '</td><td class="r num">' + n0(a.qty) + '</td><td class="r num">' + n0(a.rem) + ' <span class="sm muted">(' + Math.round(pc * 100) + '%)</span></td><td class="num">' + dmy(a.to) + '</td><td class="wrap">' + (pc < 0.1 ? '<span class="badge warn">Low</span> <span class="sm muted">Alert sent to the support team</span>' : stBadge('Active')) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-        '<p class="fhint" data-req="OM-8.16">Code renewal is coordinated with the merchant or the network partner before expiry.</p>', '', 'OM-10.4 OM-4.11 OM-8.16');
+        '', '', 'OM-10.4 OM-4.11 OM-8.16');
   }
   if (S.otab === 'events') {
     const f = S.ev, EP = PROGS.filter(p => (EVENTS[p.id] || []).length);
@@ -1318,7 +1318,7 @@ function pgOps() {
   if (S.otab === 'reprocess') body =
     card('Reprocess an Offer and Date', 'Re-run cashback matching for one offer and date. Each transaction can earn cashback only once.', tagB('OM-4.12 CL-9.8 OM-11.11'),
       '<div class="row3">' + sel('rpOff', 'Offer', OFFERS.filter(o => ['Offer live', 'Offer completed'].includes(o.st)).map(o => [o.id, o.t + ' · ' + o.bank]), S.reproc.off, 'OM-4.12 OM-11.11') + inp('rpDate', 'Date', S.reproc.date, 'OM-4.12 CL-9.8', 'type="date"') + sel('rpSrc', 'Source', [['run', 'Re-run cashback'], ['file', 'Replay the transaction file, then re-run']], 'run', 'CL-9.8') + '</div>' +
-      '<div class="hrow"><button class="btn pri" data-reproc>Reprocess</button><span class="sm muted">Deduplication by transaction ID prevents double cashback.</span></div>' +
+      '<div class="hrow"><button class="btn pri" data-reproc>Reprocess</button></div>' +
       (S.reproc.done ? '<div class="note" data-req="OM-4.12">Reprocess complete: 18,402 transactions checked, 37 new cashback entries, 0 duplicates.</div>' : ''), '', 'OM-4.12 CL-9.8 OM-11.11') +
     card('Recent Runs', 'A failed matching run retries automatically.', tagB('OM-4.12'),
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Run</th><th>Bank</th><th>Started</th><th>Trigger</th><th>Result</th></tr></thead><tbody>' + [['Daily run', 'Oasis Bank', 'Today 06:05', 'Schedule', 'Retry 1 of 3 running'], ['Daily run', 'Nova Bank', 'Today 05:58', 'Schedule', 'Completed'], ['Reprocess CR-1039, 07 Nov', 'Nova Bank', 'Yesterday 15:20', 'Sara Khalil', 'Completed']].map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + stBadge(r[4] === 'Completed' ? 'Completed' : 'In progress') + ' <span class="sm muted">' + (r[4] === 'Completed' ? '' : r[4]) + '</span></td></tr>').join('') + '</tbody></table></div>', '', 'OM-4.12');
@@ -1327,18 +1327,18 @@ function pgOps() {
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bank</th><th>Programmes</th><th class="r">Live offers</th><th>Status</th><th></th></tr></thead><tbody>' +
       BANKS.map(b => { const ps = PROGS.filter(p => p.bank === b.name), on = ps.some(p => p.st === 'Live'); return '<tr data-req="OM-11.7 CL-11.24"><td><b>' + b.name + '</b><small>' + b.tid + '</small></td><td class="wrap">' + ps.map(p => esc(p.name)).join('<br>') + '</td><td class="r num">' + (on ? n0(b.live || 0) : '0') + '</td><td>' + stBadge(on ? 'Live' : 'Suspended') + '</td><td>' + (on ? '<button class="btn" data-bst="' + esc(b.name) + ':Suspended" data-req="OM-11.7 CL-11.24">Suspend all activity</button>' : '<button class="btn pri" data-bst="' + esc(b.name) + ':Live" data-req="LAF-17">Reactivate</button>') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       '<p class="fhint" data-req="LAF-17 LIT-89">This suspends every programme of the bank. To suspend one programme, open it under Programmes. Each change goes into the programme change history with user and time.</p>', '', 'OM-11.7 CL-11.24 LAF-17');
-  return head('', 'Operations', 'Refunds for review, event rewards, reprocessing and bank suspension across all banks.', legend()) +
+  return head('', 'Operations', '', legend()) +
     '<div class="content">' + tabs('o', T, S.otab) + body + '</div>';
 }
 
 /* ---------- 5. Admin Users (real page) ---------- */
 function pgUsers() {
-  return head('', 'Admin Users', 'Lune operations users of Pulse Admin.', '<button class="btn pri" data-sheet="adduser">' + svg(I.plus) + 'Invite admin user</button>') +
+  return head('', 'Admin Users', '', '<button class="btn pri" data-sheet="adduser">' + svg(I.plus) + 'Invite admin user</button>') +
     '<div class="content">' + legend() +
     card('Admin Users', 'Admin reader, Admin writer and Super admin. Lune staff sign in through company single sign-on.', tagB('CL-9.14 OM-1.7') + tagB('CL-15.8'),
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Email</th><th data-req="CL-9.14 OM-1.7">Role</th><th>Joined</th><th>Actions</th></tr></thead><tbody>' +
       ADMINS.map((u, i) => '<tr><td><b>' + u[0] + '</b></td><td><select class="trigger" data-urole="' + i + '" aria-label="Role of ' + u[0] + '" style="width:10rem;height:2.25rem">' + ['Admin reader', 'Admin writer', 'Super admin'].map(r => '<option' + (u[1] === r ? ' selected' : '') + '>' + r + '</option>').join('') + '</select></td><td class="num">' + u[2] + '</td><td><button class="btn ghost" data-toast="Admin user removed.">Remove</button></td></tr>').join('') + '</tbody></table></div>' +
-      '<p class="sm muted" data-req="LAF-9">Only authorised Lune operations staff work across tenants. Their access is logged.</p>', '', 'CL-9.14 OM-1.7 CL-15.8 LAF-9') +
+      '', '', 'CL-9.14 OM-1.7 CL-15.8 LAF-9') +
     '<div class="grid2">' + card('Role Permissions', 'What each role can do.', tagB('CL-9.14 OM-1.7'),
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Permission</th><th>Admin reader</th><th>Admin writer</th><th>Super admin</th></tr></thead><tbody>' + [['See campaign requests, merchants, portfolio', 1, 1, 1], ['Create offers and send to bank', 0, 1, 1], ['Approve and revoke merchants', 0, 1, 1], ['Emergency pause', 0, 0, 1], ['Manage admin users', 0, 0, 1]].map(r => '<tr><td>' + r[0] + '</td>' + r.slice(1).map(v => '<td>' + (v ? '<span style="color:var(--primary);display:inline-block;width:1rem;height:1rem">' + svg(I.check) + '</span>' : '<span class="muted">·</span>') + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>', '', 'CL-9.14 OM-1.7') +
     planCard('Configurable Roles', 'Create roles with chosen permissions, including audit roles.', 'CL-9.14',
@@ -1383,13 +1383,13 @@ function grSheet() {
       (g.rtype !== 'Badge' ? inp('grPts', 'Points', g.pts, 'LAF-205', 'type="number" inputmode="numeric" min="1"') : '') + (g.rtype !== 'Points' ? inp('grBadge', 'Badge name', g.badge, 'LAF-207') : '') +
       (g.type === 'Streak' ? inp('grSteps', 'Reward thresholds', g.steps, 'LAF-206', '', 'Points at steps on the way, for example week 2: 50') : '') + '</div>' +
       inp('grBudget', 'Points budget for this rule', g.budget, 'LAF-55 LAF-159', 'type="number" inputmode="numeric" min="1"', 'The rule closes when the budget is used up.') +
-      '<p class="sm muted" data-req="LAF-79 LAF-209">' + PROGS[0].bank + ' funds the points. Each customer completes a rule once.</p>') +
+      '') +
     step(4, 'In the bank app', 'LAF-207', '<div class="row2">' + inp('grName', 'Name', g.name, 'LAF-207') + inp('grDesc', 'Short description', g.desc, 'LAF-207') + inp('grFrom', 'Valid from', g.from, 'LAF-205', 'type="date"') + inp('grTo', 'Valid to', g.to, 'LAF-205', 'type="date"') + '</div>' +
-      '<p class="sm muted" data-req="LAF-207">The app shows progress, for example 2 of ' + (g.type === 'Streak' ? g.runs : g.target) + ', and the badge when earned.</p>') +
+      '') +
     (S.grErr ? '<div class="note" data-req="LAF-98" style="background:#fdecec;color:#8a1c1c">' + esc(S.grErr) + '</div>' : '') +
     '<div class="note" data-req="LAF-205 LAF-208"><b>Rule:</b> ' + esc(grSummary(g)) + ' Budget ' + n0(+g.budget || 0) + ' points.</div>' +
     (S.grTried ? '<div class="note" data-req="LAF-208">Test on the last 90 days: 3,940 customers would complete it. Cost: ' + n0(3940 * (+g.pts || 0)) + ' points.</div>' : '') +
-    '<p class="sm muted" data-req="LAF-208">No code change. After the test, offer the rule to the bank. It goes live when the bank selects it in LuneHub.</p>';
+    '';
 }
 
 /* ---------- Sheets ---------- */
@@ -1397,8 +1397,8 @@ function sheet() {
   const s = S.sheet; if (!s) return '';
   let h = '', b = '', f = '';
   if (s === 'invite') { h = 'Invite Merchant'; b = '<div class="tags">' + tagB('OM-3.1') + '</div>' + inp('ivLegal', 'Legal name', 'Arabica Coffee Trading LLC', 'OM-3.1') + inp('ivTrade', 'Trading name', '%Arabica', 'OM-3.1') + sel('ivRegion', 'Region', ['UAE'], 'UAE', 'OM-3.1') + inp('ivLogo', 'Logo', 'arabica-logo.png', 'OM-3.1', 'readonly') + inp('ivUser', 'Account user email', 'owner@arabica.ae', 'OM-3.1', 'type="email" inputmode="email"') +
-      '<p class="sm muted" data-req="OM-3.1">The merchant can also self-register in the merchant portal.</p><div class="note" data-req="OM-3.2">The merchant stays Pending approval until Lune operations records the compliance screening.</div>'; f = '<button class="btn pri" data-invite>Send invitation</button>'; }
-  if (s.startsWith('mact:')) { const [, id, act] = s.split(':'); const m = MERCHANTS.find(x => x.id === id); h = act.charAt(0).toUpperCase() + act.slice(1) + ': ' + m.name; b = '<div class="tags">' + tagB('OM-3.3') + '</div>' + sel('mReason', 'Reason code', act === 'Approve' ? ['Onboarding checks complete'] : act === 'Reject' ? ['Failed compliance screening', 'Incomplete documents', 'Duplicate merchant'] : act === 'Revoke access' ? ['Compliance status changed', 'Merchant request', 'Contract ended'] : ['Compliance issue resolved', 'Merchant request'], '', 'OM-3.3') + '<div class="fg"><label for="mNote">Comment</label><textarea class="field textarea" id="mNote"></textarea></div>' + (act === 'Revoke access' ? '<div class="note dep">Deactivates this merchant and all associated users. All active API tokens are revoked immediately.</div>' : '') + '<p class="sm muted">The action and reason go into the audit history.</p>'; f = '<button class="btn pri" data-mact="' + id + ':' + act + '">' + act.charAt(0).toUpperCase() + act.slice(1) + '</button>'; }
+      ''; f = '<button class="btn pri" data-invite>Send invitation</button>'; }
+  if (s.startsWith('mact:')) { const [, id, act] = s.split(':'); const m = MERCHANTS.find(x => x.id === id); h = act.charAt(0).toUpperCase() + act.slice(1) + ': ' + m.name; b = '<div class="tags">' + tagB('OM-3.3') + '</div>' + sel('mReason', 'Reason code', act === 'Approve' ? ['Onboarding checks complete'] : act === 'Reject' ? ['Failed compliance screening', 'Incomplete documents', 'Duplicate merchant'] : act === 'Revoke access' ? ['Compliance status changed', 'Merchant request', 'Contract ended'] : ['Compliance issue resolved', 'Merchant request'], '', 'OM-3.3') + '<div class="fg"><label for="mNote">Comment</label><textarea class="field textarea" id="mNote"></textarea></div>' + (act === 'Revoke access' ? '<div class="note dep">Deactivates this merchant and all associated users. All active API tokens are revoked immediately.</div>' : '') + ''; f = '<button class="btn pri" data-mact="' + id + ':' + act + '">' + act.charAt(0).toUpperCase() + act.slice(1) + '</button>'; }
   if (s.startsWith('grule:')) { h = 'Add Rule'; b = grSheet(); f = '<button class="btn" data-gtry>Test</button><button class="btn pri" data-gsave="' + s.slice(6) + '">Save draft</button>'; }
   if (s.startsWith('rcbank:')) { const [sup, cat] = s.slice(7).split('|'); h = 'Banks for ' + supOf(sup).name + ' · ' + cat; b = rcBankSheet(sup, cat); f = '<button class="btn pri" data-cbsave="' + esc(sup + '|' + cat) + '">Save banks</button>'; }
   if (s.startsWith('aff:')) { const a = AFF.find(x => x.id === s.slice(4)); h = a.m + ' · ' + a.c; b = affSheet(a); f = '<button class="btn pri" data-afsave="' + a.id + '">Save assignment</button>'; }
@@ -1408,11 +1408,11 @@ function sheet() {
     b = '<div class="tags">' + tagB('RC-25') + tagB('RC-20') + '</div><dl class="kv"><dt>Programme</dt><dd>' + p.bank + ' · ' + p.name + '</dd>' +
       '<dt>Items affected</dt><dd><b>' + n0(L.length) + '</b> of ' + n0(progItems(pid).length) + ' items in this programme</dd>' +
       '<dt>Filters now</dt><dd>' + rcFilterText() + '</dd><dt>Change</dt><dd>' + (on ? 'Included and shown to the bank customers' : 'Excluded and hidden from the bank customers') + '</dd></dl>' +
-      '<div class="note" data-req="RC-20">' + (on ? 'An included item appears in the catalogue and takes orders.' : 'An excluded item does not appear to the bank customers and takes no orders. Pulse also clears its rank.') + '</div>' +
+      '' +
       '<p class="sm muted" data-req="RC-25">The action applies to the ' + n0(L.length) + ' matching item' + (L.length === 1 ? '' : 's') + ' only. Items outside the filters do not change.</p>';
     f = '<button class="btn pri" data-rcbulk="' + pid + ':' + act + '"' + (L.length ? '' : ' disabled') + '>' + (on ? 'Include ' : 'Exclude ') + n0(L.length) + ' item' + (L.length === 1 ? '' : 's') + '</button>';
   }
-  if (s === 'adduser') { h = 'Invite Admin User'; b = '<div class="tags">' + tagB('CL-9.14 CL-15.8') + '</div>' + inp('auEmail', 'Work email', 'new.user@lunedata.io', 'CL-15.8', 'type="email" inputmode="email"') + sel('auRole', 'Role', ['Admin reader', 'Admin writer', 'Super admin'], 'Admin reader', 'CL-9.14') + '<p class="sm muted">The user signs in through company single sign-on.</p>'; f = '<button class="btn pri" data-toast="Invitation sent." data-close>Invite</button>'; }
+  if (s === 'adduser') { h = 'Invite Admin User'; b = '<div class="tags">' + tagB('CL-9.14 CL-15.8') + '</div>' + inp('auEmail', 'Work email', 'new.user@lunedata.io', 'CL-15.8', 'type="email" inputmode="email"') + sel('auRole', 'Role', ['Admin reader', 'Admin writer', 'Super admin'], 'Admin reader', 'CL-9.14') + ''; f = '<button class="btn pri" data-toast="Invitation sent." data-close>Invite</button>'; }
   if (s.startsWith('att:')) { const j = s.lastIndexOf(':'), m = s.slice(4, j), k = s.slice(j + 1), a = (OFFER_ART[m] || {})[k]; h = (k === 'cover' ? 'Cover' : 'Logo') + ' · ' + m; b = a ? '<div class="att-big ' + k + '"><img src="' + a.src + '" alt="' + esc((k === 'cover' ? 'Cover image for ' : 'Logo of ') + m) + '"></div><dl class="kv"><dt>File</dt><dd>' + esc(a.file) + '</dd><dt>Size</dt><dd>' + a.w + ' × ' + a.h + ' px</dd><dt>Uploaded by</dt><dd>' + esc(m) + ' merchant admin</dd></dl>' : '<p class="sm muted">No attachment.</p>'; }
   if (s === 'reject') { h = 'Reject with Reason'; b = '<div class="tags">' + tagB('CL-11.21') + '</div><div class="fg"><label for="rjWhy">Reason</label><textarea class="field textarea" id="rjWhy">Cover image does not meet brand guidelines.</textarea></div><p class="sm muted">The reason goes to the merchant.</p>'; f = '<button class="btn pri" data-toast="Rejected. The reason goes to the merchant." data-close>Reject</button>'; }
   if (s.startsWith('sendbank:')) {
@@ -1420,7 +1420,7 @@ function sheet() {
     h = have.length ? 'Send to another bank' : 'Send to banks';
     b = '<div class="tags">' + tagB('OM-2.1 MS-55') + tagB('OM-2.8') + '</div><dl class="kv"><dt>Offer</dt><dd>' + esc(o.t) + '</dd><dt>Banks now</dt><dd>' + (have.length ? have.join(', ') : 'None yet') + '</dd></dl>' +
       (left.length ? '<div data-req="OM-2.1 MS-55">' + tenDD('pick', 'data-pick', 'Tenants (banks)', S.pick, false, { skip: b => have.includes(b.name), txt: b => ' · ' + b.prog }) + '</div>' +
-        '<div class="note" data-req="OM-2.8 CL-11.3 CL-3.13">Each bank reviews the offer in LuneHub and selects card programmes or BINs. The offer keeps the same offer ID at every bank.</div>'
+        ''
         : '<p class="sm muted">This offer is already at every bank.</p>');
     f = left.length ? '<button class="btn pri" data-sendbanks="' + o.id + '"' + (S.pick.length ? '' : ' disabled') + '>' + (S.pick.length > 1 ? 'Send to ' + S.pick.length + ' banks' : 'Send to bank') + '</button>' : '';
   }
