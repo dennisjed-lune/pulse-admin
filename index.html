@@ -756,11 +756,7 @@ function pgMerchants() {
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Region</th><th>Active</th><th data-req="OM-3.2">Compliance screening</th><th>Created</th><th data-req="OM-3.3"></th></tr></thead><tbody>' +
       MERCHANTS.map(m => '<tr><td><button class="lnk" data-go="merchant/' + m.id + '">' + m.name + '</button><small>' + m.legal + '</small></td><td>' + m.region + '</td><td>' + stBadge(m.st) + '</td><td>' + stBadge(m.screen) + '</td><td class="num">' + m.created + '</td><td><div class="hrow">' +
         (m.st === 'Pending approval' ? '<button class="btn pri" data-sheet="mact:' + m.id + ':Approve">Approve</button><button class="btn" data-sheet="mact:' + m.id + ':Reject">Reject</button>' : '<button class="btn ghost" data-go="merchant/' + m.id + '">Open</button>') + '</div></td></tr>').join('') + '</tbody></table></div>' +
-      '', '', 'OM-3.1 OM-3.3 OM-3.2 OM-3.8') +
-    '<div class="grid2">' + card('Audit History', 'Every merchant action, with the reason.', tagB('OM-3.3'),
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Merchant</th><th>Action</th><th>Reason</th><th>By</th></tr></thead><tbody>' + [['06 Dec 2026', 'Swarovski', 'Screening passed', 'Due-diligence and sanctions screening recorded', 'Kareem Elmetwally'], ['15 May 2026', 'Gulf Lifestyle Group', 'Approved', 'Onboarding checks complete', 'Saad Anjum']].map(x => '<tr data-req="OM-3.3"><td class="num" style="white-space:nowrap">' + x[0] + '</td><td><b>' + x[1] + '</b></td><td>' + (x[2] === 'Access revoked' ? stBadge('Inactive').replace('Inactive', 'Access revoked') : esc(x[2])) + '</td><td class="wrap">' + esc(x[3]) + '</td><td style="white-space:nowrap">' + x[4] + '</td></tr>').join('') + '</tbody></table></div>', '', 'OM-3.3') +
-    planCard('Document Expiry Tracking', 'Track expiry dates of merchant compliance documents.', 'OM-3.2',
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Merchant</th><th>Document</th><th>Expires</th></tr></thead><tbody><tr><td>Cafe Rider</td><td>Trade licence</td><td>' + stBadge('Expired') + ' 30 Oct 2026</td></tr><tr><td>Jones the Grocer</td><td>Trade licence</td><td>14 Jan 2027</td></tr></tbody></table></div>') + '</div>';
+      '', '', 'OM-3.1 OM-3.3 OM-3.2 OM-3.8');   // Audit History and Document Expiry Tracking removed (Dennis, 15 Dec 2026)
   return head('', 'Merchants', '', '<button class="btn pri" data-sheet="invite">' + svg(I.plus) + 'Invite Merchant</button>') +
     '<div class="content">' + legend() + body + '</div>';
 }
