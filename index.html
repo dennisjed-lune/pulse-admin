@@ -1345,7 +1345,7 @@ function pgProgramme(id) {
   const tiers = p.tiers && p.mods.tiers ? card('Tiers', '', tagB('LAF-131 LAF-132 LAF-133 LAF-137') + tagB('LAF-142 LAF-134 LAF-138') + tagB('LAF-139 LAF-140'),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tier</th><th>Multiplier</th><th>Threshold</th><th>Or qualifies with card products</th></tr></thead><tbody>' +
     p.tiers.map((t, i) => '<tr data-req="' + (i ? 'LAF-131 LAF-133 LAF-142 LAF-137' : 'LAF-132 LAF-133') + '"><td><b>' + esc(t.name) + '</b>' + (i ? '' : '<small>Base tier</small>') + '</td><td class="num">' + multS(t.mult) + '</td><td class="num">' + (i ? tU(p, t.up) : 'Every customer') + '</td><td>' + esc((t.cards || []).join(', ')) + '</td></tr>').join('') + '</tbody></table></div>' +
-    '<dl class="kv"><dt>Qualifying measure</dt><dd data-req="LAF-136">Points balance. Points expire ' + ((p.pts && p.pts.months) || 12) + ' months after they are earned.</dd><dt>Tier moves</dt><dd data-req="LAF-134 LAF-142">The customer is in the highest tier whose threshold their balance meets. The tier changes on the day the balance crosses a threshold, also after a redemption.</dd><dt>Tier date</dt><dd data-req="LAF-139">Pulse records the date of each tier change and sends an event to the bank. A purchase earns the multiplier of the tier on the purchase date.</dd><dt>Base tier</dt><dd data-req="LAF-132">A customer is in Base when no higher tier condition is met.</dd></dl>' +
+    '<dl class="kv"><dt>Qualifying measure</dt><dd data-req="LAF-136">Points earned in the last 12 months. Using points does not lower it.</dd><dt>Tier moves</dt><dd data-req="LAF-134 LAF-142">The customer is in the highest tier whose threshold their earned points meet. The tier changes on the day the earned points cross a threshold.</dd><dt>Tier date</dt><dd data-req="LAF-139">Pulse records the date of each tier change.</dd><dt>Base tier</dt><dd data-req="LAF-132">A customer is in Base when no higher tier condition is met.</dd></dl>' +
     '' +
     '<div class="hrow"><button class="btn" data-go="programme/' + p.id + '/tiers">Manage tiers</button></div>', '', 'LAF-131 LAF-132 LAF-133 LAF-137 LAF-142 LAF-134 LAF-138 LAF-139 LAF-140') : '';
   const gr = GAME[p.id] || [];
@@ -1455,7 +1455,7 @@ const tUnit = p => p.cur === 'points' ? 'pts' : 'AED spend';
 const tU = (p, v) => v == null || v === '' ? '–' : p.cur === 'points' ? n0(v) + ' pts' : 'AED ' + n0(v);
 const baseTier = () => ({ name: 'Base', mult: 1, up: null, renew: null, down: null, requal: null, cards: [] });
 const progSave = p => { p.upd = nowS().slice(0, 11); if (window.__PS_PROG) window.__PS_PROG(p); };
-const TF = [['up', 'Threshold']];   // one threshold per tier, on the points balance (Saad Anjum and Dennis, 14 Dec 2026)
+const TF = [['up', 'Threshold']];   // one threshold per tier, on the points earned in 12 months (Dennis, 15 Dec 2026)
 function tmCheck(L) {
   const E = {}, seen = {};
   L.forEach((t, i) => {
@@ -2558,21 +2558,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     if (d.validate != null && SOURCED[+d.validate]) PS.move(SOURCED[+d.validate].id, 'validate').catch(fail);
   }, true);
 
-  /* Small reset control, bottom left, hidden while a sheet or dialog is open */
-  var bar = document.createElement('div');
-  bar.id = 'ps-bar';
-  bar.innerHTML = '<span id="ps-dot" aria-hidden="true"><\/span><span id="ps-txt">Shared data<\/span><button type="button" data-psreset>Reset<\/button>';
-  var st = document.createElement('style');
-  st.textContent = 'body:has([role="dialog"][aria-modal="true"]) #ps-bar{display:none}' +   // out of the way of sheets and their buttons (Dennis, 14 Dec 2026)
-    '#ps-bar{position:fixed;left:1rem;bottom:1rem;z-index:30;display:flex;align-items:center;gap:.5rem;padding:.375rem .5rem .375rem .75rem;border:1px solid var(--border,#e4e4e7);border-radius:9999px;background:#fff;font-size:.75rem;font-weight:500;line-height:1;color:#52525b;box-shadow:0 1px 2px rgba(0,0,0,.06)}' +
-    '#ps-dot{width:.5rem;height:.5rem;border-radius:9999px;background:#a1a1aa}#ps-bar.on #ps-dot{background:#16a34a}' +
-    '#ps-bar button{min-height:2rem;padding:0 .75rem;border-radius:9999px;border:1px solid var(--border,#e4e4e7);background:#fff;font-size:.75rem;font-weight:600;font-family:inherit;color:#0a634d;cursor:pointer}';
-  document.head.appendChild(st); document.body.appendChild(bar);
-
-  PS.subscribe(function (s, from) {
-    apply(s);
-    if (from === 'live') { bar.classList.add('on'); document.getElementById('ps-txt').textContent = 'Shared data · live'; }
-  });
+  PS.subscribe(function (s) { apply(s); });   // no Shared data bar: it got in the way in the demo (Dennis, 15 Dec 2026)
 
   // Gift card orders (015): the wallet's YouGotaGift orders show in Redemption Catalogue -> Orders next to the Cosmo transfers.
   window.__PS_GIFT_ORDER = function (o) {

@@ -1115,7 +1115,7 @@ function pgProgramme(id) {
   const tiers = p.tiers && p.mods.tiers ? card('Tiers', '', tagB('LAF-131 LAF-132 LAF-133 LAF-137') + tagB('LAF-142 LAF-134 LAF-138') + tagB('LAF-139 LAF-140'),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tier</th><th>Multiplier</th><th>Threshold</th><th>Or qualifies with card products</th></tr></thead><tbody>' +
     p.tiers.map((t, i) => '<tr data-req="' + (i ? 'LAF-131 LAF-133 LAF-142 LAF-137' : 'LAF-132 LAF-133') + '"><td><b>' + esc(t.name) + '</b>' + (i ? '' : '<small>Base tier</small>') + '</td><td class="num">' + multS(t.mult) + '</td><td class="num">' + (i ? tU(p, t.up) : 'Every customer') + '</td><td>' + esc((t.cards || []).join(', ')) + '</td></tr>').join('') + '</tbody></table></div>' +
-    '<dl class="kv"><dt>Qualifying measure</dt><dd data-req="LAF-136">Points balance. Points expire ' + ((p.pts && p.pts.months) || 12) + ' months after they are earned.</dd><dt>Tier moves</dt><dd data-req="LAF-134 LAF-142">The customer is in the highest tier whose threshold their balance meets. The tier changes on the day the balance crosses a threshold, also after a redemption.</dd><dt>Tier date</dt><dd data-req="LAF-139">Pulse records the date of each tier change and sends an event to the bank. A purchase earns the multiplier of the tier on the purchase date.</dd><dt>Base tier</dt><dd data-req="LAF-132">A customer is in Base when no higher tier condition is met.</dd></dl>' +
+    '<dl class="kv"><dt>Qualifying measure</dt><dd data-req="LAF-136">Points earned in the last 12 months. Using points does not lower it.</dd><dt>Tier moves</dt><dd data-req="LAF-134 LAF-142">The customer is in the highest tier whose threshold their earned points meet. The tier changes on the day the earned points cross a threshold.</dd><dt>Tier date</dt><dd data-req="LAF-139">Pulse records the date of each tier change.</dd><dt>Base tier</dt><dd data-req="LAF-132">A customer is in Base when no higher tier condition is met.</dd></dl>' +
     '' +
     '<div class="hrow"><button class="btn" data-go="programme/' + p.id + '/tiers">Manage tiers</button></div>', '', 'LAF-131 LAF-132 LAF-133 LAF-137 LAF-142 LAF-134 LAF-138 LAF-139 LAF-140') : '';
   const gr = GAME[p.id] || [];
@@ -1225,7 +1225,7 @@ const tUnit = p => p.cur === 'points' ? 'pts' : 'AED spend';
 const tU = (p, v) => v == null || v === '' ? '–' : p.cur === 'points' ? n0(v) + ' pts' : 'AED ' + n0(v);
 const baseTier = () => ({ name: 'Base', mult: 1, up: null, renew: null, down: null, requal: null, cards: [] });
 const progSave = p => { p.upd = nowS().slice(0, 11); if (window.__PS_PROG) window.__PS_PROG(p); };
-const TF = [['up', 'Threshold']];   // one threshold per tier, on the points balance (Saad Anjum and Dennis, 14 Dec 2026)
+const TF = [['up', 'Threshold']];   // one threshold per tier, on the points earned in 12 months (Dennis, 15 Dec 2026)
 function tmCheck(L) {
   const E = {}, seen = {};
   L.forEach((t, i) => {
