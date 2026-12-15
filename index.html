@@ -940,17 +940,17 @@ function affCampaigns() {
   const f = S.af, q = f.q.trim().toLowerCase();
   const L = AFF.filter(a => (!f.net || a.net === f.net) && (!f.bank || a.as.some(x => x[0] === f.bank)) && (!q || (a.id + ' ' + a.m + ' ' + a.c).toLowerCase().includes(q)));
   const clicks = L.reduce((t, a) => t + a.clicks, 0), sales = L.reduce((t, a) => t + a.sales, 0);
-  return '<div class="mrow">' + mc('Campaigns', L.length, 'From ' + NETS.length + ' networks', 'CL-3.1') + mc('Assigned to banks', L.filter(a => a.as.length).length, 'One campaign can go to many banks', 'OM-2.1') + mc('Clicks, last 30 days', n0(clicks), 'Tracked by sub-ID', 'OM-6.8') + mc('Attributed sales, last 30 days', aed(sales), 'Reported by the networks', 'CL-3.1') + '</div>' +
+  return '<div class="mrow">' + mc('Campaigns', L.length, 'From ' + NETS.length + ' networks', 'CL-3.1') + mc('Assigned to banks', L.filter(a => a.as.length).length, 'One campaign can go to many banks', 'OM-2.1') + mc('Clicks, last 30 days', n0(clicks), 'Tracked by sub-ID', 'OM-6.8') + '</div>' +
     card('Affiliate Campaigns', '', tagB('CL-3.1 OM-2.1') + tagB('OM-4.10 OM-4.11 MS-17'),
       '<div class="search"><input class="field" id="afq" type="search" placeholder="Search campaign, merchant or ID" aria-label="Search campaign, merchant or ID" value="' + esc(f.q) + '" autocomplete="off">' +
       sel('afnet', '', [['', 'Network: All']].concat(NETS.map(n => [n[0], n[0]])), f.net, '', 'aria-label="Network" style="width:12rem"') +
       sel('afbank', '', [['', 'Bank: All']].concat(BANKS.map(b => [b.name, b.name])), f.bank, '', 'aria-label="Bank" style="width:12rem"') +
       '<button class="btn ghost" data-afreset>Reset filters</button></div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Campaign</th><th>Network</th><th>Type</th><th>Reward</th><th>Valid</th><th data-req="OM-2.1">Banks and programmes</th><th class="r" data-req="OM-6.8">Clicks</th><th class="r">Attributed sales</th></tr></thead><tbody>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Campaign</th><th>Network</th><th>Type</th><th>Reward</th><th>Valid</th><th data-req="OM-2.1">Banks and programmes</th><th class="r" data-req="OM-6.8">Clicks</th></tr></thead><tbody>' +
       (L.length ? L.map(a => '<tr data-req="CL-3.1 OM-2.1' + (a.type === 'Code' ? ' OM-4.10 OM-4.11' : '') + '" style="cursor:pointer" data-afrow="' + a.id + '"><td style="min-width:11rem"><button class="lnk" data-sheet="aff:' + a.id + '">' + a.m + ' · ' + a.c + '</button><small>' + a.id + '</small></td><td>' + a.net + '<small>' + NETS.find(n => n[0] === a.net)[1] + '</small></td><td style="white-space:nowrap">' + (a.type === 'Code' ? 'Promo code<small>' + a.code + (a.qty ? ' · ' + n0(a.rem) + ' of ' + n0(a.qty) + ' left' : '') + '</small>' + (a.qty && a.rem / a.qty < 0.1 ? ' <span class="badge warn" data-req="OM-10.4 OM-4.11">Low codes</span>' : '') : 'Tracking link') + '</td><td>' + a.rw + '<small>Commission ' + a.com + '</small></td><td class="num sm">' + dmy(a.from) + '<small>to ' + dmy(a.to) + '</small></td>' +
         '<td data-req="OM-2.1" style="min-width:12rem">' + (a.as.length ? a.as.map(x => '<div class="hrow" style="justify-content:space-between;gap:.5rem;padding:.125rem 0"><span><b>' + x[0] + '</b><small>' + x[1] + '</small></span>' + onOff(x[2]) + '</div>').join('') : '<span class="muted">Not assigned</span>') + '</td>' +
-        '<td class="r num" data-req="OM-6.8">' + n0(a.clicks) + '</td><td class="r num">' + aed(a.sales) + '</td></tr>').join('')
-        : '<tr><td colspan="8" class="muted">No campaigns match these filters.</td></tr>') + '</tbody></table></div>' +
+        '<td class="r num" data-req="OM-6.8">' + n0(a.clicks) + '</td></tr>').join('')
+        : '<tr><td colspan="7" class="muted">No campaigns match these filters.</td></tr>') + '</tbody></table></div>' +
       '<div class="hrow sm muted"><span>Showing ' + n0(L.length) + ' of ' + n0(AFF.length) + ' campaigns</span></div>', '', 'CL-3.1 OM-2.1 OM-4.10 OM-4.11 MS-17') +
     card('Network Connections', '', tagB('OM-4.11 OM-10.4') + tagB('OM-8.15'),
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Network</th><th>Connection</th><th>Syncs</th><th>Sub-ID parameter</th><th class="r">Campaigns</th><th>Last sync</th><th>Status</th><th></th></tr></thead><tbody>' +
