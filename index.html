@@ -933,9 +933,8 @@ const APST = ['Pending', 'Confirmed', 'Cancelled', 'In review'];
 const apWait = x => x.st === 'Pending' ? 'Waiting for ' + x.net + ' to confirm the sale. Hold of ' + affOf(x.cid).hold + ' days, by ' + dmy(x.due) + '.' : x.why;
 const onOff = st => '<span class="badge ' + (st === 'On' ? 'ok' : 'out') + '">' + st + '</span>';
 function pgAffiliate() {
-  const T = [['campaigns', 'Campaigns and networks'], ['purchases', 'Attributed purchases']];
-  return head('', 'Affiliate Ledger', '', legend()) +
-    '<div class="content">' + tabs('a', T, S.atab) + (S.atab === 'purchases' ? affPurchases() : affCampaigns()) + '</div>';
+  return head('', 'Affiliate Ledger', '', legend()) +   // campaigns and networks only: Attributed purchases removed (Dennis, 15 Dec 2026)
+    '<div class="content">' + affCampaigns() + '</div>';
 }
 function affCampaigns() {
   const f = S.af, q = f.q.trim().toLowerCase();
@@ -1674,7 +1673,7 @@ function render() {
   if (r.page.startsWith('mc-')) { history.replaceState(null, '', '#requests'); r.page = 'requests'; }
   if (r.page === 'offers' || r.page === 'sourced' || (r.page === 'merchants' && r.a === 'sourced')) { history.replaceState(null, '', '#requests'); r.page = 'requests'; r.a = ''; }
   if (r.page === 'operations' && r.a) S.otab = r.a;
-  if (r.page === 'affiliate' && r.a) S.atab = r.a;
+  if (r.page === 'affiliate') S.atab = 'campaigns';
   if (r.page === 'redemption' && r.a) S.rtab = r.a;
   S.rprog = r.page === 'redemption' && r.a === 'catalogues' ? r.b : '';
   $('#side').innerHTML = side(r);
