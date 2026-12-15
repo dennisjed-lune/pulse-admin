@@ -416,7 +416,7 @@ function pgRequests() {
       '<div class="search" data-req="OM-1.14">' + sel('fregion', '', [['', 'Region: All'], ['UAE', 'UAE']], S.fregion, '', 'aria-label="Region" style="width:11rem"') + sel('fmerch', '', [['', 'Merchant: All']].concat([...new Set(REQS.map(r => r.m))].map(m => [m, m])), S.fmerch, '', 'aria-label="Merchant" style="width:12rem"') + sel('ftid', '', [['', 'Tenant ID: All']].concat(BANKS.map(b => [b.tid, b.tid])), S.ftid, '', 'aria-label="Tenant ID" style="width:14rem"') + '<button class="btn ghost" data-reset>Reset filters</button></div>' +
       '<div class="tabs" role="tablist" data-req="OM-1.14">' + [['', 'All', base.length]].concat(RSTAT.map(s => [s, s, cnt(s)])).map(t => '<button class="tab" role="tab" data-fst="' + t[0] + '" aria-selected="' + (S.fst === t[0]) + '">' + t[1] + ' <span class="muted">' + t[2] + '</span></button>').join('') + '</div>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Region</th><th>Merchant</th><th>Campaign Name</th><th>Goal</th><th class="r">Budget (AED)</th><th>Status</th><th>Submitted</th></tr></thead><tbody>' +
-      (L.length ? L.map(o => '<tr style="cursor:pointer" data-row="request/' + o.id + '"><td>UAE</td><td>' + o.m + '</td><td><button class="lnk" data-go="request/' + o.id + '">' + o.t + '</button></td><td>' + o.goal + '</td><td class="r num">' + n0(o.budget) + '</td><td>' + stBadge(o.st) + '</td><td class="num">' + o.sub + '</td></tr>').join('') : '<tr><td colspan="7" class="muted">No campaign requests match these filters.</td></tr>') + '</tbody></table></div>' +
+      (L.length ? L.map(o => '<tr style="cursor:pointer" data-row="request/' + o.id + '"><td>UAE</td><td>' + o.m + '</td><td><button class="lnk" data-go="request/' + o.id + '">' + esc(campName(o)) + '</button></td><td>' + o.goal + '</td><td class="r num">' + n0(o.budget) + '</td><td>' + stBadge(o.st) + '</td><td class="num">' + o.sub + '</td></tr>').join('') : '<tr><td colspan="7" class="muted">No campaign requests match these filters.</td></tr>') + '</tbody></table></div>' +
       '<div class="hrow sm muted"><span>Total ' + L.length + '</span><span class="sp"></span><span>Page 1 of 1</span><button class="ib" disabled aria-label="Previous page">' + svg('<path d="m15 18-6-6 6-6"/>') + '</button><button class="ib" disabled aria-label="Next page">' + svg('<path d="m9 18 6-6-6-6"/>') + '</button></div>', '', 'OM-1.14 LAF-16') +
     '</div>';
 }
@@ -503,6 +503,8 @@ const promoPanel = (o, locked) => !o.promo ? '' : card('Promo Codes', 'The merch
   inp('pcFrom', 'Valid from', o.promo.from, 'OM-4.10', 'type="date" readonly') + inp('pcTo', 'Valid till', o.promo.to, 'OM-4.10 OM-4.11', 'type="date" readonly') + inp('pcLeft', 'Remaining availability', n0(o.promo.remaining) + ' of ' + n0(o.promo.qty), 'OM-4.11', 'readonly', 'Read from the network feed.') + '</div>' +
   (o.promo.reveals ? '<dl class="kv" data-req="OM-6.8 CL-3.1 OM-4.11"><dt>Code reveals</dt><dd>' + n0(o.promo.reveals) + '</dd><dt>Purchases reported by the network</dt><dd>' + n0(o.promo.reported) + '</dd></dl>' : '') +
   '', '', 'OM-4.10 OM-4.11 MS-17');
+/* Campaign name without the brand: the list already has a Merchant column (15 Dec 2026) */
+const campName = o => String(o.t || '').split(' · ').slice(1).join(' · ') || o.t;
 const capTx = o => o.capTx || Math.max(5, Math.round((o.cap || 75) * 0.4 / 5) * 5);
 const prioOf = o => {   // the bank's live offers in the same category, then this campaign; the order Lune sets is kept per request and bank
   const by = S.rv.prioBy || (S.rv.prioBy = {}), k = o.id + '|' + S.rv.tenant;
@@ -663,7 +665,7 @@ function budgetCard(readOnly, tags) {
   const live = REQS.filter(o => liveAt(o));
   return card('Live CLO Offers', '', tags || (tagB('OM-4.13 CL-11.18 CL-14.11') + tagB('OM-1.14')),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Offer</th><th>Banks</th><th>Validity</th><th class="r">Terminals</th><th class="r">Activations</th><th class="r">Budget</th><th class="r">Budget used</th></tr></thead><tbody>' +
-    (live.length ? live.map(o => '<tr><td><b>' + esc(o.t) + '</b><small>' + esc(o.m) + (o.cb != null ? ' · ' + o.cb + '% cashback' : '') + '</small></td><td style="white-space:nowrap">' + (o.banks || []).filter(x => x.st === 'Live' && !bankSusp(x.n)).map(x => x.n).join('<br>') + '</td><td class="num sm">' + dmy(o.from) + ' to ' + dmy(o.to) + '</td><td class="r num">' + (o.tids || []).length + '</td><td class="r num">' + n0(o.act || 0) + '</td><td class="r num">AED ' + n0(o.budget) + '</td><td class="r num">' + usedCell(o) + '</td></tr>').join('')
+    (live.length ? live.map(o => '<tr><td><b>' + esc(campName(o)) + '</b><small>' + esc(o.m) + (o.cb != null ? ' · ' + o.cb + '% cashback' : '') + '</small></td><td style="white-space:nowrap">' + (o.banks || []).filter(x => x.st === 'Live' && !bankSusp(x.n)).map(x => x.n).join('<br>') + '</td><td class="num sm">' + dmy(o.from) + ' to ' + dmy(o.to) + '</td><td class="r num">' + (o.tids || []).length + '</td><td class="r num">' + n0(o.act || 0) + '</td><td class="r num">AED ' + n0(o.budget) + '</td><td class="r num">' + usedCell(o) + '</td></tr>').join('')
       : '<tr><td colspan="7" class="muted">No live offers.</td></tr>') + '</tbody></table></div>', '', 'OM-4.13 CL-11.18 OM-1.14');
 }
 function pgPortfolio() {
