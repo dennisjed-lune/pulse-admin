@@ -1636,7 +1636,7 @@ function grSheet() {
 function sheet() {
   const s = S.sheet; if (!s) return '';
   let h = '', b = '', f = '';
-  if (s === 'invite') { h = 'Invite Merchant'; b = '<div class="tags">' + tagB('OM-3.1') + '</div>' + inp('ivLegal', 'Legal name', 'Gloria Jean’s Coffees UAE LLC', 'OM-3.1') + inp('ivTrade', 'Trading name', 'Gloria Jean’s', 'OM-3.1') + sel('ivRegion', 'Region', ['UAE'], 'UAE', 'OM-3.1') + inp('ivLogo', 'Logo', 'arabica-logo.png', 'OM-3.1', 'readonly') + inp('ivUser', 'Account user email', 'owner@arabica.ae', 'OM-3.1', 'type="email" inputmode="email"') +
+  if (s === 'invite') { h = 'Invite Merchant'; b = '<div class="tags">' + tagB('OM-3.1') + '</div>' + inp('ivLegal', 'Legal name', '', 'OM-3.1') + inp('ivTrade', 'Trading name', '', 'OM-3.1') + sel('ivRegion', 'Region', ['UAE'], 'UAE', 'OM-3.1') + inp('ivLogo', 'Logo', '', 'OM-3.1', 'type="file" accept="image/png,image/jpeg,image/svg+xml"') + inp('ivUser', 'Account user email', '', 'OM-3.1', 'type="email" inputmode="email" autocapitalize="off" spellcheck="false"') +
       ''; f = '<button class="btn pri" data-invite>Send invitation</button>'; }
   if (s.startsWith('mact:')) { const [, id, act] = s.split(':'); const m = MERCHANTS.find(x => x.id === id); h = act.charAt(0).toUpperCase() + act.slice(1) + ': ' + m.name; b = '<div class="tags">' + tagB('OM-3.3') + '</div>' + sel('mReason', 'Reason code', act === 'Approve' ? ['Onboarding checks complete'] : act === 'Reject' ? ['Failed compliance screening', 'Incomplete documents', 'Duplicate merchant'] : act === 'Revoke access' ? ['Compliance status changed', 'Merchant request', 'Contract ended'] : ['Compliance issue resolved', 'Merchant request'], '', 'OM-3.3') + '<div class="fg"><label for="mNote">Comment</label><textarea class="field textarea" id="mNote"></textarea></div>' + (act === 'Revoke access' ? '<div class="note dep">Deactivates this merchant and all associated users. All active API tokens are revoked immediately.</div>' : '') + ''; f = '<button class="btn pri" data-mact="' + id + ':' + act + '">' + act.charAt(0).toUpperCase() + act.slice(1) + '</button>'; }
   if (s.startsWith('grule:')) { h = 'Add Rule'; b = grSheet(); f = '<button class="btn pri" data-gsave="' + s.slice(6) + '">Save draft</button>'; }
@@ -1748,7 +1748,12 @@ document.addEventListener('click', e => {
   if (d.prio) { const [i, k] = d.prio.split(':').map(Number), a = S.rv.prio; [a[i], a[i + k]] = [a[i + k], a[i]]; S.rv.prioSent = false; return render(); }
   if ('prioSend' in d) { S.rv.prioSent = true; render(); return toast('Priority change sent for approval. It applies from ' + dmy(S.rv.prioEff) + '.'); }
   if (d.mact) { const [id, act] = d.mact.split(':'), m = MERCHANTS.find(x => x.id === id); m.st = { Approve: 'Active', Reject: 'Rejected', 'Revoke access': 'Inactive', Reactivate: 'Active' }[act]; S.sheet = null; render(); return toast(m.name + ': ' + act.toLowerCase() + ' recorded in the audit history.'); }
-  if ('invite' in d) { S.sheet = null; render(); return toast('Invitation sent. Status: Pending approval.'); }
+  if ('invite' in d) {   // the invite form starts empty (Dennis, 15 Dec 2026): the three text fields are required
+    const v = id => ((document.getElementById(id) || {}).value || '').trim();
+    if (!v('ivLegal') || !v('ivTrade')) return toast('Enter the legal name and the trading name.');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('ivUser'))) return toast('Enter the account user email, for example name@company.ae.');
+    const to = v('ivUser'); S.sheet = null; render(); return toast('Invitation sent to ' + to + '. Status: Pending approval.');
+  }
   if (d.validate) { SOURCED[+d.validate].val = true; render(); return toast('Sourced offer validated.'); }
   if ('reproc' in d) { S.reproc.done = true; return render(); }
   if (d.exc) { REFUNDS[+d.exc].st = 'Resolved'; render(); return toast(REFUNDS[+d.exc].id + ': resolved.'); }
