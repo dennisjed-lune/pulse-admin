@@ -87,6 +87,10 @@
 .phone .ps-logo { position: absolute; left: .625rem; bottom: -1.625rem; width: 3.25rem; height: 3.25rem; border-radius: .875rem; background: #fff; box-shadow: 0 2px 10px rgba(17,24,39,.14); display: grid; place-items: center; overflow: hidden; font-size: .875rem; font-weight: 700; color: #374151; }
 .phone .ps-logo img { width: 80%; height: 80%; object-fit: contain; }
 .att-i.pick { cursor: pointer; }
+.cv-up { position: relative; }
+.cv-file { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.cv-up:focus-within { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+.cv-upic { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--background); color: var(--foreground); border: 1px solid var(--border); }
 .cv-none { display: block; width: 100%; height: 100%; background: linear-gradient(135deg, #e7e9ed, #cfd5dd); }
 .cv-tools { display: flex; flex-direction: column; gap: .625rem; position: sticky; top: -1.5rem; z-index: 1; margin: -1.5rem -1.5rem 0; padding: 1.5rem 1.5rem .75rem; background: var(--background); border-bottom: 1px solid var(--border); }
 .cv-chips { display: flex; flex-wrap: wrap; gap: .375rem; }
@@ -1354,6 +1358,21 @@ function tmSave() {
 document.addEventListener('input', e => { const t = e.target; if (!(S.tm && t.dataset && t.dataset.tm)) return; const [i, f] = t.dataset.tm.split(':'); S.tm.L[+i][f] = t.value;
   const h = t.closest('.fg') && t.closest('.fg').querySelector('.fhint'), p = PROGS.find(x => x.id === S.tm.id), v = +t.value;
   if (h && p) h.textContent = f === 'mult' ? multS(v || 1) + ' the base rate' : t.value && v > 0 ? (f === 'down' ? 'Below ' : '') + tU(p, v) : tUnit(p); });
+/* Cover upload: crop to 2:1, at most 960 x 480 px, JPEG under about 100 KB, so the offer stays small for every app that reads it */
+document.addEventListener('change', e => { const t = e.target; if (!t.matches || !t.matches('[data-cvfile]')) return;
+  const file = t.files && t.files[0]; t.value = ''; if (!file) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return toast('Choose a JPG, PNG or WebP image.');
+  if (file.size > 15 * 1024 * 1024) return toast('Choose an image smaller than 15 MB.');
+  S.cvUpBusy = true; render();
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {   // crop the centre to the 2:1 cover shape, at most 960 x 480 px
+    const iw = img.naturalWidth, ih = img.naturalHeight, sw = Math.min(iw, ih * 2), sh = sw / 2, w = Math.min(960, Math.round(sw)), h = Math.round(w / 2);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    g.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, w, h); URL.revokeObjectURL(url);
+    let q = 0.8, d = cv.toDataURL('image/jpeg', q); while (d.length > 140000 && q > 0.45) { q -= 0.1; d = cv.toDataURL('image/jpeg', q); }
+    S.cvUp = d; S.cvSel = d; S.cvUpBusy = false; render(); };
+  img.onerror = () => { URL.revokeObjectURL(url); S.cvUpBusy = false; render(); toast('This image could not be opened. Try another file.'); };
+  img.src = url; });
 document.addEventListener('change', e => { const t = e.target; if (!S.tm) return;
   if (t.dataset.tm) { const [i, f] = t.dataset.tm.split(':'); S.tm.L[+i][f] = t.value; if (S.tm.err[i + ':' + f]) { delete S.tm.err[i + ':' + f]; clearErr(t); const n = Object.keys(S.tm.err).length, sm = document.querySelector('.hrow > .ferr'); if (sm) { if (n) sm.textContent = 'Correct ' + n + ' field' + (n > 1 ? 's' : '') + ' above.'; else sm.remove(); } } }
   if (t.dataset.tmcard) { const [i, c] = t.dataset.tmcard.split('|'), x = S.tm.L[+i]; x.cards = t.checked ? TG_CARDS.filter(k => k === c || (x.cards || []).includes(k)) : (x.cards || []).filter(k => k !== c); } });
@@ -1508,9 +1527,15 @@ function sheet() {
     h = 'Cover · ' + esc(o.m);
     const tile = (id, img, name, sub) => '<button type="button" class="cv-t" data-cvpick="' + id + '" aria-pressed="' + (S.cvSel === id) + '"><span class="im">' + img + '</span><span class="tk"><span><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>' + (cur === id ? '<span class="badge">Now</span>' : '') + '</span></button>';
     const photo = c => '<button type="button" class="cv-t ph" data-cvpick="' + c.id + '" aria-pressed="' + (S.cvSel === c.id) + '" aria-label="' + esc(c.cat) + ' photo"><span class="im"><img src="' + P.coverUrl(c.id) + '" alt="" loading="lazy"></span>' + (cur === c.id ? '<span class="now badge">Now</span>' : '') + '</button>';
+    /* Upload from device (Dennis, 15 Dec 2026): Lune adds its own image. The page crops it to the cover shape and keeps it on the offer. */
+    const upSrc = S.cvUp || (/^(data:|https?:)/.test(cur) ? cur : '');
+    const upIc = '<span class="cv-upic" aria-hidden="true"><svg viewBox="0 0 256 256" width="22" height="22"><path fill="currentColor" d="M224 144v64a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-64a8 8 0 0 1 16 0v56h160v-56a8 8 0 0 1 16 0ZM93.66 77.66 120 51.31V144a8 8 0 0 0 16 0V51.31l26.34 26.35a8 8 0 0 0 11.32-11.32l-40-40a8 8 0 0 0-11.32 0l-40 40a8 8 0 0 0 11.32 11.32Z"/></svg></span>';
+    const upTile = '<label class="cv-t cv-up"><input type="file" accept="image/jpeg,image/png,image/webp" data-cvfile class="cv-file" aria-label="Upload an image from this device">' +
+      '<span class="im">' + upIc + '</span><span class="tk"><span><b>' + (upSrc ? 'Upload another image' : 'Upload from device') + '</b><small>' + (S.cvUpBusy ? 'Preparing the image…' : 'JPG, PNG or WebP. Wide images fit best') + '</small></span></span></label>' +
+      (upSrc ? '<button type="button" class="cv-t" data-cvpick="' + esc(upSrc) + '" aria-pressed="' + (S.cvSel === upSrc) + '"><span class="im"><img src="' + esc(upSrc) + '" alt=""></span><span class="tk"><span><b>Your image</b><small>Uploaded from this device</small></span>' + (cur === upSrc ? '<span class="badge">Now</span>' : '') + '</span></button>' : '');
     b = '<div class="cv-tools" data-req="OM-1.18">' +
       '<div class="cv-chips" role="group" aria-label="Category">' + [['', 'All']].concat(cats.map(c => [c, c])).map(([k, l]) => '<button type="button" class="cv-chip" data-cvcat="' + k + '" aria-pressed="' + ((S.cvCat || '') === k) + '">' + l + '</button>').join('') + '</div></div>' +
-      '<div class="cv-grid">' + (S.cvCat ? '' : tile('', '<i class="cv-none"></i>', 'No cover', 'Neutral background')) +
+      '<div class="cv-grid">' + (S.cvCat ? '' : upTile + tile('', '<i class="cv-none"></i>', 'No cover', 'Neutral background')) +
       L.map(photo).join('') + '</div>';
     f = '<button class="btn pri" data-cvsave="' + o.id + '"' + (S.cvSel === cur ? ' disabled' : '') + '>' + (S.cvSel ? 'Use this cover' : 'Use no cover') + '</button>';
   }
@@ -1568,7 +1593,7 @@ document.addEventListener('click', e => {
   if (d.go) { S.sheet = null; return go(d.go); }
   if ('close' in d) { S.sheet = null; render(); if (d.toast) toast(d.toast); return; }
   if (d.toast) return toast(d.toast);
-  if (d.sheet && d.sheet.startsWith('cover:')) { const o = REQS.find(x => x.id === d.sheet.slice(6)); S.cvSel = o && o.cover || ''; S.cvCat = ''; S.cvQ = ''; }
+  if (d.sheet && d.sheet.startsWith('cover:')) { const o = REQS.find(x => x.id === d.sheet.slice(6)); S.cvSel = o && o.cover || ''; S.cvCat = ''; S.cvQ = ''; S.cvUp = ''; S.cvUpBusy = false; }
   if ('cvcat' in d) { S.cvCat = d.cvcat; return render(); }
   if ('cvpick' in d) { S.cvSel = d.cvpick; return render(); }
   if (d.cvsave) { const o = REQS.find(x => x.id === d.cvsave), v = S.cvSel || ''; if (o && !coverEditable(o)) { toast('The offer is locked. Lune changes the cover only before it goes to the bank.'); return; }
