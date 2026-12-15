@@ -593,10 +593,14 @@ function pgMerchant(id) {
 }
 
 /* ---------- 4. Portfolio (RFP addition) ---------- */
+// A bank whose programmes are all suspended runs no offers (Dennis, 15 Dec 2026).
+const bankSusp = name => { const ps = PROGS.filter(p => p.bank === name); return ps.length > 0 && ps.every(p => p.st === 'Suspended'); };
+const liveAt = (o, name) => o.st === 'Offer live' && (o.banks || []).some(x => x.st === 'Live' && !bankSusp(x.n) && (!name || x.n === name));
+const affAt = (a, name) => (a.as || []).some(x => x[2] === 'On' && !bankSusp(x[0]) && (!name || x[0] === name));
 function bankTable(readOnly) {
-  const liveOf = b => REQS.filter(o => o.st === 'Offer live' && (o.banks || []).some(x => x.n === b.name)).length;
-  const affOf = b => AFF.filter(a => (a.as || []).some(x => x[0] === b.name && x[2] === 'On')).length;
-  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bank</th><th>Programmes</th><th class="r">Live CLO offers</th><th class="r">Affiliate campaigns on</th><th class="r">Customers</th></tr></thead><tbody>' +
+  const liveOf = b => REQS.filter(o => liveAt(o, b.name)).length;
+  const affOf = b => AFF.filter(a => affAt(a, b.name)).length;
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bank</th><th>Programmes</th><th class="r">Live CLO offers</th><th class="r">Affiliate campaigns on</th><th class="r">Cardholders</th></tr></thead><tbody>' +
     BANKS.map(b => '<tr><td><b>' + b.name + '</b><small>' + b.tid + '</small></td><td class="wrap">' + (PROGS.filter(p => p.bank === b.name).map(p => esc(p.name) + (p.st === 'Suspended' ? ' <small>Suspended</small>' : '')).join('<br>') || esc(b.prog)) + '</td><td class="r num">' + liveOf(b) + '</td><td class="r num">' + affOf(b) + '</td><td class="r num">' + n0(b.enrolled) + '</td></tr>').join('') + '</tbody></table></div>';
 }
 function runTable() {
@@ -610,18 +614,18 @@ function usedCell(o) {
   return 'AED ' + n0(Math.round(t.acc)) + '<small>' + (o.budget ? Math.min(100, Math.round(t.acc / o.budget * 100)) + '% of budget' : '') + '</small>';
 }
 function budgetCard(readOnly, tags) {
-  const live = REQS.filter(o => o.st === 'Offer live');
+  const live = REQS.filter(o => liveAt(o));
   return card('Live CLO Offers', '', tags || (tagB('OM-4.13 CL-11.18 CL-14.11') + tagB('OM-1.14')),
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Offer</th><th>Banks</th><th>Validity</th><th class="r">Terminals</th><th class="r">Activations</th><th class="r">Budget</th><th class="r">Budget used</th></tr></thead><tbody>' +
-    (live.length ? live.map(o => '<tr><td><b>' + esc(o.t) + '</b><small>' + esc(o.m) + (o.cb != null ? ' · ' + o.cb + '% cashback' : '') + '</small></td><td style="white-space:nowrap">' + bnames(o).join('<br>') + '</td><td class="num sm">' + dmy(o.from) + ' to ' + dmy(o.to) + '</td><td class="r num">' + (o.tids || []).length + '</td><td class="r num">' + n0(o.act || 0) + '</td><td class="r num">AED ' + n0(o.budget) + '</td><td class="r num">' + usedCell(o) + '</td></tr>').join('')
+    (live.length ? live.map(o => '<tr><td><b>' + esc(o.t) + '</b><small>' + esc(o.m) + (o.cb != null ? ' · ' + o.cb + '% cashback' : '') + '</small></td><td style="white-space:nowrap">' + (o.banks || []).filter(x => x.st === 'Live' && !bankSusp(x.n)).map(x => x.n).join('<br>') + '</td><td class="num sm">' + dmy(o.from) + ' to ' + dmy(o.to) + '</td><td class="r num">' + (o.tids || []).length + '</td><td class="r num">' + n0(o.act || 0) + '</td><td class="r num">AED ' + n0(o.budget) + '</td><td class="r num">' + usedCell(o) + '</td></tr>').join('')
       : '<tr><td colspan="7" class="muted">No live offers.</td></tr>') + '</tbody></table></div>', '', 'OM-4.13 CL-11.18 OM-1.14');
 }
 function pgPortfolio() {
-  const tot = BANKS.reduce((a, b) => a + b.enrolled, 0), live = REQS.filter(o => o.st === 'Offer live');
-  const rev = REQS.filter(o => ['Under review', 'In bank review'].includes(o.st)).length, affOn = AFF.filter(a => (a.as || []).some(x => x[2] === 'On')).length;
+  const tot = BANKS.reduce((a, b) => a + b.enrolled, 0), live = REQS.filter(o => liveAt(o));
+  const rev = REQS.filter(o => ['Under review', 'In bank review'].includes(o.st)).length, affOn = AFF.filter(a => affAt(a)).length;
   return head('', 'Portfolio', '', legend()) +
     '<div class="content">' +
-    '<div class="mrow">' + mc('Banks', BANKS.length, '', 'LAF-1 LAF-9') + mc('Live CLO offers', live.length, rev ? rev + ' requests in review' : '', 'OM-7.1') + mc('Affiliate campaigns on', affOn, '', 'OM-7.1') + mc('Customers', n0(tot), '', 'OM-7.1') + mc('Activations', n0(live.reduce((t, o) => t + (o.act || 0), 0)), '', 'OM-7.1') + '</div><div class="tags">' + tagB('LAF-1 LAF-9') + tagB('OM-7.1') + '</div>' +
+    '<div class="mrow">' + mc('Banks', BANKS.length, '', 'LAF-1 LAF-9') + mc('Live CLO offers', live.length, rev ? rev + ' requests in review' : '', 'OM-7.1') + mc('Affiliate campaigns on', affOn, '', 'OM-7.1') + mc('Cardholders', n0(tot), '', 'OM-7.1') + mc('Activations', n0(live.reduce((t, o) => t + (o.act || 0), 0)), '', 'OM-7.1') + '</div><div class="tags">' + tagB('LAF-1 LAF-9') + tagB('OM-7.1') + '</div>' +
     card('Banks', '', tagB('LAF-2 LAF-9'), bankTable(false), '', 'LAF-2 LAF-9') +
     budgetCard(false) +
     '</div>';
