@@ -594,14 +594,14 @@ const legend = () => '<p class="sm muted" data-legend>Labels show what our RFP a
 const tl = items => '<div class="tl">' + items.map(a => '<div class="tl-i"><i class="' + a[0] + '"></i><div><b>' + a[1] + '</b><span>' + a[2] + '</span></div><time>' + a[3] + '</time></div>').join('') + '</div>';
 
 /* ---------- Navigation: the real Pulse Admin items first, then RFP-committed additions ---------- */
-const NAV_OPS = [['requests', 'CLO Campaign Requests', 'tag'], ['merchants', 'Merchants', 'store'], ['affiliate', 'Affiliate Ledger', 'link'], ['redemption', 'Redemption Catalogue', 'gift'], ['users', 'Admin Users', 'users'], ['portfolio', 'Portfolio', 'grid'], ['programmes', 'Programmes', 'layers'], ['operations', 'Operations', 'pulse']];
+const NAV_OPS = [['requests', 'CLO Campaign Requests', 'tag'], ['merchants', 'Merchants', 'store'], ['affiliate', 'Affiliate Ledger', 'link'], ['redemption', 'Redemption Catalogue', 'gift'], ['users', 'Admin Users', 'users'], ['portfolio', 'Portfolio', 'grid'], ['programmes', 'Programmes', 'layers']];
 const route = () => { const h = (location.hash || '').replace(/^#\/?/, ''); const p = h.split('/'); return { page: p[0] || 'requests', a: p[1] || '', b: p[2] || '' }; };
 const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
 
 function side(r) {
   const nav = NAV_OPS;
   return '<div class="sb-head"><a href="#" data-go="' + nav[0][0] + '" aria-label="Pulse Admin home" data-ux-ignore="tap-target-small">' + LOGO + '</a><span class="env">Pulse Admin</span></div><div class="sb-body">' +
-    nav.map((n, i) => (n[0] === 'users' ? '<p class="tag" style="padding:.75rem .75rem .25rem">Portfolio and operations</p>' : '') + '<button class="sb-item" data-go="' + n[0] + '"' + (r.page === n[0] || (r.page === 'request' && n[0] === 'requests') || (r.page === 'merchant' && n[0] === 'merchants') || (r.page === 'programme' && n[0] === 'programmes') ? ' aria-current="page" style="background:var(--muted);color:var(--primary)"' : '') + '>' + svg(I[n[2]]) + n[1] + '</button>').join('') + '</div>';
+    nav.map((n, i) => (n[0] === 'users' ? '<p class="tag" style="padding:.75rem .75rem .25rem">Portfolio and programmes</p>' : '') + '<button class="sb-item" data-go="' + n[0] + '"' + (r.page === n[0] || (r.page === 'request' && n[0] === 'requests') || (r.page === 'merchant' && n[0] === 'merchants') || (r.page === 'programme' && n[0] === 'programmes') ? ' aria-current="page" style="background:var(--muted);color:var(--primary)"' : '') + '>' + svg(I[n[2]]) + n[1] + '</button>').join('') + '</div>';
 }
 function top() {
   const who = ['D', 'dennis@lunedata.io'];
@@ -1675,7 +1675,7 @@ function render() {
   S.rprog = r.page === 'redemption' && r.a === 'catalogues' ? r.b : '';
   $('#side').innerHTML = side(r);
   $('#top').innerHTML = top();
-  const PG = { requests: pgRequests, request: () => pgRequest(r.a), offers: pgOffers, merchants: pgMerchants, merchant: () => pgMerchant(r.a), users: pgUsers, portfolio: pgPortfolio, programmes: () => (r.a === 'new' ? pgProgForm('') : pgProgrammes()), programme: () => (r.b === 'edit' ? pgProgForm(r.a) : r.b === 'tiers' ? pgTiers(r.a) : pgProgramme(r.a)), operations: pgOps, affiliate: pgAffiliate, redemption: pgRedemption };
+  const PG = { requests: pgRequests, request: () => pgRequest(r.a), offers: pgOffers, merchants: pgMerchants, merchant: () => pgMerchant(r.a), users: pgUsers, portfolio: pgPortfolio, programmes: () => (r.a === 'new' ? pgProgForm('') : pgProgrammes()), programme: () => (r.b === 'edit' ? pgProgForm(r.a) : r.b === 'tiers' ? pgTiers(r.a) : pgProgramme(r.a)), operations: pgRequests, affiliate: pgAffiliate, redemption: pgRedemption };
   $('#main').innerHTML = (PG[r.page] || pgRequests)();
   $('#sheet-host').innerHTML = sheet();
 }
