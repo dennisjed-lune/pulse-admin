@@ -1665,6 +1665,9 @@ function sheet() {
 
 /* ---------- Render ---------- */
 function render() {
+  // keep an open sheet where it was: its scroll and the field being typed in (Dennis, 15 Dec 2026)
+  const sb0 = document.querySelector('#sheet-host .sh-b'), sTop = sb0 ? sb0.scrollTop : 0, sKey = S.sheet, ae = document.activeElement;
+  const fid = ae && ae.id && ae.closest && ae.closest('#sheet-host') ? ae.id : '', sel = fid && typeof ae.selectionStart === 'number' ? [ae.selectionStart, ae.selectionEnd] : null;
   const r = route();
   if (r.page.startsWith('mc-')) { history.replaceState(null, '', '#requests'); r.page = 'requests'; }
   if (r.page === 'offers' || r.page === 'sourced' || (r.page === 'merchants' && r.a === 'sourced')) { history.replaceState(null, '', '#requests'); r.page = 'requests'; r.a = ''; }
@@ -1677,6 +1680,11 @@ function render() {
   const PG = { requests: pgRequests, request: () => pgRequest(r.a), offers: pgOffers, merchants: pgMerchants, merchant: () => pgMerchant(r.a), users: pgUsers, portfolio: pgPortfolio, programmes: () => (r.a === 'new' ? pgProgForm('') : pgProgrammes()), programme: () => (r.b === 'edit' ? pgProgForm(r.a) : r.b === 'tiers' ? pgTiers(r.a) : pgProgramme(r.a)), operations: pgRequests, affiliate: pgAffiliate, redemption: pgRedemption };
   $('#main').innerHTML = (PG[r.page] || pgRequests)();
   $('#sheet-host').innerHTML = sheet();
+  if (S.sheet && S.sheet === sKey) {
+    const sb = document.querySelector('#sheet-host .sh-b'); if (sb) sb.scrollTop = sTop;
+    const el = fid && document.getElementById(fid);
+    if (el && document.activeElement !== el) { el.focus({ preventScroll: true }); if (sel) try { el.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
+  }
 }
 function toast(m) { const h = $('#toast-host'); h.innerHTML = '<div class="toast" role="status">' + esc(m) + '</div>'; clearTimeout(toast.t); toast.t = setTimeout(() => { h.innerHTML = ''; }, 3200); }
 
@@ -1811,7 +1819,8 @@ document.addEventListener('change', e => {
   if (t.id === 'ofsort') { S.of.sort = t.value; return render(); }
   if (d.tg) { const [k, i, f] = d.tg.split(':'), r = S.rv.tg[k][+i]; r[f] = t.value; if (f === 'subj') r.val = (t.value === 'merchant' ? TG_MERCH : TG_CAT)[0]; if (f === 'op' && t.value === 'between' && !r.v2) r.v2 = String((+r.v1 || 0) * 2 || 10); S.rv.tested = false; return render(); }
   if (d.tgcard) { const c = d.tgcard, T = S.rv.tg; T.cards = t.checked ? TG_CARDS.filter(x => x === c || T.cards.includes(x)) : T.cards.filter(x => x !== c); S.rv.tested = false; return render(); }
-  if (t.id && t.id.startsWith('gr') && S.sheet && S.sheet.startsWith('grule:')) { const k = t.id.slice(2).replace(/^./, c => c.toLowerCase()); S.gr[k] = t.value; S.grErr = ''; if (k === 'type') S.gr.rtype = 'Points'; if (k === 'meas' || k === 'trig') { const m = k === 'meas' ? t.value : (GR_MEAS[t.value] || [])[0]; if (k === 'trig') S.gr.meas = m; if (GR_TGT[m]) S.gr.target = GR_TGT[m][1]; } S.grTried = false; return render(); }
+  if (t.id && t.id.startsWith('gr') && S.sheet && S.sheet.startsWith('grule:')) { const k = t.id.slice(2).replace(/^./, c => c.toLowerCase()), hadErr = !!S.grErr || !!S.grTried; S.gr[k] = t.value; S.grErr = ''; if (k === 'type') S.gr.rtype = 'Points'; if (k === 'meas' || k === 'trig') { const m = k === 'meas' ? t.value : (GR_MEAS[t.value] || [])[0]; if (k === 'trig') S.gr.meas = m; if (GR_TGT[m]) S.gr.target = GR_TGT[m][1]; } S.grTried = false; if (t.tagName === 'INPUT' && !hadErr) { const n = document.querySelector('#sheet-host .note[data-req="LAF-205 LAF-208"]'); if (n) { n.innerHTML = '<b>Rule:</b> ' + esc(grSummary(S.gr)) + ' Budget ' + n0(+S.gr.budget || 0) + ' points.'; return; } }   // a typed field only changes the summary line: no redraw, so the next field keeps the click (Dennis, 15 Dec 2026)
+    return render(); }
   if (t.id === 'prioEff') S.rv.prioEff = t.value;
   if (t.id === 'rpOff') S.reproc.off = t.value;
   if (t.id === 'rpDate') S.reproc.date = t.value;
