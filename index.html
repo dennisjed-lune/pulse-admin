@@ -682,6 +682,8 @@ const brandIds = (o, locked) => card('Brand &amp; Identifiers', locked ? '' : 'L
 /* Targeting (CL-4.1, CL-4.4, OM-5.2, OM-5.3, LAF-146, CL-11.9): the audience is a query over the customer's enriched transaction history. Each row: subject (merchant or category), measure (number of purchases or total spend), operator, value, window in days. */
 const TG_MERCH = ['Grandiose', 'Jones the Grocer', 'Spinneys', 'Coffee Planet', "Krush Burger", 'Cafe Rider', 'NiceOne', 'H&M', 'Booking.com', 'Gloria Jean’s', 'Waitrose', 'Union Coop', 'Choithrams', 'Kibsons', 'Tim Hortons', 'Costa Coffee', 'Caribou Coffee', 'Common Grounds', 'Shake Shack', 'Five Guys', 'Salt', 'Operation: Falafel', 'Zaatar w Zeit', 'Allo Beirut', 'Zara', 'Centrepoint', 'Max Fashion', 'Mango', 'Splash', 'Sephora', 'Faces', 'Virgin Megastore', 'Jumbo Electronics', 'Emax', 'Emirates', 'flydubai', 'Rotana Hotels', 'VOX Cinemas', 'Reel Cinemas', 'Talabat', 'Careem', 'Deliveroo'].sort((a, b) => a.localeCompare(b));
 const TG_CAT = ['Groceries', 'Dining', 'Coffee shops', 'Fashion', 'Electronics', 'Travel', 'Fuel'];
+/* Lune subcategories (docs.lunedata.io), as 'Category · Subcategory'. The shared data replaces this list with the ones its transactions hold. */
+const TG_SUB = ['Dining · Coffeeshop', 'Dining · Restaurants', 'Groceries · Supermarket', 'Shopping · Clothing', 'Travel · Hotel and Accommodation'];
 const TG_CARDS = ['Nova Platinum Credit', 'Nova Signature Credit', 'Nova World Elite', 'Nova Everyday Debit', 'Nova Titanium Credit', 'Nova Infinite'];
 const TG_MEAS = [['count', 'Number of purchases'], ['spend', 'Total spend in AED']];
 const TG_OP = [['least', 'More than'], ['most', 'Less than'], ['between', 'Between']];
@@ -689,12 +691,13 @@ const tgVal = (r, v) => r.meas === 'spend' ? 'AED ' + n0(v || 0) : n0(v || 0);
 const tgText = (k, r) => k === 'sup' ? 'Activated an offer ' + (r.subj === 'merchant' ? 'at ' : 'in ') + r.val + ', last ' + r.days + ' days' :
   (r.meas === 'spend' ? 'Total spend' : 'Number of purchases') + (r.subj === 'merchant' ? ' at ' : ' in ') + r.val + ', ' + (r.op === 'between' ? 'between ' + tgVal(r, r.v1) + ' and ' + tgVal(r, r.v2) : (r.op === 'most' ? 'less than ' : 'more than ') + tgVal(r, r.v1)) + ', last ' + r.days + ' days';
 /* Merchant or brand: a search field with a list (combobox). Typing filters in place. A choice updates the rule. */
-const tgBrand = (id, ref, v) => '<div class="fg"><label for="' + id + '">Merchant or brand</label><div class="cbx-w"><input class="field cbx-i" id="' + id + '" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '-l" autocomplete="off" spellcheck="false" placeholder="Search brands" value="' + esc(v) + '" data-cur="' + esc(v) + '" data-cbxin="' + ref + '">' +
-  '<ul class="cbx-l" id="' + id + '-l" role="listbox" aria-label="Merchants and brands" hidden>' + TG_MERCH.map((m, j) => '<li role="option" id="' + id + '-o' + j + '" data-cbxopt="' + esc(m) + '" aria-selected="' + (m === v) + '">' + esc(m) + '</li>').join('') + '<li class="cbx-empty" hidden>No brand matches.</li></ul></div></div>';
+const tgBrand = (id, ref, v, sub) => { const L = sub ? TG_SUB : TG_MERCH;
+  return '<div class="fg"><label for="' + id + '">' + (sub ? 'Subcategory' : 'Merchant or brand') + '</label><div class="cbx-w"><input class="field cbx-i" id="' + id + '" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '-l" autocomplete="off" spellcheck="false" placeholder="' + (sub ? 'Search subcategories' : 'Search brands') + '" value="' + esc(v) + '" data-cur="' + esc(v) + '" data-cbxin="' + ref + '">' +
+  '<ul class="cbx-l" id="' + id + '-l" role="listbox" aria-label="' + (sub ? 'Subcategories' : 'Merchants and brands') + '" hidden>' + L.map((m, j) => '<li role="option" id="' + id + '-o' + j + '" data-cbxopt="' + esc(m) + '" aria-selected="' + (m === v) + '">' + esc(m) + '</li>').join('') + '<li class="cbx-empty" hidden>' + (sub ? 'No subcategory matches.' : 'No brand matches.') + '</li></ul></div></div>'; };
 const tgRow = (k, r, i) => {
   const id = 'tg-' + k + '-' + i, at = f => 'data-tg="' + k + ':' + i + ':' + f + '"';
-  const subj = sel(id + '-s', 'Subject', [['merchant', 'Merchant or brand'], ['category', 'Category']], r.subj, '', at('subj'));
-  const val = r.subj === 'merchant' ? tgBrand(id + '-v', k + ':' + i, r.val) : sel(id + '-v', 'Category', TG_CAT, r.val, '', at('val'));
+  const subj = sel(id + '-s', 'Subject', [['merchant', 'Merchant or brand'], ['category', 'Category'], ['subcategory', 'Subcategory']], r.subj, '', at('subj'));
+  const val = r.subj === 'merchant' || r.subj === 'subcategory' ? tgBrand(id + '-v', k + ':' + i, r.val, r.subj === 'subcategory') : sel(id + '-v', 'Category', TG_CAT, r.val, '', at('val'));
   const days = inp(id + '-d', 'Last N days', r.days, '', 'type="number" inputmode="numeric" min="1" ' + at('days'));
   const del = '<button class="ib" data-tgdel="' + k + ':' + i + '" aria-label="Remove row">' + svg(I.x) + '</button>';
   if (k === 'sup') return '<div class="rb" data-req="OM-5.3"><div class="rb-h"><span class="k sup rule-k">Skip</span><span class="sp"></span>' + del + '</div><div class="rb-g">' + subj + val + days + '</div></div>';
@@ -1866,8 +1869,8 @@ document.addEventListener('click', e => {
   if ('fst' in d) { S.fst = d.fst; return render(); }
   if ('reset' in d) { S.fregion = S.fmerch = S.ftid = S.fst = ''; return render(); }
   if (d.start) { REQS.find(x => x.id === d.start).st = 'Under review'; render(); return toast('Review started. Status: Under review.'); }
-  if (d.create) { if (!S.rv.tenants.length) { S.rv.tenErr = true; return render(); } const o = REQS.find(x => x.id === d.create); o.st = 'In bank review'; o.banks = S.rv.tenants.map(n => BK(n, 'In bank review', '10 Nov 2026')); o.bank = S.rv.tenants[0]; o.ex = S.rv.ex; o.restr = S.rv.restr; o.disp = '10 Nov 2026'; o.by = 'Dennis'; render(); return toast('Offer created and sent to ' + o.banks.length + (o.banks.length === 1 ? ' bank' : ' banks') + ' for review: ' + S.rv.tenants.join(', ') + '.'); }
-  if (d.sendbanks) { const o = findOffer(d.sendbanks), n = S.pick.slice(); n.forEach(x => o.banks.push(BK(x, 'In bank review', '10 Nov 2026'))); S.sheet = null; S.pick = []; render(); return toast('Sent to ' + n.join(', ') + ' for review.'); }
+  if (d.create) { if (!S.rv.tenants.length) { S.rv.tenErr = true; return render(); } const o = REQS.find(x => x.id === d.create); o.st = 'In bank review'; const td = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); o.banks = S.rv.tenants.map(n => BK(n, 'In bank review', td)); o.bank = S.rv.tenants[0]; o.ex = S.rv.ex; o.restr = S.rv.restr; o.disp = td; o.by = 'Dennis Jedburgh'; render(); return toast('Offer created and sent to ' + o.banks.length + (o.banks.length === 1 ? ' bank' : ' banks') + ' for review: ' + S.rv.tenants.join(', ') + '.'); }
+  if (d.sendbanks) { const o = findOffer(d.sendbanks), n = S.pick.slice(); n.forEach(x => o.banks.push(BK(x, 'In bank review', new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })))); S.sheet = null; S.pick = []; render(); return toast('Sent to ' + n.join(', ') + ' for review.'); }
   if ('ofst' in d) { S.of.st = d.ofst; return render(); }
   if ('ofreset' in d) { S.of = { q: '', src: '', type: '', bank: '', st: '', sort: 'new' }; return render(); }
   if (d.tgadd) { S.rv.tg[d.tgadd].push(d.tgadd === 'sup' ? { subj: 'merchant', val: 'Jones the Grocer', days: '30' } : { subj: 'category', val: 'Dining', meas: 'count', op: 'least', v1: '2', v2: '', days: '60' }); S.rv.tested = false; S.rv.tgNew = { k: d.tgadd, i: S.rv.tg[d.tgadd].length - 1 }; render(); S.rv.tgNew = null;
@@ -1943,7 +1946,7 @@ document.addEventListener('change', e => {
   if (t.id === 'oftype') { S.of.type = t.value; return render(); }
   if (t.id === 'ofbank') { S.of.bank = t.value; return render(); }
   if (t.id === 'ofsort') { S.of.sort = t.value; return render(); }
-  if (d.tg) { const [k, i, f] = d.tg.split(':'), r = S.rv.tg[k][+i]; r[f] = t.value; if (f === 'subj') r.val = (t.value === 'merchant' ? TG_MERCH : TG_CAT)[0]; if (f === 'op' && t.value === 'between' && !r.v2) r.v2 = String((+r.v1 || 0) * 2 || 10); S.rv.tested = false; return render(); }
+  if (d.tg) { const [k, i, f] = d.tg.split(':'), r = S.rv.tg[k][+i]; r[f] = t.value; if (f === 'subj') r.val = (t.value === 'merchant' ? TG_MERCH : t.value === 'subcategory' ? TG_SUB : TG_CAT)[0]; if (f === 'op' && t.value === 'between' && !r.v2) r.v2 = String((+r.v1 || 0) * 2 || 10); S.rv.tested = false; return render(); }
   if (d.tgcard) { const c = d.tgcard, T = S.rv.tg; T.cards = t.checked ? TG_CARDS.filter(x => x === c || T.cards.includes(x)) : T.cards.filter(x => x !== c); S.rv.tested = false; return render(); }
   if (t.id && t.id.startsWith('gr') && S.sheet && S.sheet.startsWith('grule:')) { const k = t.id.slice(2).replace(/^./, c => c.toLowerCase()), hadErr = !!S.grErr || !!S.grTried; S.gr[k] = t.value; S.grErr = ''; if (k === 'type') S.gr.rtype = 'Points'; if (k === 'meas' || k === 'trig') { const m = k === 'meas' ? t.value : (GR_MEAS[t.value] || [])[0]; if (k === 'trig') S.gr.meas = m; if (GR_TGT[m]) S.gr.target = GR_TGT[m][1]; } S.grTried = false; if (t.tagName === 'INPUT' && !hadErr) { const n = document.querySelector('#sheet-host .note[data-req="LAF-205 LAF-208"]'); if (n) { n.innerHTML = '<b>Rule:</b> ' + esc(grSummary(S.gr)) + ' Budget ' + n0(+S.gr.budget || 0) + ' points.'; return; } }   // a typed field only changes the summary line: no redraw, so the next field keeps the click (Dennis, 15 Dec 2026)
     return render(); }
@@ -1994,7 +1997,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.tdd) { const k = S.tdd; S.tdd = ''; render(); const b = document.getElementById('tdd-' + k); if (b) b.focus(); return; } if (e.key === 'Escape' && S.sheet) { S.sheet = null; render(); } });
 window.addEventListener('hashchange', render);
-window.PA = { role: () => { /* Mastercard role removed from the prototype */ }, S, render, go }; window.PA.data = { REQS, SOURCED, OFFERS, MERCHANTS, toast, BK, bnames, AFF, NETS, SUPL, CITEMS, CATSEL, MKTS, CATS, PEX, PRANK, RORD, RWHY, RWD, PROGS, GAME, rcMatch, TG_MERCH, TG_CAT, TG_CARDS };
+window.PA = { role: () => { /* Mastercard role removed from the prototype */ }, S, render, go }; window.PA.data = { REQS, SOURCED, OFFERS, MERCHANTS, toast, BK, bnames, AFF, NETS, SUPL, CITEMS, CATSEL, MKTS, CATS, PEX, PRANK, RORD, RWHY, RWD, PROGS, GAME, rcMatch, TG_MERCH, TG_CAT, TG_SUB, TG_CARDS };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 })();
 </script>
@@ -2478,6 +2481,19 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       ex: m.ex || '', banks: bankRows(s, o), store: true };
   };
   var refill = function (arr, items) { arr.length = 0; items.forEach(function (x) { arr.push(x); }); };
+  /* Send to bank: the page shows the offer as sent at once. The store saves the targeting and the terms first, then sends,
+     and each save redraws the page from the store. Until the store has the bank rows, keep them, so the review form does not come back. */
+  var SENT = {};
+  var keepSent = function (s, r) {
+    var p = SENT[r.id]; if (!p) return r;
+    var have = r.banks.map(function (b) { return b.n; }), miss = p.filter(function (n) { return have.indexOf(n) < 0; });
+    if (!miss.length) { delete SENT[r.id]; return r; }
+    var today = d8(s.today);
+    r.banks = r.banks.concat(miss.map(function (n) { return BK(n, 'In bank review', today, [], ''); }));
+    if (['Pending review', 'Under review'].indexOf(r.st) >= 0) r.st = 'In bank review';
+    r.bank = r.banks[0].n; r.disp = r.disp || today; r.by = 'Dennis Jedburgh';
+    return r;
+  };
 
   /* ---------- Affiliate Ledger: one campaign for each affiliate and promo-code offer in the store.
      The Nova Bank row shows the bank's own switch in LuneHub (the offer and its network both on). */
@@ -2603,7 +2619,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     var clo = s.offers.filter(function (o) { return o.kind === 'clo'; });
     var sourced = clo.filter(function (o) { return /^SO-/.test(o.id); });
     var reqs = clo.filter(function (o) { return !/^SO-/.test(o.id); });
-    refill(REQS, reqs.map(function (o) { return toReq(s, o); }));
+    refill(REQS, reqs.map(function (o) { return keepSent(s, toReq(s, o)); }));
     refill(SOURCED, sourced.map(function (o) { return toSourced(s, o); }));
     refill(OFFERS, REQS.filter(function (r) { return r.bank && r.cb; }).map(function (r) { return { id: r.id, t: r.t, bank: bnames(r).join(', '), st: r.st }; }));
     {
@@ -2695,6 +2711,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     var used = {}; m.brands.forEach(function (b) { used[b.k] = 1; });
     if (D.TG_MERCH) refill(D.TG_MERCH, m.brands.map(function (b) { return b.name; }).sort(function (a, b) { return a.localeCompare(b); }));
     if (D.TG_CAT) refill(D.TG_CAT, m.cats.filter(function (c) { return used[c.k] && !FIN.test(c.name); }).map(function (c) { return c.name; }));
+    var usedS = {}; m.brands.forEach(function (b) { if (b.s != null) usedS[b.s] = 1; });   // Lune subcategories the transactions hold (024)
+    var catName = {}; m.cats.forEach(function (c) { catName[c.k] = c.name; });
+    if (D.TG_SUB && m.subs && m.subs.length) refill(D.TG_SUB, m.subs.filter(function (x) { return usedS[x.s] && !FIN.test(catName[x.k] || ''); }).map(function (x) { return x.label; })
+      .sort(function (a, b) { return a.localeCompare(b); }));
     if (D.TG_CARDS) refill(D.TG_CARDS, m.cards.filter(function (c) { return !c.archived; }).map(function (c) { return c.name; }));
     CARD_IDS = {}; m.cards.forEach(function (c) { CARD_IDS[c.name] = c.id; });
     ACTIVE = m.cards.filter(function (c) { return !c.archived; }).map(function (c) { return c.id; });
@@ -2735,9 +2755,12 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       var dv = function (id) { return /^\d{4}-\d{2}-\d{2}$/.test(fv(id)) ? fv(id) : undefined; };
       var terms = { name: fv('ofName'), desc: fv('ofDesc'), budget: nv('ofBudget'), refund: nv('ofRefund'), mode: /exhaust/i.test(fv('ofMode')) ? 'Until exhausted' : 'Fixed duration' };
       var mv = { banks: tb, cb: nv('ofCb'), cap: nv('ofCap'), min: nv('ofMin'), from: dv('ofStart'), to: dv('ofEnd') };
-      saveTg(ci).then(function () { return PS.offerTerms(ci, terms).catch(function () {}); }).then(function () { return PS.move(ci, 'dispatch', mv); }).catch(fail);
+      SENT[ci] = tb.slice();
+      saveTg(ci).then(function () { return PS.offerTerms(ci, terms).catch(function () {}); }).then(function () { return PS.move(ci, 'dispatch', mv); })
+        .catch(function (e) { delete SENT[ci]; fail(e); });
     }
-    if (d.sendbanks && S.pick && S.pick.length) { var pb = S.pick.slice(), si = d.sendbanks; saveTg(si).then(function () { return PS.move(si, 'dispatch', { banks: pb }); }).catch(fail); }
+    if (d.sendbanks && S.pick && S.pick.length) { var pb = S.pick.slice(), si = d.sendbanks; SENT[si] = pb.slice();
+      saveTg(si).then(function () { return PS.move(si, 'dispatch', { banks: pb }); }).catch(function (e) { delete SENT[si]; fail(e); }); }
     if (d.validate != null && SOURCED[+d.validate]) PS.move(SOURCED[+d.validate].id, 'validate').catch(fail);
   }, true);
 
