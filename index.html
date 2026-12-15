@@ -725,9 +725,12 @@ const OFFER_ART = {"Grandiose":{"cover":{"src":"data:image/jpeg;base64,/9j/4AAQS
 const PSX = () => window.PulseStore && window.PulseStore.coverUrl ? window.PulseStore : null;
 const coverSrcOf = o => o.store && PSX() ? PSX().coverUrl(o.cover) : (OFFER_ART[o.m] ? OFFER_ART[o.m].cover.src : '');
 const logoSrcOf = o => OFFER_ART[o.m] ? OFFER_ART[o.m].logo.src : (o.dom && PSX() ? PSX().logo(o.dom, 128) : '');
-const attStore = o => { const cv = coverSrcOf(o), lg = logoSrcOf(o), nm = cv ? PSX().coverName(o.cover) : '';
-  return '<div class="stack" style="gap:.5rem" data-req="OM-1.18"><div class="hrow"><p class="sm b">Offer Attachments</p><span class="sp"></span><button class="btn sm" data-sheet="cover:' + o.id + '">' + (cv ? 'Change cover' : 'Add cover') + '</button></div><div class="att">' +
-    '<button type="button" class="att-i cover pick" data-sheet="cover:' + o.id + '" aria-label="' + (cv ? 'Change the cover' : 'Add a cover') + '"><span class="att-img">' + (cv ? '<img src="' + cv + '" alt="">' : '<i class="cv-none"></i>') + '</span><span class="att-c"><b>Cover</b><small>' + (cv ? esc(nm) + ' photo' : 'No cover') + '</small></span></button>' +
+/* Lune edits the offer, its cover included, only in Draft, Pending review and Under review. After it goes to the bank the offer is locked (TECH-9340). */
+const coverEditable = o => ['Draft', 'Pending review', 'Under review'].includes(o.st);
+const attStore = o => { const cv = coverSrcOf(o), lg = logoSrcOf(o), nm = cv ? PSX().coverName(o.cover) : '', ed = coverEditable(o);
+  const inner = '<span class="att-img">' + (cv ? '<img src="' + cv + '" alt="">' : '<i class="cv-none"></i>') + '</span><span class="att-c"><b>Cover</b><small>' + (cv ? esc(nm) + ' photo' : 'No image') + '</small></span>';
+  return '<div class="stack" style="gap:.5rem" data-req="OM-1.18"><div class="hrow"><p class="sm b">Offer Attachments</p><span class="sp"></span>' + (ed ? '<button class="btn sm" data-sheet="cover:' + o.id + '">' + (cv ? 'Change cover' : 'Add cover') + '</button>' : '') + '</div><div class="att">' +
+    (ed ? '<button type="button" class="att-i cover pick" data-sheet="cover:' + o.id + '" aria-label="' + (cv ? 'Change the cover' : 'Add a cover') + '">' + inner + '</button>' : '<div class="att-i cover" style="cursor:default">' + inner + '</div>') +
     (lg ? '<div class="att-i logo" style="cursor:default"><span class="att-img"><img src="' + lg + '" alt=""></span><span class="att-c"><b>Logo</b><small>' + esc(o.dom || o.m) + '</small></span></div>' : '') + '</div></div>'; };
 const attBlock = o => { if (o.store && PSX()) return attStore(o); const a = OFFER_ART[o.m]; return '<div class="stack" style="gap:.5rem" data-req="OM-1.18"><p class="sm b">Offer Attachments</p>' + (a ? '<div class="att">' + [['cover', 'Cover'], ['logo', 'Logo']].map(([k, l]) => '<button type="button" class="att-i ' + k + '" data-sheet="att:' + esc(o.m) + ':' + k + '" aria-label="Open ' + l.toLowerCase() + ', ' + esc(a[k].file) + '"><span class="att-img"><img src="' + a[k].src + '" alt=""></span><span class="att-c"><b>' + l + '</b><small>' + esc(a[k].file) + ' · ' + a[k].w + ' × ' + a[k].h + '</small></span></button>').join('') + '</div>' : '<p class="sm muted">No attachments.</p>') + '</div>'; };
 /* Customer preview: the wallet's Offer details screen in neutral colours (bank colour is a per-bank token). Values come from the offer form and the request terms. */
@@ -1737,7 +1740,7 @@ function sheet() {
       '<div class="cv-chips" role="group" aria-label="Category">' + [['', 'All']].concat(cats.map(c => [c, c])).map(([k, l]) => '<button type="button" class="cv-chip" data-cvcat="' + k + '" aria-pressed="' + ((S.cvCat || '') === k) + '">' + l + '</button>').join('') + '</div></div>' +
       '<div class="cv-grid">' + (S.cvCat ? '' : tile('', '<i class="cv-none"></i>', 'No cover', 'Neutral background')) +
       L.map(c => tile(c.id, '<img src="' + P.coverUrl(c.id) + '" alt="" loading="lazy">', c.brand, c.cat)).join('') + '</div>';
-    f = '<button class="btn pri" data-cvsave="' + o.id + '"' + (S.cvSel === cur ? ' disabled' : '') + '>' + (S.cvSel ? 'Use this cover' : 'Use the logo') + '</button>';
+    f = '<button class="btn pri" data-cvsave="' + o.id + '"' + (S.cvSel === cur ? ' disabled' : '') + '>' + (S.cvSel ? 'Use this cover' : 'Use no cover') + '</button>';
   }
   if (s === 'reject') { h = 'Reject with Reason'; b = '<div class="tags">' + tagB('CL-11.21') + '</div><div class="fg"><label for="rjWhy">Reason</label><textarea class="field textarea" id="rjWhy">Cover image does not meet brand guidelines.</textarea></div><p class="sm muted">The reason goes to the merchant.</p>'; f = '<button class="btn pri" data-toast="Rejected. The reason goes to the merchant." data-close>Reject</button>'; }
   if (s.startsWith('sendbank:')) {
@@ -1796,7 +1799,7 @@ document.addEventListener('click', e => {
   if (d.sheet && d.sheet.startsWith('cover:')) { const o = REQS.find(x => x.id === d.sheet.slice(6)); S.cvSel = o && o.cover || ''; S.cvCat = ''; S.cvQ = ''; }
   if ('cvcat' in d) { S.cvCat = d.cvcat; return render(); }
   if ('cvpick' in d) { S.cvSel = d.cvpick; return render(); }
-  if (d.cvsave) { const o = REQS.find(x => x.id === d.cvsave), v = S.cvSel || '';
+  if (d.cvsave) { const o = REQS.find(x => x.id === d.cvsave), v = S.cvSel || ''; if (o && !coverEditable(o)) { toast('The offer is locked. Lune changes the cover only before it goes to the bank.'); return; }
     t.disabled = true; t.textContent = 'Saving';
     return PSX().setCover(o.id, v).then(() => { o.cover = v; S.sheet = null; render(); toast(v ? 'Cover saved. LuneHub and the wallet show it.' : 'Cover removed.'); })
       .catch(err => { t.disabled = false; t.textContent = 'Use this cover'; toast('The cover was not saved: ' + (err && err.message || 'store error')); }); }
