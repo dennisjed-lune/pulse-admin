@@ -2204,6 +2204,11 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) { return j.earnings || []; });
     },
     customerActivations: function (customer) { return rpc('pulse_customer_activations', { p_customer: customer }); },   // one wallet customer's activations (010)
+    /* Shop now on a link or code offer records a click (017), not a purchase. Admitad counts the same click in its own reports,
+       which Affiliate Analytics shows. The wallet uses the store's clicks to keep an opened offer active after a reload. */
+    click: function (offerId, bank, customer) { return rpc('pulse_click', { p_offer: offerId, p_bank: bank || 'Nova Bank', p_customer: customer }); },
+    clicksByDay: function (days) { return rpc('pulse_clicks_by_day', { p_days: days || 400 }); },
+    customerClicks: function (customer) { return rpc('pulse_customer_clicks', { p_customer: customer }); },
     giftcardOrder: function (o) { return rpc('pulse_giftcard_order', { p: o }); },   // buys a gift card with points (015)
     giftcardsOf: function (customer) { return rpc('pulse_giftcards_of', { p_customer: customer }); },   // the customer's gift cards and codes (015)
     activations: function (offerId, bank) { return (state && state.actBy && state.actBy[offerId + '|' + (bank || 'Nova Bank')]) || 0; },
