@@ -788,7 +788,7 @@ function affSheet(a) {
 
 /* ---------- 3c. Redemption Catalogue (RFP addition): supplier-initiated supply.
    Cosmo Points and YouGotaGift run their own catalogues. Lune manages the integration, holds the normalised
-   item record and sets which catalogues are active for each bank and programme with issuer approval.
+   item record and sets which catalogues are active for each bank and programme.
    RC-17 to RC-22, RC-24, RC-41, RC-61, RC-71, RC-72. ---------- */
 const SUPL = [
   { id: 'cosmo', name: 'Cosmo Points', conn: 'API', fulfils: 'Experiences, merchandise', mkts: 'UAE, KSA', avail: 'Live API check', stage: 'Activated 04 Sep 2026', sync: 'Today 06:10', st: 'Live' },
@@ -865,7 +865,7 @@ const CITEMS = (() => {
 })();
 const citem = id => CITEMS.find(x => x.id === id) || {};
 const cmoney = it => it.cur + ' ' + n0(it.val);
-/* Which supplier catalogues are active for each bank and programme. Lune sets this. The issuer approves it. (RC-20) */
+/* Which supplier catalogues are active for each bank and programme. Lune sets this. (RC-20) */
 const CATSEL = [
   { prog: 'nova', sup: 'ygg', cat: 'Gift cards', on: 1, by: 'Nova Bank cards lead', date: '12 Sep 2026' },
   { prog: 'nova', sup: 'cosmo', cat: 'Experiences', on: 1, by: 'Nova Bank cards lead', date: '12 Sep 2026' },
@@ -1041,18 +1041,18 @@ function rcBankSheet(sup, cat) {
     BANKS.map(b => { const ps = PROGS.filter(p => p.bank === b.name);
       if (!ps.length) return '<label class="tck"><input type="checkbox" disabled><span><b>' + b.name + '</b><small>No programme yet.</small></span></label>';
       return ps.map(p => { const off = p.st === 'Suspended', c = CATSEL.find(x => x.prog === p.id && x.sup === sup && x.cat === cat);
-        return '<label class="tck"><input type="checkbox" data-cbpick="' + p.id + '"' + (S.cbPick.includes(p.id) ? ' checked' : '') + (off ? ' disabled' : '') + '><span><b>' + b.name + ' · ' + esc(p.name) + '</b><small>' + b.tid + ' · ' + (p.cur === 'points' ? 'Pays with points' : 'Pays with the cashback balance') + (off ? ' · Programme suspended' : c && c.on ? ' · Active' + (c.by ? ', approved by ' + esc(c.by) : '') : ' · Not active') + '</small></span></label>'; }).join(''); }).join('') +
+        return '<label class="tck"><input type="checkbox" data-cbpick="' + p.id + '"' + (S.cbPick.includes(p.id) ? ' checked' : '') + (off ? ' disabled' : '') + '><span><b>' + b.name + ' · ' + esc(p.name) + '</b><small>' + b.tid + ' · ' + (p.cur === 'points' ? 'Pays with points' : 'Pays with the cashback balance') + (off ? ' · Programme suspended' : c && c.on ? ' · Active' : ' · Not active') + '</small></span></label>'; }).join(''); }).join('') +
     '</div></fieldset>';
 }
 function rcCatalogues() {
   const PP = PROGS.filter(p => p.cur === 'points' || CATSEL.some(c => c.prog === p.id));
   const open = PP.find(p => p.id === S.rprog);
   if (open) return rcProgItems(open);
-  return rcBankCard() + PP.map(p => card('Catalogues for ' + p.bank + ' · ' + p.name, 'Lune sets which supplier catalogues are active for this programme. The issuer approves each one.', tagB('RC-20') + tagB('RC-17'),
-    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Supplier</th><th>Category</th><th data-req="RC-24">Markets</th><th class="r">Items available</th><th class="r" data-req="RC-20">Excluded for this programme</th><th data-req="RC-20">Issuer approval</th><th>Status</th><th>Active for this programme</th></tr></thead><tbody>' +
+  return rcBankCard() + PP.map(p => card('Catalogues for ' + p.bank + ' · ' + p.name, '', tagB('RC-20') + tagB('RC-17'),
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Supplier</th><th>Category</th><th data-req="RC-24">Markets</th><th class="r">Items available</th><th class="r" data-req="RC-20">Excluded for this programme</th><th>Status</th><th>Active for this programme</th></tr></thead><tbody>' +
     CATSEL.filter(c => c.prog === p.id).map((c, i) => '<tr data-req="RC-20"><td><b>' + supOf(c.sup).name + '</b></td><td>' + c.cat + '</td><td data-req="RC-24">' + [...new Set(CITEMS.filter(x => x.sup === c.sup && x.cat === c.cat).map(x => x.mkt))].join(', ') + '</td><td class="r num">' + n0(CITEMS.filter(x => x.sup === c.sup && x.cat === c.cat && x.av === 'Available').length) + '</td>' +
       '<td class="r num" data-req="RC-20">' + (c.on ? n0(CITEMS.filter(x => x.sup === c.sup && x.cat === c.cat && pex(p.id, x.id)).length) : '<span class="muted">None</span>') + '</td>' +
-      '<td class="wrap" data-req="RC-20" style="min-width:12rem">' + (c.by ? c.by + '<small>' + c.date + '</small>' : '<span class="muted">Not recorded</span>') + '</td><td>' + stBadge(c.on ? 'Active' : 'Not active') + '</td>' +
+      '<td>' + stBadge(c.on ? 'Active' : 'Not active') + '</td>' +
       '<td><span class="hrow"><span class="sm muted">' + (c.on ? 'On' : 'Off') + '</span><button class="sw" role="switch" aria-checked="' + !!c.on + '" aria-label="' + esc(supOf(c.sup).name + ' ' + c.cat) + ' for ' + esc(p.name) + '" data-csel="' + CATSEL.indexOf(c) + '"><i></i></button></span></td></tr>').join('') + '</tbody></table></div>' +
     '<div class="hrow"><button class="btn" data-go="redemption/catalogues/' + p.id + '">' + svg(I.gift) + 'Manage items for this programme</button></div>' +
     '', '', 'RC-20 RC-17')).join('') +
@@ -1493,13 +1493,13 @@ document.addEventListener('click', e => {
   if ('roreset' in d) { S.ro = { q: '', sup: '', st: '', page: 1 }; return render(); }
   if (d.ropage) { S.ro.page = +d.ropage; return render(); }
   if (d.csel) { const c = CATSEL[+d.csel]; c.on = c.on ? 0 : 1; render();
-    return toast(supOf(c.sup).name + ' · ' + c.cat + ' is ' + (c.on ? 'active' : 'not active') + ' for ' + (PROGS.find(x => x.id === c.prog) || {}).name + '.' + (c.on && !c.by ? ' Record the issuer approval.' : '')); }
+    return toast(supOf(c.sup).name + ' · ' + c.cat + ' is ' + (c.on ? 'active' : 'not active') + ' for ' + (PROGS.find(x => x.id === c.prog) || {}).name + '.'); }
   if (d.cbsave) { const [sup, cat] = d.cbsave.split('|'), was = catProgs(sup, cat).map(p => p.id);
     PROGS.forEach(p => { const want = S.cbPick.includes(p.id); let c = CATSEL.find(x => x.prog === p.id && x.sup === sup && x.cat === cat);
       if (!c && want) { c = { prog: p.id, sup, cat, on: 0, by: '', date: '' }; CATSEL.push(c); }
       if (c) c.on = want ? 1 : 0; });
     S.sheet = null; render(); const now = catProgs(sup, cat), added = now.filter(p => !was.includes(p.id));
-    return toast(supOf(sup).name + ' · ' + cat + (now.length ? ' is active for ' + now.map(p => p.bank).join(', ') + '.' : ' is active for no bank.') + (added.some(p => !CATSEL.find(x => x.prog === p.id && x.sup === sup && x.cat === cat).by) ? ' Record the issuer approval.' : '')); }
+    return toast(supOf(sup).name + ' · ' + cat + (now.length ? ' is active for ' + now.map(p => p.bank).join(', ') + '.' : ' is active for no bank.')); }
   if (d.afsave) { const a = AFF.find(x => x.id === d.afsave); a.as = S.afPick.map(k => { const [bn, pn] = k.split('|'), cur = a.as.find(x => x[0] === bn && x[1] === pn); return [bn, pn, cur ? cur[2] : 'Off']; }); S.sheet = null; render(); return toast(a.as.length ? 'Assigned to ' + a.as.length + ' programme' + (a.as.length > 1 ? 's' : '') + '. Each bank turns it on in LuneHub.' : 'Campaign removed from every bank.'); }
   if ('evreset' in d) { S.ev = { q: '', prog: '', ev: '', st: '', from: '', to: '', page: 1 }; return render(); }
   if (d.evpage) { S.ev.page = +d.evpage; return render(); }
