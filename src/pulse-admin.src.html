@@ -98,6 +98,8 @@
 .cv-t[aria-pressed="true"] { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
 .cv-t .im { display: grid; place-items: center; aspect-ratio: 2 / 1; border-radius: calc(var(--radius) - 4px); overflow: hidden; background: var(--muted); }
 .cv-t .im img { width: 100%; height: 100%; object-fit: cover; }
+.cv-t.ph { position: relative; padding: .25rem; }
+.cv-t.ph .now { position: absolute; top: .625rem; right: .625rem; }
 .cv-t b { font-size: .8125rem; font-weight: 600; line-height: 1.2; }
 .cv-t small { color: var(--muted-foreground); font-size: .75rem; font-weight: 500; }
 .cv-t .tk { display: flex; align-items: center; justify-content: space-between; gap: .375rem; padding: 0 .125rem .125rem; }
@@ -498,8 +500,8 @@ const coverSrcOf = o => o.store && PSX() ? PSX().coverUrl(o.cover) : (OFFER_ART[
 const logoSrcOf = o => OFFER_ART[o.m] ? OFFER_ART[o.m].logo.src : (o.dom && PSX() ? PSX().logo(o.dom, 128) : '');
 /* Lune edits the offer, its cover included, only in Draft, Pending review and Under review. After it goes to the bank the offer is locked (TECH-9340). */
 const coverEditable = o => ['Draft', 'Pending review', 'Under review'].includes(o.st);
-const attStore = o => { const cv = coverSrcOf(o), lg = logoSrcOf(o), nm = cv ? PSX().coverName(o.cover) : '', ed = coverEditable(o);
-  const inner = '<span class="att-img">' + (cv ? '<img src="' + cv + '" alt="">' : '<i class="cv-none"></i>') + '</span><span class="att-c"><b>Cover</b><small>' + (cv ? esc(nm) + ' photo' : 'No image') + '</small></span>';
+const attStore = o => { const cv = coverSrcOf(o), lg = logoSrcOf(o), nm = cv ? 'Cover' : '', ed = coverEditable(o);
+  const inner = '<span class="att-img">' + (cv ? '<img src="' + cv + '" alt="">' : '<i class="cv-none"></i>') + '</span><span class="att-c"><b>Cover</b><small>' + (cv ? 'Photo' : 'No image') + '</small></span>';
   return '<div class="stack" style="gap:.5rem" data-req="OM-1.18"><div class="hrow"><p class="sm b">Offer Attachments</p><span class="sp"></span>' + (ed ? '<button class="btn sm" data-sheet="cover:' + o.id + '">' + (cv ? 'Change cover' : 'Add cover') + '</button>' : '') + '</div><div class="att">' +
     (ed ? '<button type="button" class="att-i cover pick" data-sheet="cover:' + o.id + '" aria-label="' + (cv ? 'Change the cover' : 'Add a cover') + '">' + inner + '</button>' : '<div class="att-i cover" style="cursor:default">' + inner + '</div>') +
     (lg ? '<div class="att-i logo" style="cursor:default"><span class="att-img"><img src="' + lg + '" alt=""></span><span class="att-c"><b>Logo</b><small>' + esc(o.dom || o.m) + '</small></span></div>' : '') + '</div></div>'; };
@@ -1502,14 +1504,14 @@ function sheet() {
   if (s.startsWith('cover:')) {
     const o = REQS.find(x => x.id === s.slice(6)), P = PSX(), lg = logoSrcOf(o), cur = o.cover || '';
     const all = P.covers(), cats = [...new Set(all.map(c => c.cat))].sort();
-    const L = all.filter(c => !S.cvCat || c.cat === S.cvCat).sort((a, b) => (b.cat === o.cat) - (a.cat === o.cat) || a.brand.localeCompare(b.brand));
+    const L = all.filter(c => !S.cvCat || c.cat === S.cvCat).sort((a, b) => (b.cat === o.cat) - (a.cat === o.cat) || a.cat.localeCompare(b.cat));   // photos only: no brand names (Dennis, 15 Dec)
     h = 'Cover · ' + esc(o.m);
-    const q = (S.cvQ || '').trim().toLowerCase();
-    const tile = (id, img, name, sub) => '<button type="button" class="cv-t" data-cvpick="' + id + '" data-k="' + esc((name + ' ' + sub).toLowerCase()) + '" aria-pressed="' + (S.cvSel === id) + '"' + (q && (name + ' ' + sub).toLowerCase().indexOf(q) < 0 ? ' hidden' : '') + '><span class="im">' + img + '</span><span class="tk"><span><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>' + (cur === id ? '<span class="badge">Now</span>' : '') + '</span></button>';
-    b = '<div class="cv-tools" data-req="OM-1.18"><input class="field" id="cvQ" type="search" placeholder="Search brand or category" aria-label="Search covers" value="' + esc(S.cvQ || '') + '" autocomplete="off">' +
+    const tile = (id, img, name, sub) => '<button type="button" class="cv-t" data-cvpick="' + id + '" aria-pressed="' + (S.cvSel === id) + '"><span class="im">' + img + '</span><span class="tk"><span><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>' + (cur === id ? '<span class="badge">Now</span>' : '') + '</span></button>';
+    const photo = c => '<button type="button" class="cv-t ph" data-cvpick="' + c.id + '" aria-pressed="' + (S.cvSel === c.id) + '" aria-label="' + esc(c.cat) + ' photo"><span class="im"><img src="' + P.coverUrl(c.id) + '" alt="" loading="lazy"></span>' + (cur === c.id ? '<span class="now badge">Now</span>' : '') + '</button>';
+    b = '<div class="cv-tools" data-req="OM-1.18">' +
       '<div class="cv-chips" role="group" aria-label="Category">' + [['', 'All']].concat(cats.map(c => [c, c])).map(([k, l]) => '<button type="button" class="cv-chip" data-cvcat="' + k + '" aria-pressed="' + ((S.cvCat || '') === k) + '">' + l + '</button>').join('') + '</div></div>' +
       '<div class="cv-grid">' + (S.cvCat ? '' : tile('', '<i class="cv-none"></i>', 'No cover', 'Neutral background')) +
-      L.map(c => tile(c.id, '<img src="' + P.coverUrl(c.id) + '" alt="" loading="lazy">', c.brand, c.cat)).join('') + '</div>';
+      L.map(photo).join('') + '</div>';
     f = '<button class="btn pri" data-cvsave="' + o.id + '"' + (S.cvSel === cur ? ' disabled' : '') + '>' + (S.cvSel ? 'Use this cover' : 'Use no cover') + '</button>';
   }
   if (s === 'reject') { h = 'Reject with Reason'; b = '<div class="tags">' + tagB('CL-11.21') + '</div><div class="fg"><label for="rjWhy">Reason</label><textarea class="field textarea" id="rjWhy">Cover image does not meet brand guidelines.</textarea></div><p class="sm muted">The reason goes to the merchant.</p>'; f = '<button class="btn pri" data-toast="Rejected. The reason goes to the merchant." data-close>Reject</button>'; }
