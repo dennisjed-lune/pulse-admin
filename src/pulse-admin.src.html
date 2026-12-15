@@ -86,12 +86,8 @@
 .phone .ps-hero { position: relative; flex-shrink: 0; height: 7.5rem; border-radius: 1rem; background: linear-gradient(135deg, #e7e9ed, #cfd5dd) center/cover; }
 .phone .ps-logo { position: absolute; left: .625rem; bottom: -1.625rem; width: 3.25rem; height: 3.25rem; border-radius: .875rem; background: #fff; box-shadow: 0 2px 10px rgba(17,24,39,.14); display: grid; place-items: center; overflow: hidden; font-size: .875rem; font-weight: 700; color: #374151; }
 .phone .ps-logo img { width: 80%; height: 80%; object-fit: contain; }
-.ps-hero.lg { display: grid; place-items: center; background: #fff; border: 1px solid #e5e7eb; }
-.ps-hero.lg img { max-width: 52%; max-height: 62%; object-fit: contain; }
-.ps-id.nl { padding-left: 0; margin-top: .25rem; }
 .att-i.pick { cursor: pointer; }
-.att-img .lgbg { width: auto !important; height: auto !important; max-width: 50%; max-height: 60%; object-fit: contain !important; }
-.att-i.cover .att-img:has(.lgbg) { background: #fff; border: 1px solid var(--border); }
+.cv-none { display: block; width: 100%; height: 100%; background: linear-gradient(135deg, #e7e9ed, #cfd5dd); }
 .cv-tools { display: flex; flex-direction: column; gap: .625rem; position: sticky; top: -1.5rem; z-index: 1; margin: -1.5rem -1.5rem 0; padding: 1.5rem 1.5rem .75rem; background: var(--background); border-bottom: 1px solid var(--border); }
 .cv-chips { display: flex; flex-wrap: wrap; gap: .375rem; }
 .cv-chip { height: 1.75rem; padding: 0 .625rem; border: 1px solid var(--border); border-radius: 999px; background: var(--background); font: inherit; font-size: .75rem; font-weight: 500; color: var(--foreground); cursor: pointer; }
@@ -102,8 +98,6 @@
 .cv-t[aria-pressed="true"] { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
 .cv-t .im { display: grid; place-items: center; aspect-ratio: 2 / 1; border-radius: calc(var(--radius) - 4px); overflow: hidden; background: var(--muted); }
 .cv-t .im img { width: 100%; height: 100%; object-fit: cover; }
-.cv-t .im img.lgbg { width: auto; height: auto; max-width: 46%; max-height: 60%; object-fit: contain; }
-.cv-t .im:has(.lgbg) { background: #fff; border: 1px solid var(--border); }
 .cv-t b { font-size: .8125rem; font-weight: 600; line-height: 1.2; }
 .cv-t small { color: var(--muted-foreground); font-size: .75rem; font-weight: 500; }
 .cv-t .tk { display: flex; align-items: center; justify-content: space-between; gap: .375rem; padding: 0 .125rem .125rem; }
@@ -504,20 +498,20 @@ const coverSrcOf = o => o.store && PSX() ? PSX().coverUrl(o.cover) : (OFFER_ART[
 const logoSrcOf = o => OFFER_ART[o.m] ? OFFER_ART[o.m].logo.src : (o.dom && PSX() ? PSX().logo(o.dom, 128) : '');
 const attStore = o => { const cv = coverSrcOf(o), lg = logoSrcOf(o), nm = cv ? PSX().coverName(o.cover) : '';
   return '<div class="stack" style="gap:.5rem" data-req="OM-1.18"><div class="hrow"><p class="sm b">Offer Attachments</p><span class="sp"></span><button class="btn sm" data-sheet="cover:' + o.id + '">' + (cv ? 'Change cover' : 'Add cover') + '</button></div><div class="att">' +
-    '<button type="button" class="att-i cover pick" data-sheet="cover:' + o.id + '" aria-label="' + (cv ? 'Change the cover' : 'Add a cover') + '"><span class="att-img">' + (cv ? '<img src="' + cv + '" alt="">' : (lg ? '<img class="lgbg" src="' + lg + '" alt="">' : '')) + '</span><span class="att-c"><b>Cover</b><small>' + (cv ? esc(nm) + ' photo' : 'No cover. The logo shows.') + '</small></span></button>' +
+    '<button type="button" class="att-i cover pick" data-sheet="cover:' + o.id + '" aria-label="' + (cv ? 'Change the cover' : 'Add a cover') + '"><span class="att-img">' + (cv ? '<img src="' + cv + '" alt="">' : '<i class="cv-none"></i>') + '</span><span class="att-c"><b>Cover</b><small>' + (cv ? esc(nm) + ' photo' : 'No cover') + '</small></span></button>' +
     (lg ? '<div class="att-i logo" style="cursor:default"><span class="att-img"><img src="' + lg + '" alt=""></span><span class="att-c"><b>Logo</b><small>' + esc(o.dom || o.m) + '</small></span></div>' : '') + '</div></div>'; };
 const attBlock = o => { if (o.store && PSX()) return attStore(o); const a = OFFER_ART[o.m]; return '<div class="stack" style="gap:.5rem" data-req="OM-1.18"><p class="sm b">Offer Attachments</p>' + (a ? '<div class="att">' + [['cover', 'Cover'], ['logo', 'Logo']].map(([k, l]) => '<button type="button" class="att-i ' + k + '" data-sheet="att:' + esc(o.m) + ':' + k + '" aria-label="Open ' + l.toLowerCase() + ', ' + esc(a[k].file) + '"><span class="att-img"><img src="' + a[k].src + '" alt=""></span><span class="att-c"><b>' + l + '</b><small>' + esc(a[k].file) + ' · ' + a[k].w + ' × ' + a[k].h + '</small></span></button>').join('') + '</div>' : '<p class="sm muted">No attachments.</p>') + '</div>'; };
 /* Customer preview: the wallet's Offer details screen in neutral colours (bank colour is a per-bank token). Values come from the offer form and the request terms. */
 const PS_ICO = { back: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>', save: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>', clock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' };
 const phone = (o, f) => {
   const promo = isPromo(o), bank = S.rv.tenant || 'bank', online = /online/i.test(o.chan || '');
-  const logoSrc = logoSrcOf(o), cover = coverSrcOf(o), lgBg = !cover && !!logoSrc;   // no cover: the logo is the background (Dennis, 15 Dec 2026)
+  const logoSrc = logoSrcOf(o), cover = coverSrcOf(o);   // the logo always sits on the lower left of the cover, as in the wallet
   const ini = o.m.split(/[\s&]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   const cond = (l, v, s) => '<div><small>' + l + '</small><b>' + v + '</b><small>' + s + '</small></div>';
   return '<div class="phone" data-req="OM-1.11"><div class="ps-bar"><span>9:41</span><i><span></span><span></span></i></div>' +
     '<div class="ps-top">' + PS_ICO.back + '<span class="t">Offer details</span><span class="ps-save">' + PS_ICO.save + 'Save</span></div>' +
-    '<div class="ps-body">' + (lgBg ? '<div class="ps-hero lg"><img src="' + logoSrc + '" alt=""></div>' : '<div class="ps-hero"' + (cover ? ' style="background-image:url(' + cover + ')"' : '') + '><span class="ps-logo">' + (logoSrc ? '<img src="' + logoSrc + '" alt="">' : esc(ini)) + '</span></div>') +
-    '<div class="ps-id' + (lgBg ? ' nl' : '') + '"><span class="ps-name">' + esc(o.m) + '</span><span class="ps-chips">' + (o.cat ? '<span class="ps-chip">' + esc(o.cat) + '</span>' : '') + '<span class="ps-chip">' + (promo ? 'Promo code' : 'Cashback') + ' · ' + (online ? 'Online' : 'In store') + '</span></span></div>' +
+    '<div class="ps-body"><div class="ps-hero"' + (cover ? ' style="background-image:url(' + cover + ')"' : '') + '><span class="ps-logo">' + (logoSrc ? '<img src="' + logoSrc + '" alt="">' : esc(ini)) + '</span></div>' +
+    '<div class="ps-id"><span class="ps-name">' + esc(o.m) + '</span><span class="ps-chips">' + (o.cat ? '<span class="ps-chip">' + esc(o.cat) + '</span>' : '') + '<span class="ps-chip">' + (promo ? 'Promo code' : 'Cashback') + ' · ' + (online ? 'Online' : 'In store') + '</span></span></div>' +
     '<div class="ps-val"><b>' + f.cb + (promo ? '% off with code' : '% cashback') + '</b>' + (!promo && o.cap ? '<span class="s">up to AED ' + n0(o.cap) + ' on this offer</span>' : '') + '<span class="d">' + PS_ICO.clock + dmy(f.from) + ' to ' + dmy(f.to) + '</span></div>' +
     (f.desc ? '<p class="ps-desc">' + esc(f.desc) + '</p>' : '') +
     (promo ? '' : '<div class="ps-sec"><span class="ps-h">Offer conditions</span><span class="ps-sub">Your purchase must meet these conditions to earn cashback.</span><div class="ps-cond">' +
@@ -1511,7 +1505,7 @@ function sheet() {
     const tile = (id, img, name, sub) => '<button type="button" class="cv-t" data-cvpick="' + id + '" data-k="' + esc((name + ' ' + sub).toLowerCase()) + '" aria-pressed="' + (S.cvSel === id) + '"' + (q && (name + ' ' + sub).toLowerCase().indexOf(q) < 0 ? ' hidden' : '') + '><span class="im">' + img + '</span><span class="tk"><span><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span>' + (cur === id ? '<span class="badge">Now</span>' : '') + '</span></button>';
     b = '<div class="cv-tools" data-req="OM-1.18"><input class="field" id="cvQ" type="search" placeholder="Search brand or category" aria-label="Search covers" value="' + esc(S.cvQ || '') + '" autocomplete="off">' +
       '<div class="cv-chips" role="group" aria-label="Category">' + [['', 'All']].concat(cats.map(c => [c, c])).map(([k, l]) => '<button type="button" class="cv-chip" data-cvcat="' + k + '" aria-pressed="' + ((S.cvCat || '') === k) + '">' + l + '</button>').join('') + '</div></div>' +
-      '<div class="cv-grid">' + (S.cvCat ? '' : tile('', lg ? '<img class="lgbg" src="' + lg + '" alt="">' : '', 'No cover', 'Logo only')) +
+      '<div class="cv-grid">' + (S.cvCat ? '' : tile('', '<i class="cv-none"></i>', 'No cover', 'Neutral background')) +
       L.map(c => tile(c.id, '<img src="' + P.coverUrl(c.id) + '" alt="" loading="lazy">', c.brand, c.cat)).join('') + '</div>';
     f = '<button class="btn pri" data-cvsave="' + o.id + '"' + (S.cvSel === cur ? ' disabled' : '') + '>' + (S.cvSel ? 'Use this cover' : 'Use the logo') + '</button>';
   }
@@ -1574,7 +1568,7 @@ document.addEventListener('click', e => {
   if ('cvpick' in d) { S.cvSel = d.cvpick; return render(); }
   if (d.cvsave) { const o = REQS.find(x => x.id === d.cvsave), v = S.cvSel || '';
     t.disabled = true; t.textContent = 'Saving';
-    return PSX().setCover(o.id, v).then(() => { o.cover = v; S.sheet = null; render(); toast(v ? 'Cover saved. LuneHub and the wallet show it.' : 'Cover removed. The logo shows instead.'); })
+    return PSX().setCover(o.id, v).then(() => { o.cover = v; S.sheet = null; render(); toast(v ? 'Cover saved. LuneHub and the wallet show it.' : 'Cover removed.'); })
       .catch(err => { t.disabled = false; t.textContent = 'Use this cover'; toast('The cover was not saved: ' + (err && err.message || 'store error')); }); }
   if (d.sheet) { S.sheet = d.sheet; S.pick = []; S.tdd = ''; if (d.sheet.startsWith('rcbank:')) { const [sup, cat] = d.sheet.slice(7).split('|'); S.cbPick = catProgs(sup, cat).map(p => p.id); } if (d.sheet.startsWith('aff:')) S.afPick = AFF.find(x => x.id === d.sheet.slice(4)).as.map(x => x[0] + '|' + x[1]); return render(); }
   if ('afreset' in d) { S.af = { q: '', net: '', bank: '' }; return render(); }
