@@ -1736,7 +1736,7 @@ function grSheet() {
 function sheet() {
   const s = S.sheet; if (!s) return '';
   let h = '', b = '', f = '';
-  if (s === 'invite') { h = 'Invite Merchant'; b = '<div class="tags">' + tagB('OM-3.1') + '</div>' + inp('ivLegal', 'Legal name', '', 'OM-3.1') + inp('ivTrade', 'Trading name', '', 'OM-3.1') + sel('ivRegion', 'Region', ['UAE'], 'UAE', 'OM-3.1') + inp('ivLogo', 'Logo', '', 'OM-3.1', 'type="file" accept="image/png,image/jpeg,image/svg+xml"') + inp('ivUser', 'Account user email', '', 'OM-3.1', 'type="email" inputmode="email" autocapitalize="off" spellcheck="false"') +
+  if (s === 'invite') { h = 'Invite Merchant'; b = '<div class="tags">' + tagB('OM-3.1') + '</div>' + inp('ivLegal', 'Legal name', '', 'OM-3.1') + inp('ivTrade', 'Trading name', '', 'OM-3.1') + sel('ivRegion', 'Region', ['UAE', 'Saudi Arabia', 'Kuwait', 'Qatar', 'Bahrain', 'Egypt'], 'UAE', 'OM-3.1') + inp('ivUser', 'Account user email', '', 'OM-3.1', 'type="email" inputmode="email" autocapitalize="off" spellcheck="false"') +
       ''; f = '<button class="btn pri" data-invite>Send invitation</button>'; }
   if (s.startsWith('mact:')) { const [, id, act] = s.split(':'); const m = MERCHANTS.find(x => x.id === id); h = act.charAt(0).toUpperCase() + act.slice(1) + ': ' + m.name; b = '<div class="tags">' + tagB('OM-3.3') + '</div>' + sel('mReason', 'Reason code', act === 'Approve' ? ['Onboarding checks complete'] : act === 'Reject' ? ['Failed compliance screening', 'Incomplete documents', 'Duplicate merchant'] : act === 'Revoke access' ? ['Compliance status changed', 'Merchant request', 'Contract ended'] : ['Compliance issue resolved', 'Merchant request'], '', 'OM-3.3') + '<div class="fg"><label for="mNote">Comment</label><textarea class="field textarea" id="mNote"></textarea></div>' + (act === 'Revoke access' ? '<div class="note dep">Deactivates this merchant and all associated users. All active API tokens are revoked immediately.</div>' : '') + ''; f = '<button class="btn pri" data-mact="' + id + ':' + act + '">' + act.charAt(0).toUpperCase() + act.slice(1) + '</button>'; }
   if (s.startsWith('grule:')) { h = 'Add Rule'; b = grSheet(); f = '<button class="btn pri" data-gsave="' + s.slice(6) + '">Save draft</button>'; }
@@ -2652,7 +2652,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         }
       });
       if (grp) { grp.brands.forEach(function (r) { r[1] = r[1].join(', '); r[2] = r[2].join(', '); }); delete grp._seen; delete grp._first; }
-      sourced.forEach(function (o) {
+      /* Demo: Merchants lists only the merchant group of the merchant portal (Gulf Lifestyle). Sourced brands stay in Sourced offers. (Dennis, 16 Dec 2026) */
+      if (false) sourced.forEach(function (o) {
         var b = o.brand; if (seen[b.id]) return;
         var p = o.partner ? o.partner.name : '';
         seen[b.id] = { id: 'm-' + b.id, name: b.name, legal: b.name + (b.region === 'XB' ? ' (cross-border)' : ' UAE LLC'), web: b.domain,
