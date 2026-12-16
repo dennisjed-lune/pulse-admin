@@ -487,7 +487,7 @@ const audiencePanel = (o, ro) => {
     '<fieldset class="fg" data-req="CL-3.12 OM-5.1"><legend class="flabel">Card product</legend><div class="tchk">' + TG_CARDS.map(c => '<label class="tck"><input type="checkbox" data-tgcard="' + esc(c) + '"' + (T.cards.includes(c) ? ' checked' : '') + '><span><b>' + c + '</b></span></label>').join('') + '</div></fieldset>';
   const body = ro ? '<div class="stack">' + ['inc', 'exc'].map(k => T[k].map(r => tgRo(k, r)).join('')).join('') + '</div>' :
     '<div class="stack">' +
-    sec('inc', 'Include customers who match all of these rows', 'No include rows. Every customer is eligible. The bank chooses the card programmes and BINs when it reviews the offer.') +
+    sec('inc', 'Include customers who match any of these rows', 'No include rows. Every customer is eligible. The bank chooses the card programmes and BINs when it reviews the offer.') +
     sec('exc', 'Exclude customers who match any of these rows', 'No exclusions.') +
     '<div class="hrow"><button class="btn" data-tgadd="inc">' + svg(I.plus) + 'Add include row</button><button class="btn" data-tgadd="exc">' + svg(I.plus) + 'Add exclusion</button><span class="sp"></span><button class="btn" data-test data-req="CL-11.9">Test audience</button></div>' +
     '' +

@@ -716,7 +716,7 @@ const audiencePanel = (o, ro) => { window.__PS_TGLOAD && window.__PS_TGLOAD(o, r
     '<fieldset class="fg" data-req="CL-3.12 OM-5.1"><legend class="flabel">Card product</legend><div class="tchk">' + TG_CARDS.map(c => '<label class="tck"><input type="checkbox" data-tgcard="' + esc(c) + '"' + (T.cards.includes(c) ? ' checked' : '') + '><span><b>' + c + '</b></span></label>').join('') + '</div></fieldset>';
   const body = ro ? '<div class="stack">' + ['inc', 'exc'].map(k => T[k].map(r => tgRo(k, r)).join('')).join('') + '</div>' :
     '<div class="stack">' +
-    sec('inc', 'Include customers who match all of these rows', 'No include rows. Every customer is eligible. The bank chooses the card programmes and BINs when it reviews the offer.') +
+    sec('inc', 'Include customers who match any of these rows', 'No include rows. Every customer is eligible. The bank chooses the card programmes and BINs when it reviews the offer.') +
     sec('exc', 'Exclude customers who match any of these rows', 'No exclusions.') +
     '<div class="hrow"><button class="btn" data-tgadd="inc">' + svg(I.plus) + 'Add include row</button><button class="btn" data-tgadd="exc">' + svg(I.plus) + 'Add exclusion</button><span class="sp"></span><button class="btn" data-test data-req="CL-11.9">Test audience</button></div>' +
     '' +
@@ -2469,7 +2469,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       budget: +o.budget || 0, st: o.status, sub: d8(o.submitted), bank: banks[0] ? banks[0].n : '',
       mbud: Math.round((+o.budget || 0) * 0.3 / 5000) * 5000, atv: ATV[cat] || 150, orders: Math.round((o.meta.hub && o.meta.hub.audience || 30000) * 9.3),
       mids: mids(o), tids: tids(o), chan: o.channel || 'In store', cb: o.reward_pct == null ? undefined : +o.reward_pct,
-      cap: o.cap == null ? undefined : +o.cap, capTx: o.meta && +o.meta.capTx || undefined, min: o.min_spend == null ? undefined : +o.min_spend, refund: o.refund_days, desc: o.desc || undefined, mode: /exhaust/i.test(m.mode || '') ? 'Until Budget Exhausted' : 'Fixed Duration', cat: cat,
+      cap: o.cap == null ? undefined : +o.cap, min: o.min_spend == null ? undefined : +o.min_spend, refund: o.refund_days, desc: o.desc || undefined, mode: /exhaust/i.test(m.mode || '') ? 'Until Budget Exhausted' : 'Fixed Duration', cat: cat,
       from: firstStart(s, o), to: o.end_date, disp: banks[0] ? banks[0].sent : '', by: banks.length ? 'Dennis Jedburgh' : '',
       banks: banks, ex: m.ex || 'Publicly available', restr: '', region: 'UAE', store: true,
       act: actOf(s, o)
