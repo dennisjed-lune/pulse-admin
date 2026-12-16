@@ -390,6 +390,7 @@ body { font-family: var(--font-sans); font-size: .875rem; line-height: 1.3125rem
 .msel-t { width: 100%; display: flex; align-items: center; text-align: left; }
 .msel-v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .trigger[aria-invalid="true"] { border-color: var(--destructive); }
+.msel.up .msel-m { top: auto; bottom: calc(100% + .25rem); }
 .msel-m { position: absolute; z-index: 30; top: calc(100% + .25rem); left: 0; right: 0; display: grid; gap: .125rem; padding: .25rem; background: var(--popover); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 4px 12px rgb(0 0 0 / .08); }
 .msel-o { display: flex; align-items: flex-start; gap: .625rem; min-height: 2.75rem; padding: .5rem .625rem; border-radius: calc(var(--radius) - 4px); cursor: pointer; font-size: .875rem; }
 .msel-o:hover { background: var(--accent); }
@@ -614,7 +615,7 @@ const S = {
   gtest: '', grTried: false, grErr: '', gr: { budget: '1000000', cards: 'All Nova Rewards cards', tier: 'All tiers', type: 'Mission', trig: 'Card transaction', meas: 'Number of purchases', where: 'Category: Dining', target: '3', win: 'In 30 days', per: 'Week', min: '1', runs: '4', grace: '1', rtype: 'Points', pts: '300', badge: '', steps: '', name: '', desc: '', from: '', to: '' },   // a new rule starts with no name, description, badge or dates
   role: 'ops', fregion: '', fmerch: '', ftid: '', fst: '', page: 1,
   of: { q: '', src: '', type: '', bank: '', st: '', sort: 'new' }, pick: [],
-  rv: { tenant: 'Nova Bank', tenants: ['Nova Bank'], tenErr: false, ex: 'Publicly available', restr: '', tg: { cards: ['Nova Platinum Credit', 'Nova Signature Credit'], inc: [{ subj: 'merchant', val: 'Grandiose', meas: 'count', op: 'least', v1: '3', v2: '', days: '90' }, { subj: 'category', val: 'Groceries', meas: 'spend', op: 'least', v1: '1500', v2: '', days: '90' }], exc: [{ subj: 'merchant', val: 'Jones the Grocer', meas: 'count', op: 'least', v1: '1', v2: '', days: '30' }], sup: [{ subj: 'category', val: 'Groceries', days: '14' }] },
+  rv: { tenant: 'Nova Bank', tenants: [], tenErr: false, ex: 'Publicly available', restr: '', tg: { cards: ['Nova Platinum Credit', 'Nova Signature Credit'], inc: [{ subj: 'merchant', val: 'Grandiose', meas: 'count', op: 'least', v1: '3', v2: '', days: '90' }, { subj: 'category', val: 'Groceries', meas: 'spend', op: 'least', v1: '1500', v2: '', days: '90' }], exc: [{ subj: 'merchant', val: 'Jones the Grocer', meas: 'count', op: 'least', v1: '1', v2: '', days: '30' }], sup: [{ subj: 'category', val: 'Groceries', days: '14' }] },
     tested: false, prio: ['Grandiose · Weekly Shop', 'Jones the Grocer · Gourmet Saver', 'Grandiose · Summer Basket'], prioEff: '2026-12-01', prioSent: false },
   af: { q: '', net: '', bank: '' }, afPick: [], cbPick: [], ev: { q: '', prog: '', ev: '', st: '', from: '', to: '', page: 1 }, evPer: 25,
   atab: 'campaigns', ap: { q: '', net: '', bank: '', st: '', page: 1 },
@@ -789,7 +790,7 @@ const tenDD = (key, attr, label, chosen, err, sub) => {
     '</div>' + (err ? '<p class="ferr" role="alert">Select at least one bank.</p>' : '') + '</div>';
 };
 const refocus = (a, n) => { const el = document.querySelector('[' + a + '="' + CSS.escape(n) + '"]'); if (el) el.focus(); };
-const tenantPick = () => '<div class="row2" data-req="OM-2.1 MS-55 LAF-9 OM-2.8">' + tenDD('form', 'data-ten', req('Tenants (banks)'), S.rv.tenants, S.rv.tenErr, {}) + '</div>';
+const tenantPick = () => '<div class="row2 up-dd" data-req="OM-2.1 MS-55 LAF-9 OM-2.8">' + tenDD('form', 'data-ten', req('Tenants (banks)'), S.rv.tenants, S.rv.tenErr, {}).replace('<div class="fg msel">', '<div class="fg msel up">') + '</div>';
 const banksCard = o => {
   const open = o.st !== 'Offer completed';
   return card('Banks', 'The offer goes to each bank for its own review. Each bank selects card programmes, card products by BIN, or both in LuneHub.', tagB('OM-2.1 MS-55') + tagB('CL-11.3 OM-1.6'),
@@ -809,12 +810,12 @@ function pgRequest(id) {
       '<div class="content">' + legend() + '<div class="split"><div class="stack">' + reqDetails(o) + brandIds(o, false) +
       (edit ? card('Create Offer', 'Internal review and configure. The offer goes to each bank you select for approval.', tagB('OM-1.6 CL-11.3') + tagB('OM-2.1 MS-55') + tagB('CL-3.4 CL-3.5 CL-3.11') + tagB('OM-8.7 CL-3.3') + tagB('OM-1.10 OM-1.12 OM-1.17'),
         '<div class="row2">' + inp('ofRegion', 'Region', 'UAE', 'OM-4.7', 'readonly', 'From the campaign request.') + inp('ofName', req('Offer Name'), f.name, 'OM-1.6 OM-1.18 OM-1.2') + '</div>' +
-        tenantPick() +
         inp('ofDesc', req('Description'), f.desc, 'OM-1.6 OM-1.18 OM-1.2', '', 'Shown under the cashback rate on the offer card in the bank app.') +
         '<div class="row3">' + inp('ofCb', isPromo(o) ? 'Discount % (with code)' : 'Cashback %', o.cb, isPromo(o) ? 'OM-1.1' : 'CL-3.4', 'inputmode="decimal"') + inp('ofCap', 'Cap per Customer (AED)', o.cap, 'CL-3.3 OM-8.7', 'inputmode="decimal"') + inp('ofCapTx', 'Cap per Transaction (AED)', capTx(o), 'CL-3.3', 'readonly', 'From the campaign request.') + inp('ofMin', 'Min Transaction Value (AED)', o.min, 'CL-3.5 OM-1.4', 'inputmode="decimal"') +
         inp('ofRefund', 'Refund Window (days)', o.refund, 'CL-7.9', 'inputmode="numeric"') + sel('ofMode', req('Budget Mode'), ['Fixed Duration', 'Until Budget Exhausted'], o.mode, 'CL-3.11') + inp('ofBudget', req('Budget (AED)'), n0(o.budget), 'CL-3.11 OM-1.4 OM-1.16', 'inputmode="decimal"') + inp('ofStart', 'Start Date', o.from, 'OM-1.6', 'type="date"') + inp('ofEnd', 'End Date', o.to, 'OM-1.6', 'type="date"') + '</div>' +
         '', '', 'OM-1.6 CL-11.3 CL-3.4 CL-3.5 CL-3.11 OM-2.1') +
         promoPanel(o, false) + audiencePanel(o, false) +   /* no Campaign Priority here (Dennis, 15 Dec 2026) */
+        tenantPick() +   /* the tenants to send to, next to the send button; multi-select, none chosen at first (Dennis, 16 Dec 2026) */
         '<div class="hrow" data-req="OM-1.6 CL-11.3 OM-2.1 OM-2.8"><button class="btn" data-go="requests">Cancel</button><button class="btn" data-sheet="reject">Reject</button><span class="sp"></span><button class="btn pri" data-create="' + o.id + '">Create offer and send to banks</button></div>'
       : o.st === 'Rejected' ? card('Rejection', '', tagB('CL-11.21'), '<p>Reason: the requested cashback is above the merchant’s agreed rate. Sent to the merchant on 04 Aug 2026 by Dennis Jedburgh.</p>', '', 'CL-11.21') : '') +
       '</div><aside class="stack">' + (edit ? card('Customer Preview', 'As customers will see it. Bank reviewers see the same preview.', tagB('OM-1.11'), phone(o, f), '', 'OM-1.11') : '') +
@@ -1868,7 +1869,7 @@ document.addEventListener('click', e => {
   if (d.tab) { if (d.tab === 'm') return go('merchants/' + d.v); if (d.tab === 'o') return go('operations/' + d.v); if (d.tab === 'a') return go('affiliate/' + d.v); if (d.tab === 'r') return go('redemption/' + d.v); }
   if ('fst' in d) { S.fst = d.fst; return render(); }
   if ('reset' in d) { S.fregion = S.fmerch = S.ftid = S.fst = ''; return render(); }
-  if (d.start) { REQS.find(x => x.id === d.start).st = 'Under review'; render(); return toast('Review started. Status: Under review.'); }
+  if (d.start) { REQS.find(x => x.id === d.start).st = 'Under review'; S.rv.tenants = []; S.rv.tenErr = false; render(); return toast('Review started. Status: Under review.'); }
   if (d.create) { if (!S.rv.tenants.length) { S.rv.tenErr = true; return render(); } const o = REQS.find(x => x.id === d.create); o.st = 'In bank review'; const td = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); o.banks = S.rv.tenants.map(n => BK(n, 'In bank review', td)); o.bank = S.rv.tenants[0]; o.ex = S.rv.ex; o.restr = S.rv.restr; o.disp = td; o.by = 'Dennis Jedburgh'; render(); return toast('Offer created and sent to ' + o.banks.length + (o.banks.length === 1 ? ' bank' : ' banks') + ' for review: ' + S.rv.tenants.join(', ') + '.'); }
   if (d.sendbanks) { const o = findOffer(d.sendbanks), n = S.pick.slice(); n.forEach(x => o.banks.push(BK(x, 'In bank review', new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })))); S.sheet = null; S.pick = []; render(); return toast('Sent to ' + n.join(', ') + ' for review.'); }
   if ('ofst' in d) { S.of.st = d.ofst; return render(); }
